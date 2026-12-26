@@ -109,36 +109,64 @@ const AUDIO = (() => {
     masterChain = EFFECTS.buildChain(ac, masterIn, masterOut, chain, !!masterBypass, bpm, true);
   }
 
+  function makePanner(ctx, panVal = 0) {
+    if (typeof ctx.createStereoPanner === 'function') {
+      const p = ctx.createStereoPanner();
+      p.pan.value = Math.max(-1, Math.min(1, (panVal || 0) / 100));
+      return p;
+    }
+    return ctx.createGain();
+  }
+
+  function disposeBus(bus) {
+    if (!bus) return;
+    try { bus.input.disconnect(); } catch {}
+    try { bus.out.disconnect(); } catch {}
+    try { bus.pan.disconnect(); } catch {}
+    try { bus.chain?.dispose?.(); } catch {}
+  }
+
   function rebuildLayerBus(i, scene, bpm) {
     if (!ac || !masterIn) return;
+    const ly = scene.layers?.[i];
+    if (!ly) return;
     let bus = buses[i];
     if (!bus) {
-      bus = { input: ac.createGain(), out: ac.createGain(), chain: null };
+      bus = { input: ac.createGain(), out: ac.createGain(), pan: makePanner(ac, ly.pan || 0), chain: null };
       buses[i] = bus;
     }
     bus.input.disconnect();
     bus.out.disconnect();
+    try { bus.pan.disconnect(); } catch {}
     if (bus.chain) bus.chain.dispose();
 
-    const chain = (scene.rack[i] || []).slice();
+    const chain = (ly.rack || []).slice();
     if (previewFX && previewFX.target === i && previewFX.enabled) {
       chain.push(previewFX.item);
     }
-    bus.chain = EFFECTS.buildChain(ac, bus.input, bus.out, chain, !!scene.bypass[i], bpm, true);
-    bus.out.connect(masterIn);
-    bus.out.gain.value = scene.muted[i] ? 0 : (scene.settings[i][0] / 120);
+    bus.chain = EFFECTS.buildChain(ac, bus.input, bus.out, chain, !!ly.bypass, bpm, true);
+    bus.out.connect(bus.pan);
+    bus.pan.connect(masterIn);
+    bus.out.gain.value = ly.muted ? 0 : ((ly.vol ?? 76) / 120);
+    if (bus.pan.pan) bus.pan.pan.value = Math.max(-1, Math.min(1, (ly.pan || 0) / 100));
   }
 
   function rebuildAll(doc) {
     if (!ac) return;
     const sc = doc.scenes[doc.currentScene] || doc.scenes[0];
-    for (let i = 0; i < 4; i++) rebuildLayerBus(i, sc, doc.bpm);
+    const len = sc.layers.length;
+    for (let i = 0; i < len; i++) rebuildLayerBus(i, sc, doc.bpm);
+    while (buses.length > len) disposeBus(buses.pop());
     rebuildMasterChain(doc.masterRack, doc.masterBypass, doc.bpm);
   }
 
   function updateLayerLevel(i, scene) {
-    if (!ac || !buses[i]) return;
-    buses[i].out.gain.setTargetAtTime(scene.muted[i] ? 0 : (scene.settings[i][0] / 120), ac.currentTime, 0.008);
+    const ly = scene.layers?.[i];
+    if (!ac || !buses[i] || !ly) return;
+    buses[i].out.gain.setTargetAtTime(ly.muted ? 0 : ((ly.vol ?? 76) / 120), ac.currentTime, 0.008);
+    if (buses[i].pan?.pan) {
+      buses[i].pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, (ly.pan || 0) / 100)), ac.currentTime, 0.008);
+    }
     if (buses[i].chain) buses[i].chain.update();
   }
 
@@ -163,16 +191,18 @@ const AUDIO = (() => {
     activeSources.clear();
   }
 
-  function effectiveKit(doc, scene, bank) {
-    const lk = scene?.layerKit?.[bank];
-    return (lk !== null && lk !== undefined) ? lk : (doc.kit || 0);
-  }
+  const effKit = (doc, ly) => (ly?.kit !== null && ly?.kit !== undefined ? ly.kit : (doc.kit || 0));
+  const effScale = (doc, ly) => (ly?.scale !== null && ly?.scale !== undefined ? ly.scale : (doc.scale || 0));
+  const effOct = (doc, ly) => (ly?.octave !== null && ly?.octave !== undefined ? ly.octave : (doc.octave || 0));
 
-  function startPadVoice({ doc, scene, bank, pad, velocity = 1, ignoreMute = false, sustain = false, onEnded }) {
-    if (!ignoreMute && scene.muted[bank]) return { release() {} };
+  function startPadVoice({ doc, scene, layerIndex, soundBank, bank, pad, velocity = 1, ignoreMute = false, sustain = false, synthId = null, synthPatch = null, onEnded }) {
+    const li = layerIndex != null ? layerIndex : (bank ?? 0);
+    const sb = soundBank != null ? soundBank : (bank ?? 0);
+    const ly = scene.layers?.[li];
+    if (!ly || (!ignoreMute && ly.muted)) return { release() {} };
     const ctx = ensureContext();
-    if (!buses[bank]) rebuildLayerBus(bank, scene, doc.bpm);
-    const clipMeta = doc.clips?.[DATA.slotKey(bank, pad)];
+    if (!buses[li]) rebuildLayerBus(li, scene, doc.bpm);
+    const clipMeta = doc.clips?.[DATA.slotKey(sb, pad)];
     if (clipMeta && decodedCache.has(clipMeta.blobId)) {
       const buf = decodedCache.get(clipMeta.blobId);
       const src = ctx.createBufferSource();
@@ -180,7 +210,7 @@ const AUDIO = (() => {
       const g = ctx.createGain();
       g.gain.value = Math.max(0.08, Math.min(1, velocity));
       src.connect(g);
-      g.connect(buses[bank].input);
+      g.connect(buses[li].input);
       let released = false;
       const handle = {
         release(heldMs = 0) {
@@ -212,18 +242,21 @@ const AUDIO = (() => {
       startMeterLoop();
       return handle;
     }
-    const kit = effectiveKit(doc, scene, bank);
+    const kit = effKit(doc, ly);
+    const scIdx = effScale(doc, ly);
+    const oct = effOct(doc, ly);
+    const patch = synthPatch || (sb === 6 ? DATA.getSynthPatch(doc, synthId || doc.activeSynthId) : null);
     if (!sustain) {
       // Natural one-shot decay (default): does not hold infinitely when key is held down
-      KITS.triggerBuiltIn(ctx, buses[bank].input, kit, bank, pad, ctx.currentTime, velocity, doc.bpm, doc.scale || 0, !!doc.chordMode, null);
+      KITS.triggerBuiltIn(ctx, buses[li].input, kit, sb, pad, ctx.currentTime, velocity, doc.bpm, scIdx, !!doc.chordMode, null, oct, patch);
       startMeterLoop();
       return { release() {} };
     }
-    const rawHandle = KITS.startSustainedVoice(ctx, buses[bank].input, kit, bank, pad, ctx.currentTime, velocity, doc.bpm, doc.scale || 0, !!doc.chordMode, null);
+    const rawHandle = KITS.startSustainedVoice(ctx, buses[li].input, kit, sb, pad, ctx.currentTime, velocity, doc.bpm, scIdx, !!doc.chordMode, null, oct, patch);
     const wrapped = {
       release(heldMs = 0) {
         liveVoices.delete(wrapped);
-        rawHandle?.release(ctx.currentTime + (heldMs < 60 && bank !== 3 ? 0.14 : 0));
+        rawHandle?.release(ctx.currentTime + (heldMs < 60 && sb !== 3 ? 0.14 : 0));
         if (onEnded) setTimeout(() => { if (!liveVoices.size && !activeSources.size) onEnded(); }, 180);
       }
     };
@@ -232,12 +265,15 @@ const AUDIO = (() => {
     return wrapped;
   }
 
-  function triggerPad({ doc, scene, bank, pad, delaySec = 0, velocity = 1, holdSec = null, ignoreMute = false, onEnded }) {
-    if (!ignoreMute && scene.muted[bank]) return;
+  function triggerPad({ doc, scene, layerIndex, soundBank, bank, pad, delaySec = 0, velocity = 1, holdSec = null, ignoreMute = false, synthId = null, synthPatch = null, onEnded }) {
+    const li = layerIndex != null ? layerIndex : (bank ?? 0);
+    const sb = soundBank != null ? soundBank : (bank ?? 0);
+    const ly = scene.layers?.[li];
+    if (!ly || (!ignoreMute && ly.muted)) return;
     const ctx = ensureContext();
-    if (!buses[bank]) rebuildLayerBus(bank, scene, doc.bpm);
+    if (!buses[li]) rebuildLayerBus(li, scene, doc.bpm);
     const when = ctx.currentTime + Math.max(0, delaySec);
-    const clipMeta = doc.clips?.[DATA.slotKey(bank, pad)];
+    const clipMeta = doc.clips?.[DATA.slotKey(sb, pad)];
     if (clipMeta && decodedCache.has(clipMeta.blobId)) {
       const buf = decodedCache.get(clipMeta.blobId);
       const src = ctx.createBufferSource();
@@ -245,7 +281,7 @@ const AUDIO = (() => {
       const g = ctx.createGain();
       g.gain.value = Math.max(0.08, Math.min(1, velocity));
       src.connect(g);
-      g.connect(buses[bank].input);
+      g.connect(buses[li].input);
       src.onended = () => {
         activeSources.delete(src);
         try { src.disconnect(); g.disconnect(); } catch {}
@@ -259,8 +295,43 @@ const AUDIO = (() => {
       startMeterLoop();
       return;
     }
-    const kit = effectiveKit(doc, scene, bank);
-    KITS.triggerBuiltIn(ctx, buses[bank].input, kit, bank, pad, when, velocity, doc.bpm, doc.scale || 0, !!doc.chordMode, holdSec);
+    const patch = synthPatch || (sb === 6 ? DATA.getSynthPatch(doc, synthId || doc.activeSynthId) : null);
+    KITS.triggerBuiltIn(ctx, buses[li].input, effKit(doc, ly), sb, pad, when, velocity, doc.bpm, effScale(doc, ly), !!doc.chordMode, holdSec, effOct(doc, ly), patch);
+    startMeterLoop();
+  }
+
+  function auditionSynthPatch({ doc, scene, layerIndex = 0, patch, freqs = [261.63], holdSec = 0.42 }) {
+    const li = Math.max(0, Math.min((scene?.layers?.length || 1) - 1, layerIndex | 0));
+    const ctx = ensureContext();
+    if (!buses[li]) rebuildLayerBus(li, scene, doc.bpm);
+    const list = Array.isArray(freqs) && freqs.length ? freqs : [261.63];
+    const vel = list.length > 1 ? 0.56 : 0.92;
+    list.forEach((f) => {
+      KITS.startCustomSynthVoice(ctx, buses[li].input, patch, f, ctx.currentTime, vel, holdSec);
+    });
+    startMeterLoop();
+  }
+
+  function triggerAudioLayer({ doc, scene, layerIndex, delaySec = 0, ignoreMute = false, maxDurSec = null }) {
+    const ly = scene.layers?.[layerIndex];
+    if (!ly || !ly.audioClip?.blobId || (!ignoreMute && ly.muted)) return;
+    const buf = decodedCache.get(ly.audioClip.blobId);
+    if (!buf) return;
+    const ctx = ensureContext();
+    if (!buses[layerIndex]) rebuildLayerBus(layerIndex, scene, doc.bpm);
+    const when = ctx.currentTime + Math.max(0, delaySec);
+    const start = Math.max(0, Math.min(buf.duration - 0.01, ly.audioClip.start || 0));
+    const fullDur = Math.max(0.02, Math.min(buf.duration - start, (ly.audioClip.end || buf.duration) - start));
+    const dur = maxDurSec != null ? Math.min(fullDur, Math.max(0.02, maxDurSec)) : fullDur;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(buses[layerIndex].input);
+    src.onended = () => {
+      activeSources.delete(src);
+      try { src.disconnect(); } catch {}
+    };
+    src.start(when, start, dur);
+    activeSources.add(src);
     startMeterLoop();
   }
 
@@ -404,6 +475,8 @@ const AUDIO = (() => {
     stopAllSounds,
     startPadVoice,
     triggerPad,
+    auditionSynthPatch,
+    triggerAudioLayer,
     auditionRawBuffer,
     playMetronomeClick,
     setLiveXY,

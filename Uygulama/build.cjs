@@ -18,6 +18,8 @@ const jsOrder = [
   'wav-export.js',
   'step-editor.js',
   'perf-recorder.js',
+  'perf-log-modal.js',
+  'synth-maker.js',
   'app.js',
 ];
 

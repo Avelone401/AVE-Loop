@@ -17,8 +17,8 @@ const PERF = (() => {
       durationSec: 0,
       initial: {
         sceneIndex: doc.currentScene,
-        muted: sc.muted.slice(),
-        vol: sc.settings.map((r) => r[0])
+        muted: (sc.layers || []).map((ly) => !!ly.muted),
+        vol: (sc.layers || []).map((ly) => ly.vol ?? 76)
       },
       events: []
     };

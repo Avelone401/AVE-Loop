@@ -109,6 +109,7 @@ async function readWorkspaceFromIDB(page) {
     await waitSaved(p);
     assert.equal(await p.locator('#ave-sustain').getAttribute('aria-pressed'), 'true', 'Uzun tut setting must persist');
     await p.locator('.a-banks button').nth(2).click(); // Melodi
+    await p.locator('.a-track .a-name').nth(2).click(); // select empty layer 3
     // Live sustain check: hold 'z' for 420ms and verify RMS > 0 while held
     await p.keyboard.down('z');
     let sustainedRms = 0;
@@ -135,7 +136,7 @@ async function readWorkspaceFromIDB(page) {
     await waitSaved(p);
 
     const ws = await readWorkspaceFromIDB(p);
-    const melEvents = ws.docs[0].scenes[0].events[2];
+    const melEvents = ws.docs[0].scenes[0].layers[2].events;
     assert(melEvents.length >= 2, `Expected >=2 recorded melody notes, got ${melEvents.length}`);
     const shortD = melEvents[0].d;
     const longD = melEvents[1].d;
@@ -170,15 +171,16 @@ async function readWorkspaceFromIDB(page) {
     await p.locator('#ave-loop-latch').click();
     console.log(`PASS T18: real loop phrases + Loop Tut latch (rms=${loopRms.toFixed(4)}) + unlatch + Escape panic`);
 
-    // === T19: 8 kits (including Synthwave, Orkestra, 8-Bit, Anadolu) + per-layer kit persistence ===
-    assert.equal(await p.locator('#ave-kit option').count(), 8);
+    // === T19: >=8 kits (including Synthwave, Orkestra, 8-Bit, Anadolu) + per-layer kit persistence ===
+    const totalKits = await p.locator('#ave-kit option').count();
+    assert(totalKits >= 8, `Expected >=8 kits, got ${totalKits}`);
     for (let k = 4; k < 8; k++) {
       await p.locator('#ave-kit').selectOption(String(k));
       for (let b = 0; b < 4; b++) {
         await p.locator('.a-banks button').nth(b).click();
         await p.locator('.a-pad').nth(b === 0 ? 12 : 0).click();
-        await p.waitForTimeout(90);
-        const rms = await getRms(p);
+        let rms = 0;
+        for (let t = 0; t < 5 && rms <= 0.0005; t++) { await p.waitForTimeout(70); rms = Math.max(rms, await getRms(p)); }
         assert(rms > 0.0005, `Silent new kit=${k} bank=${b} (rms=${rms})`);
       }
     }
@@ -188,7 +190,7 @@ async function readWorkspaceFromIDB(page) {
     await p.reload();
     await waitSaved(p);
     assert.equal(await p.locator('#ave-layer-kit').inputValue(), '7', 'Per-layer kit override must persist');
-    console.log('PASS T19: 8 kits (4 new kits all audible across 4 banks) + per-layer kit persisted');
+    console.log(`PASS T19: ${totalKits} kits (kits 4..7 all audible across 4 banks) + per-layer kit persisted`);
 
     // === T20: WAV export with sustained notes + 8 kits + 320-1200px overflow ===
     await p.locator('#ave-open-export').click();
@@ -225,11 +227,12 @@ async function readWorkspaceFromIDB(page) {
     assert.equal(parseInt(await p.locator('#ave-bpm').innerText(), 10), bpm0 + 1, 'Shift+Scroll down should -5 BPM');
 
     // Keyboard shortcuts
-    await p.keyboard.press('6'); // Bas bank
+    await p.keyboard.press('6'); // Bas sound palette
     assert.equal(await p.locator('.a-banks button').nth(1).getAttribute('aria-pressed'), 'true');
-    await p.keyboard.press('m'); // Mute Bas
+    await p.locator('.a-track .a-name').nth(1).click(); // select decoupled layer 2
+    await p.keyboard.press('m'); // Mute layer 2
     assert.equal(await p.locator('.a-track').nth(1).getAttribute('data-muted'), 'true');
-    await p.keyboard.press('m'); // Unmute Bas
+    await p.keyboard.press('m'); // Unmute layer 2
     assert.equal(await p.locator('.a-track').nth(1).getAttribute('data-muted'), 'false');
     await p.keyboard.press('h'); // Chord mode toggle
     assert.equal(await p.locator('#ave-chord').getAttribute('aria-pressed'), 'true');
@@ -257,10 +260,12 @@ async function readWorkspaceFromIDB(page) {
     await p.keyboard.press('Control+s'); // Export modal
     await p.locator('#dlg-export[open]').waitFor();
     await p.keyboard.press('Escape');
-    await p.keyboard.press(']'); // Next kit
-    assert.equal(await p.locator('#ave-kit').inputValue(), '0'); // wrapped 7->0
-    await p.keyboard.press('['); // Prev kit
-    assert.equal(await p.locator('#ave-kit').inputValue(), '7');
+    const lastKitIdx = String((await p.locator('#ave-kit option').count()) - 1);
+    await p.locator('#ave-kit').selectOption(lastKitIdx);
+    await p.keyboard.press(']'); // Next kit wraps last -> 0
+    assert.equal(await p.locator('#ave-kit').inputValue(), '0');
+    await p.keyboard.press('['); // Prev kit wraps 0 -> last
+    assert.equal(await p.locator('#ave-kit').inputValue(), lastKitIdx);
 
     // Verify 16 pad keys don't trigger shortcuts conflict
     await p.keyboard.press('7'); // Melodi

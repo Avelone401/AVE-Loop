@@ -124,6 +124,23 @@ const APP = (() => {
   const layerKitSel = $('#ave-layer-kit');
   const sustainBtn = $('#ave-sustain');
   const loopLatchBtn = $('#ave-loop-latch');
+  const octDownBtn = $('#ave-oct-down');
+  const octUpBtn = $('#ave-oct-up');
+  const octOut = $('#ave-oct-out');
+
+  function fmtOctave(v) {
+    const n = Math.max(-3, Math.min(2, Number(v) | 0));
+    return `Okt ${n > 0 ? '+' : ''}${n}`;
+  }
+
+  function setOctave(next) {
+    const v = Math.max(-3, Math.min(2, Number(next) | 0));
+    doc().octave = v;
+    if (octOut) octOut.textContent = fmtOctave(v);
+    updateBankUI();
+    saveSoon();
+    say('Oktav', `${fmtOctave(v)} — sesler ${v < 0 ? 'kalınlaştırıldı' : v > 0 ? 'inceltildi' : 'varsayılan tona döndü'}.`);
+  }
 
   function syncThemeBody() {
     document.body.style.background = themeSel.value === 'dark' ? '#1c1c1c' : '#60609e';
@@ -194,23 +211,144 @@ const APP = (() => {
     root.style.setProperty('--on-custom', luminance(rgb) > 0.179 ? '#000' : '#fff');
     LIVE_FX.drawXY();
     MIC_SLICE.drawWaveform();
+    if (typeof PERF_LOG_MODAL !== 'undefined') PERF_LOG_MODAL.draw();
+    if (typeof SYNTH_MAKER !== 'undefined') SYNTH_MAKER.drawWave();
   }
 
-  // Build bank buttons, track lanes, and pads
-  const tracks = DATA.BANKS.map((name, i) => {
-    const bBtn = mk('a-lit', name, () => chooseBank(i));
-    $('.a-banks').append(bBtn);
+  // Sync kit selects dynamically from DATA.KITS (14 profiles)
+  function syncKitSelects() {
+    kitSel.replaceChildren();
+    DATA.KITS.forEach((k, i) => kitSel.add(new Option(k.name, String(i))));
+    if (layerKitSel) {
+      layerKitSel.replaceChildren();
+      layerKitSel.add(new Option('Proje seti', ''));
+      DATA.KITS.forEach((k, i) => layerKitSel.add(new Option(k.name, String(i))));
+    }
+  }
+  syncKitSelects();
 
-    const t = document.createElement('div');
-    t.className = 'a-track';
-    const nameBtn = mk('a-name', `<span>${name}</span><span class="a-lenbadge">4v</span>`, () => chooseBank(i));
-    const lane = document.createElement('div');
-    lane.className = 'a-lane a-in';
-    const muteBtn = mk('a-mute', '', () => toggleMute(i));
-    t.append(nameBtn, lane, muteBtn);
-    $('.a-loop').append(t);
-    return { t, nameBtn, lenBadge: nameBtn.querySelector('.a-lenbadge'), lane, muteBtn, cells: null, head: null };
+  // Build left sound palette buttons (decoupled from right Layers list!)
+  DATA.BANKS.forEach((name, i) => {
+    const bBtn = mk('a-lit', name, () => chooseSoundBank(i));
+    $('.a-banks').append(bBtn);
   });
+
+  // Dynamic unlimited layer rows
+  let tracks = [];
+  let vocalRec = null;
+  let vocalStream = null;
+  let vocalChunks = [];
+  let vocalAnalyser = null;
+  let vocalSrcNode = null;
+  let vocalMeterRaf = 0;
+
+  const VOCAL_PRESETS = {
+    clean: [[11, 40, 1], [4, 25, 1]],
+    studio: [[11, 45, 1], [6, 32, 1], [4, 25, 1]],
+    lofi: [[9, 42, 1], [0, 22, 1]],
+    radio: [[5, 58, 1], [8, 25, 1]],
+    space: [[6, 55, 1], [7, 32, 1], [10, 28, 1]],
+    raw: []
+  };
+
+  function fmtPan(p) {
+    const v = Math.round(Number(p) || 0);
+    if (v === 0) return 'Orta';
+    return v < 0 ? `Sol %${-v}` : `Sağ %${v}`;
+  }
+
+  function syncTrackRows() {
+    const sc = scene();
+    const layers = sc.layers || [];
+    const loopEl = $('.a-loop');
+    if (tracks.length === layers.length && tracks.every((tr, i) => tr.layerId === layers[i].id)) return;
+    loopEl.replaceChildren();
+    tracks = layers.map((ly, i) => {
+      const t = document.createElement('div');
+      t.className = 'a-track';
+      const nameBtn = mk('a-name', `<span class="a-nm-txt">${ly.name}</span><span class="a-lenbadge">${ly.beats}v</span>`, () => chooseLayer(i));
+      nameBtn.title = 'Bu katmanı seç (sol ses grubundan bağımsız)';
+      const lane = document.createElement('div');
+      lane.className = 'a-lane a-in';
+      lane.onclick = () => chooseLayer(i);
+
+      const volIn = document.createElement('input');
+      volIn.type = 'range';
+      volIn.className = 'a-track-vol';
+      volIn.min = '0';
+      volIn.max = '100';
+      volIn.value = String(ly.vol ?? 76);
+      volIn.style.setProperty('--f', `${ly.vol ?? 76}%`);
+      volIn.setAttribute('aria-label', `${ly.name} ses seviyesi`);
+      volIn.title = `${ly.name} sesi: %${ly.vol ?? 76}`;
+      volIn.oninput = () => {
+        const v = Number(volIn.value) | 0;
+        ly.vol = v;
+        volIn.style.setProperty('--f', `${v}%`);
+        volIn.title = `${ly.name} sesi: %${v}`;
+        if (i === doc().active) setSlider(volSlider, v);
+        AUDIO.updateLayerLevel(i, sc);
+        saveSoon();
+      };
+      volIn.onchange = () => {
+        PERF.recordEvent({ type: 'vol', layerIndex: i, bank: i, value: Number(volIn.value) | 0 });
+        saveNow();
+      };
+      volIn.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const step = e.shiftKey ? 10 : 2;
+        const next = Math.max(0, Math.min(100, Number(volIn.value) + (e.deltaY < 0 ? step : -step)));
+        volIn.value = String(next);
+        volIn.dispatchEvent(new Event('input', { bubbles: true }));
+        volIn.dispatchEvent(new Event('change', { bubbles: true }));
+      }, { passive: false });
+
+      const muteBtn = mk('a-mute', '', () => toggleMute(i));
+      const delBtn = mk('a-track-del', '×', () => deleteLayer(i));
+      delBtn.setAttribute('aria-label', `${ly.name} katmanını sil`);
+      delBtn.title = 'Katmanı sil';
+      delBtn.disabled = layers.length <= 1;
+
+      t.append(nameBtn, lane, volIn, muteBtn, delBtn);
+      loopEl.append(t);
+      return {
+        layerId: ly.id, t, nameBtn,
+        nmTxt: nameBtn.querySelector('.a-nm-txt'),
+        lenBadge: nameBtn.querySelector('.a-lenbadge'),
+        lane, volIn, muteBtn, delBtn, cells: null, head: null
+      };
+    });
+  }
+
+  function addNewLayer(opts = {}) {
+    const d = doc();
+    const sc = scene();
+    if (sc.layers.length >= 24) {
+      say('Katman sınırı', 'Bir bölümde en fazla 24 katman açılabilir.');
+      return -1;
+    }
+    const idx = sc.layers.length;
+    const ly = DATA.createLayer(idx, opts);
+    sc.layers.push(ly);
+    d.active = idx;
+    AUDIO.rebuildAll(d);
+    renderAll();
+    say(ly.name, opts.kind === 'audio' ? 'Yeni ses/vokal katmanı eklendi.' : 'Yeni serbest katman eklendi; soldan istediğin sesi çalabilirsin.');
+    saveNow();
+    return idx;
+  }
+
+  function deleteLayer(i) {
+    const d = doc();
+    const sc = scene();
+    if (sc.layers.length <= 1) return;
+    const removed = sc.layers.splice(i, 1)[0];
+    if (d.active >= sc.layers.length) d.active = sc.layers.length - 1;
+    AUDIO.rebuildAll(d);
+    renderAll();
+    say('Katman silindi', `${removed.name} kaldırıldı.`);
+    saveNow();
+  }
 
   const pads = DATA.KEYS.map((key, i) => {
     const p = mk('a-pad a-lit', '', (e) => {
@@ -237,14 +375,16 @@ const APP = (() => {
   AUDIO.bindMeter($('#ave-meter'), $('#ave-clipind'));
 
   // Undo helper
-  function pushUndo(bankIdx) {
+  function pushUndo(layerIdx) {
     const d = doc();
     const sc = scene();
+    const ly = sc.layers[layerIdx];
+    if (!ly) return;
     d.last = {
       sceneIndex: d.currentScene,
-      bank: bankIdx,
-      events: DATA.clone(sc.events[bankIdx] || []),
-      muted: sc.muted[bankIdx]
+      layerIndex: layerIdx,
+      events: DATA.clone(ly.events || []),
+      muted: !!ly.muted
     };
     undoBtn.disabled = false;
   }
@@ -312,19 +452,21 @@ const APP = (() => {
   }
 
   async function hydrateDocClips(d) {
-    const entries = Object.values(d.clips || {});
-    for (const clip of entries) {
-      if (!clip?.blobId || AUDIO.getDecoded(clip.blobId)) continue;
+    const ids = new Set();
+    Object.values(d.clips || {}).forEach((clip) => { if (clip?.blobId) ids.add(clip.blobId); });
+    (d.scenes || []).forEach((sc) => (sc.layers || []).forEach((ly) => { if (ly.audioClip?.blobId) ids.add(ly.audioClip.blobId); }));
+    for (const blobId of ids) {
+      if (AUDIO.getDecoded(blobId)) continue;
       try {
-        const rec = await STORAGE.getBlob(clip.blobId);
-        if (rec && rec.bytes) await AUDIO.decodeBlob(clip.blobId, rec.bytes);
+        const rec = await STORAGE.getBlob(blobId);
+        if (rec && rec.bytes) await AUDIO.decodeBlob(blobId, rec.bytes);
       } catch {
         // Leave clip metadata intact; warn on trigger if missing
       }
     }
   }
 
-  // Rendering functions
+    // Rendering functions
   function drawTabs() {
     tabsEl.replaceChildren();
     const closedCount = docs.filter((d) => d.closed).length;
@@ -432,17 +574,18 @@ const APP = (() => {
   function drawTiming() {
     const d = doc();
     const sc = scene();
-    const bank = d.active;
-    const maxSteps = sc.layerBeats[bank] * 4;
-    modeBtns.forEach((b, idx) => mark(b, idx === sc.snap[bank]));
-    const ev = (sc.events[bank] || []).at(-1);
+    const ly = sc.layers[d.active] || sc.layers[0];
+    if (!ly) return;
+    const maxSteps = (ly.beats || sc.beats) * 4;
+    modeBtns.forEach((b, idx) => mark(b, idx === (ly.snap || 0)));
+    const ev = (ly.events || []).at(-1);
     if (!ev) {
       msOut.textContent = 'Vuruş bekliyor';
       rawDot.hidden = placedDot.hidden = true;
       return;
     }
     const { d: off } = DATA.eventOffsetSteps(ev, maxSteps);
-    const p = off * (1 - sc.snap[bank] / 2);
+    const p = off * (1 - (ly.snap || 0) / 2);
     const srcMs = Math.round(Math.abs(off) * stepDurMs());
     const adjMs = Math.round(Math.abs(p) * stepDurMs());
     const sign = adjMs === 0 ? 'hizada' : p > 0 ? 'geç' : 'erken';
@@ -460,24 +603,39 @@ const APP = (() => {
   function drawRack() {
     const d = doc();
     const sc = scene();
-    const bank = d.active;
-    $('#ave-target').textContent = `${DATA.BANKS[bank]} efektleri`;
-    mark(fxBypassBtn, !!sc.bypass[bank]);
-    fxBypassBtn.textContent = sc.bypass[bank] ? 'Efektleri aç' : 'Efektsiz';
-    $('.a-panel').classList.toggle('a-bypassed', !!sc.bypass[bank]);
-    setSlider(volSlider, sc.settings[bank][0]);
-    layerBeatsSel.value = String(sc.layerBeats[bank]);
-    if (layerKitSel) {
-      const lk = sc.layerKit?.[bank];
-      layerKitSel.value = (lk === null || lk === undefined) ? '' : String(lk);
+    const li = d.active;
+    const ly = sc.layers[li] || sc.layers[0];
+    if (!ly) return;
+    $('#ave-target').textContent = ly.name;
+    const nameIn = $('#ave-layer-name');
+    if (nameIn && document.activeElement !== nameIn) nameIn.value = ly.name;
+    mark(fxBypassBtn, !!ly.bypass);
+    fxBypassBtn.textContent = ly.bypass ? 'Efektleri aç' : 'Efektsiz';
+    $('.a-panel').classList.toggle('a-bypassed', !!ly.bypass);
+    setSlider(volSlider, ly.vol ?? 76);
+
+    const panIn = $('#ave-layer-pan');
+    const panOut = $('#ave-pan-out');
+    if (panIn) {
+      const pv = Math.max(-100, Math.min(100, Number(ly.pan) || 0));
+      panIn.value = String(pv);
+      panIn.style.setProperty('--f', `${Math.round((pv + 100) / 2)}%`);
+      if (panOut) panOut.textContent = fmtPan(pv);
     }
 
-    const list = sc.rack[bank] || [];
-    hintEl.textContent = sc.bypass[bank]
+    layerBeatsSel.value = String(ly.beats || sc.beats);
+    if (layerKitSel) layerKitSel.value = ly.kit === null || ly.kit === undefined ? '' : String(ly.kit);
+    const layerOctSel = $('#ave-layer-oct');
+    if (layerOctSel) layerOctSel.value = ly.octave === null || ly.octave === undefined ? '' : String(ly.octave);
+    const layerScaleSel = $('#ave-layer-scale');
+    if (layerScaleSel) layerScaleSel.value = ly.scale === null || ly.scale === undefined ? '' : String(ly.scale);
+
+    const list = ly.rack || [];
+    hintEl.textContent = ly.bypass
       ? 'Şu anda yalnızca özgün ses duyulur. Ayarların korunur.'
       : list.length
-        ? 'Açma düğmesi tek efekti kapatır. Oklarla sırayı değiştir. Efektsiz ile karşılaştır.'
-        : 'Efekt ekle menüsünden veya Efekt Stüdyosu’ndan efekt ekle.';
+        ? 'Açma düğmesi tek efekti kapatır. Oklarla sırayı değiştir. Efektsiz ile özgün sesi karşılaştır.'
+        : 'Efekt ekle menüsünden veya Efekt Stüdyosu\u2019ndan efekt ekle.';
 
     fxAddSel.replaceChildren(new Option('+ Efekt ekle', ''));
     DATA.BUILTIN_FX.forEach((fx) => {
@@ -498,8 +656,8 @@ const APP = (() => {
         '<svg class="a-symbol" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v8M5 5a7 7 0 1 0 10 0"/></svg>',
         () => {
           item[2] = item[2] ? 0 : 1;
-          PERF.recordEvent({ type: 'fx', bank, id: fx.id, amount: item[1], on: item[2] });
-          AUDIO.rebuildLayerBus(bank, sc, d.bpm);
+          PERF.recordEvent({ type: 'fx', layerIndex: li, bank: li, id: fx.id, amount: item[1], on: item[2] });
+          AUDIO.rebuildLayerBus(li, sc, d.bpm);
           drawRack();
           say(fx.name, item[2] ? 'Efekt açık.' : 'Efekt kapalı. Ayarın korundu.');
           saveNow();
@@ -515,14 +673,13 @@ const APP = (() => {
       setSlider(range, item[1]);
       range.oninput = () => {
         item[1] = Number(range.value) | 0;
-        if (fx.id < 2) sc.settings[bank][fx.id + 1] = item[1];
         setSlider(range, item[1]);
-        AUDIO.updateLayerLevel(bank, sc);
+        AUDIO.updateLayerLevel(li, sc);
         say(fx.name, fx.tip);
         saveSoon();
       };
       range.onchange = () => {
-        PERF.recordEvent({ type: 'fx', bank, id: fx.id, amount: item[1], on: item[2] });
+        PERF.recordEvent({ type: 'fx', layerIndex: li, bank: li, id: fx.id, amount: item[1], on: item[2] });
         saveNow();
       };
       range.onfocus = () => { hintEl.textContent = `${fx.name} · ${fx.tip}`; };
@@ -532,7 +689,7 @@ const APP = (() => {
         const pos = index === 0 ? 1 : index - 1;
         list.splice(index, 1);
         list.splice(pos, 0, item);
-        AUDIO.rebuildLayerBus(bank, sc, d.bpm);
+        AUDIO.rebuildLayerBus(li, sc, d.bpm);
         drawRack();
         say(fx.name, 'Efekt sırası değişti.');
         saveNow();
@@ -542,7 +699,7 @@ const APP = (() => {
 
       const remove = mk('', '×', () => {
         list.splice(index, 1);
-        AUDIO.rebuildLayerBus(bank, sc, d.bpm);
+        AUDIO.rebuildLayerBus(li, sc, d.bpm);
         drawRack();
         say(fx.name, 'Bu katmandan kaldırıldı.');
         saveNow();
@@ -557,6 +714,7 @@ const APP = (() => {
   function drawTracks() {
     const d = doc();
     const sc = scene();
+    syncTrackRows();
     mark(gridBtn, grid);
     mark(waveBtn, !grid);
     $('.a-progress').hidden = grid;
@@ -564,31 +722,51 @@ const APP = (() => {
     drawRuler();
     drawTiming();
 
+    const sb = d.soundBank ?? 0;
     const sel = d.selected;
-    const clipSelected = sel >= 0 ? d.clips?.[DATA.slotKey(d.active, sel)] : null;
+    const clipSelected = sel >= 0 ? d.clips?.[DATA.slotKey(sb, sel)] : null;
     keynameEl.textContent =
       grid && sel >= 0
-        ? `${DATA.KEYS[sel]} · ${clipSelected ? clipSelected.name : DATA.bankNames(d.active)[sel]}`
-        : DATA.BANKS[d.active];
+        ? `${DATA.KEYS[sel]} · ${clipSelected ? clipSelected.name : DATA.bankNames(sb)[sel]}`
+        : (sc.layers[d.active]?.name || 'Katman');
     otherEl.textContent = grid && sel >= 0 ? 'Diğer sesler' : 'Diğer katmanlar';
 
     tracks.forEach((tr, i) => {
-      const layerSteps = sc.layerBeats[i] * 4;
-      const list = sc.events[i] || [];
+      const ly = sc.layers[i];
+      if (!ly) return;
+      const layerSteps = (ly.beats || sc.beats) * 4;
+      const list = ly.events || [];
       tr.t.dataset.picked = String(i === d.active);
-      tr.t.dataset.muted = String(sc.muted[i]);
+      tr.t.dataset.muted = String(!!ly.muted);
       mark(tr.nameBtn, i === d.active);
-      mark(tr.muteBtn, sc.muted[i]);
-      tr.lenBadge.textContent = `${sc.layerBeats[i]}v`;
+      mark(tr.muteBtn, !!ly.muted);
+      tr.nmTxt.textContent = ly.name;
+      tr.lenBadge.textContent = ly.kind === 'audio' ? 'SES' : `${ly.beats}v`;
+      if (document.activeElement !== tr.volIn) {
+        const v = ly.vol ?? 76;
+        tr.volIn.value = String(v);
+        tr.volIn.style.setProperty('--f', `${v}%`);
+        tr.volIn.title = `${ly.name} sesi: %${v}`;
+      }
+      tr.delBtn.disabled = sc.layers.length <= 1;
       tr.muteBtn.innerHTML =
         speakerSvg +
-        (sc.muted[i] ? '<path d="M13 7l5 6m0-6-5 6"/>' : '<path d="M13 7q3 3 0 6m3-9q5 6 0 12"/>') +
+        (ly.muted ? '<path d="M13 7l5 6m0-6-5 6"/>' : '<path d="M13 7q3 3 0 6m3-9q5 6 0 12"/>') +
         '</svg>';
-      tr.muteBtn.setAttribute('aria-label', `${DATA.BANKS[i]} ${sc.muted[i] ? 'sesini aç' : 'sesini kapat'}`);
+      tr.muteBtn.setAttribute('aria-label', `${ly.name} ${ly.muted ? 'sesini aç' : 'sesini kapat'}`);
+
+      if (ly.kind === 'audio') {
+        tr.cells = null;
+        tr.lane.classList.remove('a-steps');
+        const clipName = ly.audioClip?.name || 'Ses';
+        tr.lane.textContent = ly.muted ? 'Sessiz' : `♪ ${clipName}`;
+        tr.lane.setAttribute('role', 'img');
+        tr.lane.setAttribute('aria-label', `${ly.name} ses katmanı ${ly.muted ? 'sessiz' : clipName}`);
+        return;
+      }
 
       tr.lane.classList.toggle('a-steps', grid);
       if (grid) {
-        // Group into 16 visual summary buckets mapped across layerSteps
         if (!tr.cells) {
           tr.lane.replaceChildren();
           tr.cells = Array.from({ length: 16 }, (_, j) => {
@@ -605,7 +783,7 @@ const APP = (() => {
         }
         const bucketMasks = new Array(16).fill(0);
         list.forEach((ev) => {
-          const placed = DATA.placedStep(ev, sc.snap[i], layerSteps);
+          const placed = DATA.placedStep(ev, ly.snap || 0, layerSteps);
           const bucket = Math.floor((placed / layerSteps) * 16) % 16;
           bucketMasks[bucket] |= 1 << ev.k;
         });
@@ -621,20 +799,20 @@ const APP = (() => {
         list.forEach((ev) => {
           const pin = document.createElement('span');
           pin.className = 'a-pin';
-          const pct = (DATA.placedStep(ev, sc.snap[i], layerSteps) / layerSteps) * 100;
+          const pct = (DATA.placedStep(ev, ly.snap || 0, layerSteps) / layerSteps) * 100;
           pin.style.left = `calc(4px + (100% - 8px) * ${pct / 100})`;
           tr.lane.append(pin);
         });
       } else {
         tr.cells = null;
-        if (sc.muted[i]) {
+        if (ly.muted) {
           tr.lane.textContent = 'Sessiz';
         } else if (!list.length) {
           tr.lane.textContent = 'Boş';
         } else {
           const buckets = new Array(32).fill(0);
           list.forEach((ev) => {
-            const b = Math.floor((DATA.placedStep(ev, sc.snap[i], layerSteps) / layerSteps) * 32) % 32;
+            const b = Math.floor((DATA.placedStep(ev, ly.snap || 0, layerSteps) / layerSteps) * 32) % 32;
             buckets[b] = Math.max(buckets[b], Math.round((ev.v ?? 1) * 24));
           });
           tr.lane.innerHTML = buckets
@@ -645,7 +823,7 @@ const APP = (() => {
       tr.lane.setAttribute('role', 'img');
       tr.lane.setAttribute(
         'aria-label',
-        `${DATA.BANKS[i]}${sc.muted[i] ? ' sessiz.' : '.'} ${list.length ? list.length + ' vuruş kayıtlı' : 'Boş'}`
+        `${ly.name}${ly.muted ? ' sessiz.' : '.'} ${list.length ? list.length + ' vuruş kayıtlı' : 'Boş'}`
       );
     });
 
@@ -655,21 +833,47 @@ const APP = (() => {
 
   function updateBankUI() {
     const d = doc();
-    $$('.a-banks button').forEach((b, i) => mark(b, i === d.active));
-    const useScaleLabels = (d.active === 1 || d.active === 2);
-    const names = DATA.bankNames(d.active);
+    const sc = scene();
+    const ly = sc.layers[d.active] || sc.layers[0];
+    const sb = d.soundBank ?? 0;
+    const effScale = ly?.scale !== null && ly?.scale !== undefined ? ly.scale : (d.scale || 0);
+    const effOct = ly?.octave !== null && ly?.octave !== undefined ? ly.octave : (d.octave || 0);
+    $$('.a-banks button').forEach((b, i) => mark(b, i === sb));
+    const useScaleLabels = (sb === 1 || sb === 2 || sb === 4 || sb === 5 || sb === 6);
+    const names = DATA.bankNames(sb);
     scaleSel.value = String(d.scale || 0);
+    if (octOut) octOut.textContent = fmtOctave(d.octave || 0);
     mark(chordBtn, !!d.chordMode);
+    const synthBar = $('#ave-synth-bar');
+    if (synthBar) {
+      synthBar.hidden = sb !== 6;
+      const sySel = $('#ave-synth-select');
+      if (sySel && Array.isArray(d.synthPatches)) {
+        const curIds = [...sySel.options].map((o) => o.value + ':' + o.text).join('|');
+        const nextIds = d.synthPatches.map((x) => x.id + ':' + x.name).join('|');
+        if (curIds !== nextIds) {
+          sySel.replaceChildren();
+          d.synthPatches.forEach((x) => sySel.add(new Option(x.name, x.id)));
+        }
+        sySel.value = d.activeSynthId || d.synthPatches[0]?.id || '';
+      }
+    }
     pads.forEach((p, i) => {
-      const label = useScaleLabels ? SCALES.getPadLabel(d.scale || 0, d.active, i) : names[i];
+      const label = useScaleLabels ? SCALES.getPadLabel(effScale, sb, i, effOct) : names[i];
       const path =
-        d.active === 0
+        sb === 0
           ? DATA.PICS[i]
-          : d.active === 3
+          : sb === 3
             ? 'M6 13q2-9 14-9t14 10l-5-4m5 4 3-6M34 19q-2 9-14 9T6 18l-3 6m3-6 5 4'
-            : 'M15 23V7l16-4v17M15 12l16-4M15 23a5 5 0 1 1-10 0a5 5 0 0 1 10 0m16-3a5 5 0 1 1-10 0a5 5 0 0 1 10 0';
+            : sb === 4
+              ? DATA.PICS[0]
+              : sb === 5
+                ? 'M5 20q4-10 9 0t9 0 9 0M10 10h20M13 6h14'
+                : sb === 6
+                  ? 'M4 23L11 9l7 14 7-14 7 14 4-8'
+                  : 'M15 23V7l16-4v17M15 12l16-4M15 23a5 5 0 1 1-10 0a5 5 0 0 1 10 0m16-3a5 5 0 1 1-10 0a5 5 0 0 1 10 0';
       p.innerHTML = `<span class="a-key">${DATA.KEYS[i]}</span><svg class="a-art" viewBox="0 0 40 32" aria-hidden="true"><path d="${path}"/></svg><span>${label}</span>`;
-      const clip = d.clips?.[DATA.slotKey(d.active, i)];
+      const clip = d.clips?.[DATA.slotKey(sb, i)];
       if (clip) {
         p.querySelector('path').setAttribute('d', 'M3 14v5m5-10v16m6-20v22m6-16v10m6-19v28m6-22v16m5-12v8');
         p.lastElementChild.textContent = clip.name.length > 10 ? `${clip.name.slice(0, 9)}…` : clip.name;
@@ -679,7 +883,7 @@ const APP = (() => {
         p.removeAttribute('aria-label');
       }
       mark(p, i === d.selected);
-      p.classList.toggle('latched', latchedLoops.has(DATA.slotKey(d.active, i)));
+      p.classList.toggle('latched', latchedLoops.has(DATA.slotKey(sb, i)));
     });
     mark(sustainBtn, !!doc().sustainMode);
     mark(loopLatchBtn, loopLatchOn);
@@ -687,7 +891,7 @@ const APP = (() => {
     drawTracks();
   }
 
-  function updateCursor() {
+    function updateCursor() {
     const running = !!clock;
     const sc = scene();
     const sceneSteps = sc.beats * 4;
@@ -697,9 +901,11 @@ const APP = (() => {
 
     tracks.forEach((tr, j) => {
       if (tr.head) tr.head.classList.remove('playing');
-      const layerSteps = sc.layerBeats[j] * 4;
+      const ly = sc.layers[j];
+      if (!ly) return;
+      const layerSteps = (ly.beats || sc.beats) * 4;
       const cellIdx = Math.floor(((curStep % layerSteps) / layerSteps) * 16) % 16;
-      tr.head = running && grid ? tr.cells?.[cellIdx] : null;
+      tr.head = running && grid && ly.kind !== 'audio' ? tr.cells?.[cellIdx] : null;
       if (tr.head) tr.head.classList.add('playing');
     });
 
@@ -714,7 +920,10 @@ const APP = (() => {
 
   function updatePerfUI() {
     const take = doc().perfTake;
+    const archCount = (doc().perfArchive || []).length;
     perfPlayBtn.disabled = !take || PERF.isRecording();
+    const logBtn = $('#ave-perf-log-btn');
+    if (logBtn) logBtn.disabled = (!take && !archCount) || PERF.isRecording();
     if (PERF.isRecording()) {
       perfInfoEl.textContent = 'Kayıt alınıyor…';
     } else if (PERF.isPlaying()) {
@@ -726,7 +935,7 @@ const APP = (() => {
     }
   }
 
-  function renderAll() {
+    function renderAll() {
     const d = doc();
     bpmOut.textContent = `${d.bpm} BPM`;
     kitSel.value = String(d.kit);
@@ -799,7 +1008,7 @@ const APP = (() => {
 
     if (armed && recEndStep && p >= recEndStep) {
       disarm();
-      say(DATA.BANKS[d.active], 'Tur tamamlandı. Zamanlamayı değiştirip tekrar deneyebilirsin.');
+      say(sc.layers[d.active]?.name || 'Katman', 'Tur tamamlandı. Zamanlamayı değiştirip tekrar deneyebilirsin.');
     }
 
     const durMs = stepDurMs();
@@ -807,29 +1016,36 @@ const APP = (() => {
     const until = p + lookAheadSteps;
     const from = Math.max(queuedStep, p - 25 / durMs);
 
-    for (let j = 0; j < 4; j++) {
-      if (sc.muted[j]) continue;
-      const list = sc.events[j] || [];
-      if (!list.length) continue;
-      const layerSteps = sc.layerBeats[j] * 4;
+    sc.layers.forEach((ly, j) => {
+      if (ly.muted) return;
+      const layerSteps = (ly.beats || sc.beats) * 4;
+      if (ly.kind === 'audio' && ly.audioClip?.blobId) {
+        const occ = layerSteps * Math.ceil(from / layerSteps);
+        if (occ < until && occ >= from - 0.001) {
+          const delaySec = Math.max(0, ((occ - p) * durMs) / 1000);
+          AUDIO.triggerAudioLayer({ doc: d, scene: sc, layerIndex: j, delaySec, maxDurSec: (layerSteps * durMs) / 1000 });
+        }
+        return;
+      }
+      const list = ly.events || [];
+      if (!list.length) return;
       for (let n = 0; n < list.length; n++) {
         const ev = list[n];
-        const at = DATA.placedStep(ev, sc.snap[j], layerSteps);
+        const at = DATA.placedStep(ev, ly.snap || 0, layerSteps);
         const occ = at + layerSteps * Math.ceil((from - at) / layerSteps);
         if (occ >= until) continue;
-        // Don't double-trigger a newly recorded note during its own recording pass
-        if (armed && d.last?.bank === j && d.last?.startCount != null && n >= d.last.startCount && occ < recEndStep - 0.001) {
+        if (armed && d.last?.layerIndex === j && d.last?.startCount != null && n >= d.last.startCount && occ < recEndStep - 0.001) {
           continue;
         }
         const delaySec = Math.max(0, ((occ - p) * durMs) / 1000);
         const holdSec = ev.d ? (ev.d * durMs) / 1000 : null;
-        AUDIO.triggerPad({ doc: d, scene: sc, bank: j, pad: ev.k, delaySec, velocity: ev.v ?? 1, holdSec });
+        AUDIO.triggerPad({ doc: d, scene: sc, layerIndex: j, soundBank: ev.b ?? 0, pad: ev.k, delaySec, velocity: ev.v ?? 1, holdSec, synthId: ev.sy || null });
       }
-    }
+    });
     queuedStep = until;
   }
 
-  function startPlayback(startStep = 0, t = performance.now()) {
+    function startPlayback(startStep = 0, t = performance.now()) {
     AUDIO.ensureContext();
     AUDIO.rebuildAll(doc());
     originMs = t - startStep * stepDurMs();
@@ -870,7 +1086,9 @@ const APP = (() => {
     if (activeHolds.has(token)) return;
     const d = doc();
     const sc = scene();
-    const bank = d.active;
+    const layerIndex = Math.max(0, Math.min(sc.layers.length - 1, d.active | 0));
+    const ly = sc.layers[layerIndex];
+    const soundBank = Math.max(0, Math.min(DATA.BANKS.length - 1, (d.soundBank ?? 0) | 0));
     const now = performance.now();
     const t = evTime > 0 && evTime <= now + 2 && evTime > now - 1000 ? evTime : now;
     if (!clipBox.hidden) closeClip();
@@ -880,9 +1098,8 @@ const APP = (() => {
     markGuide('pad');
     pads.forEach((p, j) => mark(p, j === padIdx));
 
-    // Loop Tut latch mode for Looplar bank
-    if (loopLatchOn && bank === 3) {
-      const sk = DATA.slotKey(bank, padIdx);
+    if (loopLatchOn && soundBank === 3) {
+      const sk = DATA.slotKey(soundBank, padIdx);
       if (latchedLoops.has(sk)) {
         const old = latchedLoops.get(sk);
         try { old.handle?.release?.(0); } catch {}
@@ -891,26 +1108,27 @@ const APP = (() => {
         say(`${DATA.KEYS[padIdx]} · Loop`, 'Döngü durduruldu.');
         return;
       }
-      const handle = AUDIO.startPadVoice({ doc: d, scene: sc, bank, pad: padIdx, velocity: 1, sustain: true });
-      latchedLoops.set(sk, { bank, pad: padIdx, handle });
+      const handle = AUDIO.startPadVoice({ doc: d, scene: sc, layerIndex, soundBank, pad: padIdx, velocity: 1, sustain: true });
+      latchedLoops.set(sk, { layerIndex, soundBank, pad: padIdx, handle });
       pads[padIdx].classList.add('latched');
       if (!clock) cutBtn.hidden = false;
-      say(`${DATA.KEYS[padIdx]} · ${DATA.bankNames(bank)[padIdx]}`, 'Loop kilitlendi. Durdurmak için tekrar bas.');
+      say(`${DATA.KEYS[padIdx]} · ${DATA.bankNames(soundBank)[padIdx]}`, 'Loop kilitlendi. Durdurmak için tekrar bas.');
       return;
     }
 
-    const recentEntry = LIVE_FX.pushHit(bank, padIdx, 1, t);
+    const recentEntry = LIVE_FX.pushHit(soundBank, padIdx, 1, t);
+    recentEntry.layerIndex = layerIndex;
     pads[padIdx].classList.add('holding');
     pads[padIdx].classList.add('hit-flash');
     setTimeout(() => pads[padIdx].classList.remove('hit-flash'), 120);
 
     let evRef = null;
-    const layerSteps = sc.layerBeats[bank] * 4;
+    const layerSteps = (ly.beats || sc.beats) * 4;
     if (armed && recEndStep && positionSteps(t) >= recEndStep) disarm();
-    if (armed) {
+    if (armed && ly.kind !== 'audio') {
       if (!recEndStep) {
-        const startCount = sc.events[bank].length;
-        pushUndo(bank);
+        const startCount = ly.events.length;
+        pushUndo(layerIndex);
         d.last.startCount = startCount;
         if (!clock) {
           curStep = 0;
@@ -919,11 +1137,12 @@ const APP = (() => {
         recEndStep = positionSteps(t) + layerSteps;
       }
       const ph = ((positionSteps(t) % layerSteps) + layerSteps) % layerSteps;
-      evRef = { t: DATA.quantizePhase(ph), k: padIdx, v: 1 };
-      sc.events[bank].push(evRef);
-      if (sc.muted[bank]) {
-        sc.muted[bank] = false;
-        AUDIO.updateLayerLevel(bank, sc);
+      evRef = { t: DATA.quantizePhase(ph), k: padIdx, b: soundBank, v: 1 };
+      if (soundBank === 6 && d.activeSynthId) evRef.sy = d.activeSynthId;
+      ly.events.push(evRef);
+      if (ly.muted) {
+        ly.muted = false;
+        AUDIO.updateLayerLevel(layerIndex, sc);
       }
       drawTracks();
       markGuide('rec');
@@ -936,29 +1155,37 @@ const APP = (() => {
     const handle = AUDIO.startPadVoice({
       doc: d,
       scene: sc,
-      bank,
+      layerIndex,
+      soundBank,
       pad: padIdx,
       velocity: 1,
       sustain,
+      synthId: soundBank === 6 ? d.activeSynthId : null,
       onEnded: () => { if (!clock && !latchedLoops.size) cutBtn.hidden = true; }
     });
-    activeHolds.set(token, { pad: padIdx, bank, startMs: now, handle, evRef, recentEntry, sustain });
+    activeHolds.set(token, { pad: padIdx, layerIndex, soundBank, startMs: now, handle, evRef, recentEntry, sustain });
     if (!clock) cutBtn.hidden = false;
-    PERF.recordEvent({ type: 'hit', bank, pad: padIdx, velocity: 1 });
+    PERF.recordEvent({
+      type: 'hit', layerIndex, soundBank, bank: layerIndex, pad: padIdx, velocity: 1,
+      ...(soundBank === 6 && d.activeSynthId ? { sy: d.activeSynthId } : {})
+    });
 
-    const clip = d.clips?.[DATA.slotKey(bank, padIdx)];
+    const clip = d.clips?.[DATA.slotKey(soundBank, padIdx)];
     if (clip) {
-      say(`${DATA.KEYS[padIdx]} · Özel ses`, sc.muted[bank] ? 'Katmanı açarak dinle.' : `${clip.name} · ${(clip.end - clip.start).toFixed(2)} sn`);
+      say(`${DATA.KEYS[padIdx]} · Özel ses`, ly.muted ? 'Katmanı açarak dinle.' : `${clip.name} · ${(clip.end - clip.start).toFixed(2)} sn`);
     } else {
-      const name = DATA.bankNames(bank)[padIdx];
+      const name = DATA.bankNames(soundBank)[padIdx];
       say(
-        `${DATA.KEYS[padIdx]} · ${name}`,
+        `${DATA.KEYS[padIdx]} · ${name} → ${ly.name}`,
         [
           DATA.DRUM_DETAILS[padIdx],
           'Basılı tutarak uzatabilir, kısa vurarak kesik çalabilirsin.',
           'Basılı tutarak notayı uzatabilirsin; Akor kipi uyumlu 3 nota çalar.',
-          'Basılı tuttuğun sürece döner; Loop Tut ile kilitleyebilirsin.'
-        ][bank]
+          'Basılı tuttuğun sürece döner; Loop Tut ile kilitleyebilirsin.',
+          'Tam çan klavyesi — ses setini değiştirince Phonk cowbell, kilise, FM veya kalimba olur.',
+          'Tam 808 sub klavyesi — oktav ve ses seti (Phonk, Trap, Acid…) karakteri değiştirir.',
+          `Özel Synth: ${DATA.getSynthPatch(d, d.activeSynthId).name} · Synth Makinesi’nden düzenleyebilirsin.`
+        ][soundBank]
       );
     }
   }
@@ -973,7 +1200,8 @@ const APP = (() => {
       try { hold.handle?.release?.(heldMs); } catch {}
       if (hold.recentEntry) hold.recentEntry.heldMs = heldMs;
       if (hold.evRef) {
-        const maxSteps = scene().layerBeats[hold.bank] * 4;
+        const ly = scene().layers[hold.layerIndex];
+        const maxSteps = (ly?.beats || scene().beats) * 4;
         const dSteps = Math.max(0.25, Math.min(maxSteps, Math.round((heldMs / stepDurMs()) * 4) / 4));
         hold.evRef.d = dSteps;
         saveSoon();
@@ -987,27 +1215,39 @@ const APP = (() => {
     setTimeout(() => releasePad(tok), 95);
   }
 
-  function chooseBank(i) {
+  function chooseSoundBank(sb) {
     closeClip();
-    if (armed) disarm();
-    doc().active = i;
+    const clamped = Math.max(0, Math.min(DATA.BANKS.length - 1, sb | 0));
+    doc().soundBank = clamped;
     doc().selected = -1;
     updateBankUI();
-    say(DATA.BANKS[i], ['Davul tuşları hazır.', 'Kalın bas sesleri hazır.', 'Uyumlu melodi notaları hazır.', 'Dokusal ve ritmik looplar hazır.'][i]);
+    say(DATA.BANKS[clamped], 'Ses grubu seçildi — istediğin katmana kaydedebilirsin.');
+    saveSoon();
+  }
+
+  function chooseLayer(i) {
+    closeClip();
+    if (armed) disarm();
+    const sc = scene();
+    doc().active = Math.max(0, Math.min(sc.layers.length - 1, i | 0));
+    updateBankUI();
+    say(sc.layers[doc().active].name, 'Katman seçildi; efektleri, sesi ve oktavı bu katmana özeldir.');
     saveSoon();
   }
 
   function toggleMute(i) {
     const sc = scene();
-    sc.muted[i] = !sc.muted[i];
+    const ly = sc.layers[i];
+    if (!ly) return;
+    ly.muted = !ly.muted;
     AUDIO.updateLayerLevel(i, sc);
-    PERF.recordEvent({ type: 'mute', bank: i, muted: sc.muted[i] });
+    PERF.recordEvent({ type: 'mute', layerIndex: i, bank: i, muted: ly.muted });
     drawTracks();
-    say(DATA.BANKS[i], sc.muted[i] ? 'Katman susturuldu.' : 'Katman sesi açıldı.');
+    say(ly.name, ly.muted ? 'Katman susturuldu.' : 'Katman sesi açıldı.');
     saveNow();
   }
 
-  function selectScene(idx) {
+    function selectScene(idx) {
     const d = doc();
     if (idx === d.currentScene && pendingScene === null) return;
     if (clock) {
@@ -1116,7 +1356,7 @@ const APP = (() => {
   importBtn.onclick = async () => {
     if (!clipBox.hidden) { closeClip(); return; }
     const d = doc();
-    clipBank = d.active;
+    clipBank = d.soundBank ?? 0;
     clipPad = d.selected < 0 ? 12 : d.selected;
     clipTitle.textContent = `${DATA.BANKS[clipBank]} · ${DATA.KEYS[clipPad]} tuşuna ses ata`;
     const existing = d.clips?.[DATA.slotKey(clipBank, clipPad)];
@@ -1307,17 +1547,19 @@ const APP = (() => {
       d.masterBypass = 0;
       AUDIO.rebuildMasterChain(d.masterRack, d.masterBypass, d.bpm);
     } else {
-      const bank = Number(target) | 0;
-      const existing = sc.rack[bank].find((e) => e[0] === fxId);
-      if (!existing) sc.rack[bank].push([fxId, amt, 1]);
+      const li = Number(target) | 0;
+      const ly = sc.layers[li];
+      if (!ly) return;
+      const existing = ly.rack.find((e) => e[0] === fxId);
+      if (!existing) ly.rack.push([fxId, amt, 1]);
       else { existing[1] = amt; existing[2] = 1; }
-      sc.bypass[bank] = 0;
-      AUDIO.rebuildLayerBus(bank, sc, d.bpm);
+      ly.bypass = 0;
+      AUDIO.rebuildLayerBus(li, sc, d.bpm);
     }
     fxRecents = [fxId, ...fxRecents.filter((x) => x !== fxId)].slice(0, 12);
     drawRack();
     renderFxMasterChain();
-    say(fx.name, `${target === 'master' ? 'Ana çıkış' : DATA.BANKS[target]} zincirine eklendi.`);
+    say(fx.name, `${target === 'master' ? 'Ana çıkış' : (sc.layers[Number(target)]?.name || 'Katman')} zincirine eklendi.`);
     saveNow();
   }
 
@@ -1350,8 +1592,10 @@ const APP = (() => {
               d.masterBypass = 0;
               AUDIO.rebuildMasterChain(d.masterRack, d.masterBypass, d.bpm);
             } else {
-              sc.rack[fxTarget] = DATA.clone(p.chain);
-              sc.bypass[fxTarget] = 0;
+              const ly = sc.layers[fxTarget];
+              if (!ly) return;
+              ly.rack = DATA.clone(p.chain);
+              ly.bypass = 0;
               AUDIO.rebuildLayerBus(fxTarget, sc, d.bpm);
             }
             drawRack();
@@ -1455,7 +1699,11 @@ const APP = (() => {
 
   function openFxStudio(target) {
     fxTarget = target === 'master' ? 'master' : (Number(target) | 0);
-    $('#fx-target-select').value = String(fxTarget);
+    const sel = $('#fx-target-select');
+    sel.replaceChildren();
+    (scene().layers || []).forEach((ly, i) => sel.add(new Option(ly.name, String(i))));
+    sel.add(new Option('Ana çıkış', 'master'));
+    sel.value = String(fxTarget);
     $('#fx-search').value = '';
     fxTab = 'builtin';
     clearFxPreview();
@@ -1639,15 +1887,19 @@ const APP = (() => {
       if (!d.last) return;
       disarm();
       const sc = d.scenes[d.last.sceneIndex] || scene();
-      sc.events[d.last.bank] = d.last.events;
-      sc.muted[d.last.bank] = d.last.muted;
-      AUDIO.updateLayerLevel(d.last.bank, sc);
-      say(DATA.BANKS[d.last.bank], 'Son değişiklik geri alındı.');
+      const li = d.last.layerIndex ?? d.last.bank ?? 0;
+      const ly = sc.layers[li];
+      if (ly) {
+        ly.events = d.last.events;
+        ly.muted = !!d.last.muted;
+        AUDIO.updateLayerLevel(li, sc);
+        say(ly.name, 'Son değişiklik geri alındı.');
+      }
       d.last = null;
       drawTracks();
       saveNow();
     };
-    cutBtn.onclick = () => {
+        cutBtn.onclick = () => {
       if (clock) stopPlayback();
       else { clearLatchedLoops(); AUDIO.stopAllSounds(); cutBtn.hidden = true; }
     };
@@ -1662,8 +1914,7 @@ const APP = (() => {
       const b = Number(beatsSel.value) | 0;
       const sc = scene();
       sc.beats = b;
-      // Extend layers shorter than new scene only if user matches explicitly; here update current active if shorter
-      sc.layerBeats = sc.layerBeats.map(() => b);
+      sc.layers.forEach((ly) => { ly.beats = b; });
       drawScenes();
       drawTracks();
       if (clock) startPlayback(0);
@@ -1672,14 +1923,15 @@ const APP = (() => {
     };
     layerBeatsSel.onchange = () => {
       const b = Number(layerBeatsSel.value) | 0;
-      const bank = doc().active;
-      scene().layerBeats[bank] = b;
+      const ly = scene().layers[doc().active];
+      if (!ly) return;
+      ly.beats = b;
       drawTracks();
-      say(`${DATA.BANKS[bank]} turu`, `Bu katman ${b} vuruşta (${b * 4} adım) döner.`);
+      say(`${ly.name} turu`, `Bu katman ${b} vuruşta (${b * 4} adım) döner.`);
       saveNow();
     };
 
-    function changeBpm(delta) {
+        function changeBpm(delta) {
       const d = doc();
       const curPh = clock ? positionSteps() : 0;
       d.bpm = Math.max(50, Math.min(200, d.bpm + delta));
@@ -1791,9 +2043,9 @@ const APP = (() => {
     $('#ave-capture-recent').onclick = () => {
       const d = doc();
       const sc = scene();
-      const bank = d.active;
-      pushUndo(bank);
-      const { count } = LIVE_FX.captureRecentToLayer(d, sc, bank);
+      const li = d.active;
+      pushUndo(li);
+      const { count } = LIVE_FX.captureRecentToLayer(d, sc, li);
       if (!count) {
         d.last = null;
         say('Son çaldığımı al', 'Önce birkaç tuşa bas; son 60 saniye boş.');
@@ -1802,10 +2054,10 @@ const APP = (() => {
       markGuide('rec');
       drawTracks();
       saveNow();
-      say('Son çaldığımı al', `${count} vuruş ${DATA.BANKS[bank]} katmanına aktarıldı. Geri al ile iptal edebilirsin.`);
+      say('Son çaldığımı al', `${count} vuruş ${sc.layers[li]?.name || 'katmana'} aktarıldı. Geri al ile iptal edebilirsin.`);
     };
 
-    $('#ave-arr-add').onclick = () => {
+        $('#ave-arr-add').onclick = () => {
       const d = doc();
       if (!Array.isArray(d.arrangement)) d.arrangement = [d.currentScene];
       if (d.arrangement.length >= 16) return;
@@ -1913,11 +2165,20 @@ const APP = (() => {
 
     perfRecBtn.onclick = () => {
       if (PERF.isRecording()) {
-        doc().perfTake = PERF.stopRecording();
+        const finished = PERF.stopRecording();
+        doc().perfTake = finished;
+        if (finished && finished.durationSec > 0.05) {
+          doc().perfArchive = Array.isArray(doc().perfArchive) ? doc().perfArchive : [];
+          doc().perfArchive.unshift({
+            ...DATA.clone(finished),
+            name: `Performans #${doc().perfArchive.length + 1} (${finished.durationSec.toFixed(1)} sn)`
+          });
+          doc().perfArchive = doc().perfArchive.slice(0, 20);
+        }
         mark(perfRecBtn, false);
         perfRecBtn.lastElementChild.textContent = 'Perf. Kaydet';
         updatePerfUI();
-        say('Performans kaydı', `${doc().perfTake.durationSec.toFixed(1)} sn kaydedildi. Dinleyebilir veya WAV yapabilirsin.`);
+        say('Performans kaydı', `${doc().perfTake.durationSec.toFixed(1)} sn kaydedildi. Perf. Log ile parça seçebilir veya WAV yapabilirsin.`);
         saveNow();
       } else {
         PERF.startRecording(doc());
@@ -1928,6 +2189,8 @@ const APP = (() => {
         say('Performans kaydı açık', 'Bölüm geçişleri, susturma ve canlı vuruşların kaydediliyor.');
       }
     };
+    const perfLogBtn = $('#ave-perf-log-btn');
+    if (perfLogBtn) perfLogBtn.onclick = () => PERF_LOG_MODAL.open();
     perfPlayBtn.onclick = () => {
       const take = doc().perfTake;
       if (!take) return;
@@ -1944,8 +2207,10 @@ const APP = (() => {
         onStart: (init) => {
           doc().currentScene = init.sceneIndex;
           const sc = scene();
-          sc.muted = init.muted.slice();
-          init.vol.forEach((v, i) => { sc.settings[i][0] = v; });
+          sc.layers.forEach((ly, i) => {
+            if (init.muted?.[i] !== undefined) ly.muted = !!init.muted[i];
+            if (init.vol?.[i] !== undefined) ly.vol = init.vol[i];
+          });
           AUDIO.rebuildAll(doc());
           renderAll();
           startPlayback(0);
@@ -1953,39 +2218,37 @@ const APP = (() => {
         onEvent: (ev) => {
           const d = doc();
           const sc = scene();
+          const li = ev.layerIndex ?? ev.bank ?? 0;
           if (ev.type === 'scene') {
             d.currentScene = ev.sceneIndex;
             AUDIO.rebuildAll(d);
             drawScenes();
             updateBankUI();
           } else if (ev.type === 'mute') {
-            sc.muted[ev.bank] = !!ev.muted;
-            AUDIO.updateLayerLevel(ev.bank, sc);
-            drawTracks();
+            if (sc.layers[li]) { sc.layers[li].muted = !!ev.muted; AUDIO.updateLayerLevel(li, sc); drawTracks(); }
           } else if (ev.type === 'vol') {
-            sc.settings[ev.bank][0] = ev.value;
-            AUDIO.updateLayerLevel(ev.bank, sc);
-            drawRack();
+            if (sc.layers[li]) { sc.layers[li].vol = ev.value; AUDIO.updateLayerLevel(li, sc); drawRack(); }
           } else if (ev.type === 'hit') {
-            AUDIO.triggerPad({ doc: d, scene: sc, bank: ev.bank, pad: ev.pad, velocity: ev.velocity ?? 1 });
+            AUDIO.triggerPad({ doc: d, scene: sc, layerIndex: li, soundBank: ev.soundBank ?? ev.bank ?? 0, pad: ev.pad, velocity: ev.velocity ?? 1, synthId: ev.sy || null });
           }
         },
         onEnd: () => {
           mark(perfPlayBtn, false);
           stopPlayback();
           updatePerfUI();
-          say('Performans bitti', 'Tekrar dinleyebilir veya WAV olarak dışa aktarabilirsin.');
+          say('Performans bitti', 'Tekrar dinleyebilir, Perf. Log ile parça alabilir veya WAV yapabilirsin.');
         }
       });
     };
 
     modeBtns.forEach((b, i) => {
       b.onclick = () => {
-        const bank = doc().active;
-        scene().snap[bank] = i;
+        const ly = scene().layers[doc().active];
+        if (!ly) return;
+        ly.snap = i;
         drawTracks();
         saveNow();
-        say(`${DATA.BANKS[bank]} · ${b.textContent}`, ['Özgün zaman korunur.', 'Fark yarıya iner.', 'En yakın çizgiye oturur.'][i]);
+        say(`${ly.name} · ${b.textContent}`, ['Özgün zaman korunur.', 'Fark yarıya iner.', 'En yakın çizgiye oturur.'][i]);
       };
     });
 
@@ -1993,15 +2256,22 @@ const APP = (() => {
     waveBtn.onclick = () => { grid = false; drawTracks(); saveNow(); };
 
     volSlider.oninput = () => {
-      const bank = doc().active;
+      const li = doc().active;
+      const ly = scene().layers[li];
+      if (!ly) return;
       const v = Number(volSlider.value) | 0;
-      scene().settings[bank][0] = v;
+      ly.vol = v;
       setSlider(volSlider, v);
-      AUDIO.updateLayerLevel(bank, scene());
+      if (tracks[li]?.volIn) {
+        tracks[li].volIn.value = String(v);
+        tracks[li].volIn.style.setProperty('--f', `${v}%`);
+        tracks[li].volIn.title = `${ly.name} sesi: %${v}`;
+      }
+      AUDIO.updateLayerLevel(li, scene());
       saveSoon();
     };
     volSlider.onchange = () => {
-      PERF.recordEvent({ type: 'vol', bank: doc().active, value: Number(volSlider.value) | 0 });
+      PERF.recordEvent({ type: 'vol', layerIndex: doc().active, bank: doc().active, value: Number(volSlider.value) | 0 });
       saveNow();
     };
 
@@ -2011,15 +2281,17 @@ const APP = (() => {
       fxAddSel.value = '';
     };
     fxBypassBtn.onclick = () => {
-      const bank = doc().active;
+      const li = doc().active;
       const sc = scene();
-      sc.bypass[bank] = sc.bypass[bank] ? 0 : 1;
-      AUDIO.rebuildLayerBus(bank, sc, doc().bpm);
+      const ly = sc.layers[li];
+      if (!ly) return;
+      ly.bypass = ly.bypass ? 0 : 1;
+      AUDIO.rebuildLayerBus(li, sc, doc().bpm);
       drawRack();
       saveNow();
     };
 
-    // Effect Studio dialog controls
+        // Effect Studio dialog controls
     $('#ave-open-fx').onclick = () => openFxStudio(doc().active);
     $('#ave-fx-more').onclick = () => openFxStudio(doc().active);
     $('#fx-close').onclick = () => { clearFxPreview(); fxDlg.close(); };
@@ -2059,7 +2331,7 @@ const APP = (() => {
       const name = $('#fx-preset-name').value.trim();
       if (!name) return;
       const d = doc();
-      const chain = fxTarget === 'master' ? d.masterRack : scene().rack[fxTarget];
+      const chain = fxTarget === 'master' ? d.masterRack : (scene().layers[fxTarget]?.rack || []);
       if (!chain.length) {
         say('Önayar boş', 'Önce zincire en az bir efekt ekle.');
         return;
@@ -2078,9 +2350,232 @@ const APP = (() => {
         say('Adım Düzenleyici', msg);
         saveNow();
       },
-      (bank, pad, vel, holdSec) => AUDIO.triggerPad({ doc: doc(), scene: scene(), bank, pad, velocity: vel, holdSec, ignoreMute: true })
+      (layerIdx, soundBank, pad, vel, holdSec, synthId) => AUDIO.triggerPad({ doc: doc(), scene: scene(), layerIndex: layerIdx, soundBank, pad, velocity: vel, holdSec, ignoreMute: true, synthId: synthId || null })
     );
-    $('#ave-open-steps').onclick = () => STEP_EDITOR.open(doc().active);
+    $('#ave-open-steps').onclick = () => STEP_EDITOR.open(doc().active, doc().soundBank ?? 0);
+
+    // Synth Yapma Makinesi modal
+    SYNTH_MAKER.init(
+      () => ({ doc: doc(), scene: scene() }),
+      (msg) => {
+        updateBankUI();
+        if (msg) say('Synth Makinesi', msg);
+        saveNow();
+      },
+      (savedPatch) => {
+        doc().activeSynthId = savedPatch.id;
+        chooseSoundBank(6);
+        say(`Synth: ${savedPatch.name}`, 'Özel synth hazır — tuşlara basarak çalabilir ve herhangi bir katmana kaydedebilirsin.');
+        saveNow();
+      }
+    );
+    const openSynthBtn = $('#ave-open-synth');
+    if (openSynthBtn) openSynthBtn.onclick = () => SYNTH_MAKER.open();
+    const synthEditBtn = $('#ave-synth-edit');
+    if (synthEditBtn) synthEditBtn.onclick = () => SYNTH_MAKER.open(doc().activeSynthId);
+    const synthSel = $('#ave-synth-select');
+    if (synthSel) {
+      synthSel.onchange = () => {
+        doc().activeSynthId = synthSel.value;
+        const p = DATA.getSynthPatch(doc(), doc().activeSynthId);
+        say(`Synth: ${p.name}`, 'Tuşlara basarak çalabilir veya Synth Makinesi’nden düzenleyebilirsin.');
+        saveNow();
+      };
+    }
+
+    // Performance Log modal (free-time grid & slice extraction)
+    PERF_LOG_MODAL.init({
+      getCtx: () => ({ doc: doc(), scene: scene() }),
+      onAddAudioLayer: async (bytes, name, mime) => {
+        const saved = await STORAGE.putBlob(bytes, `${name}.wav`, mime || 'audio/wav');
+        const buf = await AUDIO.decodeBlob(saved.blobId, bytes);
+        addNewLayer({
+          name: String(name || 'Parça').slice(0, 20),
+          kind: 'audio',
+          beats: scene().beats,
+          audioClip: { blobId: saved.blobId, name, mime: mime || 'audio/wav', start: 0, end: buf.duration, duration: buf.duration }
+        });
+      },
+      onAssignPadClip: async (bytes, name, mime) => {
+        const d = doc();
+        const sb = d.soundBank ?? 0;
+        const pad = d.selected >= 0 ? d.selected : 12;
+        const saved = await STORAGE.putBlob(bytes, `${name}.wav`, mime || 'audio/wav');
+        const buf = await AUDIO.decodeBlob(saved.blobId, bytes);
+        d.clips[DATA.slotKey(sb, pad)] = {
+          blobId: saved.blobId, name, mime: mime || 'audio/wav', start: 0, end: buf.duration, duration: buf.duration
+        };
+        updateBankUI();
+        await saveNow();
+      }
+    });
+
+    // Dynamic layer buttons & per-layer settings
+    $('#ave-add-layer').onclick = () => addNewLayer();
+    const layerNameIn = $('#ave-layer-name');
+    if (layerNameIn) {
+      layerNameIn.oninput = () => {
+        const ly = scene().layers[doc().active];
+        if (!ly) return;
+        ly.name = layerNameIn.value.slice(0, 20) || `Katman ${doc().active + 1}`;
+        $('#ave-target').textContent = ly.name;
+        if (tracks[doc().active]?.nmTxt) tracks[doc().active].nmTxt.textContent = ly.name;
+        saveSoon();
+      };
+      layerNameIn.onchange = saveNow;
+    }
+    const layerPanIn = $('#ave-layer-pan');
+    if (layerPanIn) {
+      layerPanIn.oninput = () => {
+        const ly = scene().layers[doc().active];
+        if (!ly) return;
+        ly.pan = Math.max(-100, Math.min(100, Number(layerPanIn.value) || 0));
+        layerPanIn.style.setProperty('--f', `${Math.round((ly.pan + 100) / 2)}%`);
+        const po = $('#ave-pan-out');
+        if (po) po.textContent = fmtPan(ly.pan);
+        AUDIO.updateLayerLevel(doc().active, scene());
+        saveSoon();
+      };
+      layerPanIn.onchange = saveNow;
+    }
+    const layerOctSel = $('#ave-layer-oct');
+    if (layerOctSel) {
+      layerOctSel.onchange = () => {
+        const ly = scene().layers[doc().active];
+        if (!ly) return;
+        ly.octave = layerOctSel.value === '' ? null : (Number(layerOctSel.value) | 0);
+        updateBankUI();
+        say(`${ly.name} oktavı`, ly.octave === null ? 'Proje oktavını kullanır.' : `Bu katman Okt ${ly.octave > 0 ? '+' : ''}${ly.octave} çalar.`);
+        saveNow();
+      };
+    }
+    const layerScaleSel = $('#ave-layer-scale');
+    if (layerScaleSel) {
+      layerScaleSel.onchange = () => {
+        const ly = scene().layers[doc().active];
+        if (!ly) return;
+        ly.scale = layerScaleSel.value === '' ? null : (Number(layerScaleSel.value) | 0);
+        updateBankUI();
+        say(`${ly.name} tonu`, ly.scale === null ? 'Proje tonunu kullanır.' : `Bu katman ${SCALES.LIST[ly.scale]?.name || ''} dizisinde çalar.`);
+        saveNow();
+      };
+    }
+
+    // Integrated collapsible Vocal / Audio Layer bar
+    const vocalBar = $('#ave-vocal-bar');
+    const toggleVocalBtn = $('#ave-toggle-vocal');
+    const vocalRecBtn = $('#ave-vocal-rec');
+    const vocalMeterEl = $('#ave-vocal-meter');
+    const vocalMeterFill = $('#ave-vocal-meter-fill');
+    const vocalStatusEl = $('#ave-vocal-status');
+    toggleVocalBtn.onclick = () => {
+      const show = vocalBar.hidden;
+      vocalBar.hidden = !show;
+      mark(toggleVocalBtn, show);
+    };
+    $('#ave-vocal-close').onclick = () => { vocalBar.hidden = true; mark(toggleVocalBtn, false); };
+
+    const cleanupVocal = () => {
+      cancelAnimationFrame(vocalMeterRaf); vocalMeterRaf = 0;
+      try { vocalSrcNode?.disconnect(); vocalAnalyser?.disconnect(); } catch {}
+      vocalSrcNode = null; vocalAnalyser = null;
+      vocalStream?.getTracks?.().forEach((t) => t.stop());
+      vocalStream = null;
+      vocalMeterFill.style.width = '0%';
+      vocalMeterEl.setAttribute('aria-valuenow', '0');
+    };
+
+    $('#ave-audio-layer-file').onchange = async (e) => {
+      const f = e.target.files?.[0];
+      e.target.value = '';
+      if (!f) return;
+      try {
+        const bytes = new Uint8Array(await f.arrayBuffer());
+        const saved = await STORAGE.putBlob(bytes, f.name, f.type || 'audio/wav');
+        const buf = await AUDIO.decodeBlob(saved.blobId, bytes);
+        const nm = f.name.replace(/\.[^.]+$/, '').slice(0, 20) || 'Ses';
+        addNewLayer({
+          name: nm, kind: 'audio', beats: scene().beats,
+          audioClip: { blobId: saved.blobId, name: nm, mime: f.type || 'audio/wav', start: 0, end: buf.duration, duration: buf.duration }
+        });
+        vocalStatusEl.textContent = `${nm} yeni ses katmanı olarak eklendi.`;
+      } catch {
+        vocalStatusEl.textContent = 'Ses dosyası açılamadı; WAV veya MP3 dene.';
+      }
+    };
+
+    vocalRecBtn.onclick = async () => {
+      if (vocalRec && vocalRec.state === 'recording') {
+        vocalRec.stop();
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+        vocalStatusEl.textContent = 'Bu tarayıcıda mikrofon kaydı desteklenmiyor.';
+        return;
+      }
+      const presetKey = $('#ave-vocal-preset').value;
+      const withBacking = !!$('#ave-vocal-backing').checked;
+      try {
+        vocalStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        });
+      } catch {
+        vocalStatusEl.textContent = 'Mikrofona erişilemedi. Tarayıcı izinlerini kontrol et.';
+        return;
+      }
+      try {
+        const ctx = AUDIO.ensureContext();
+        vocalSrcNode = ctx.createMediaStreamSource(vocalStream);
+        vocalAnalyser = ctx.createAnalyser();
+        vocalAnalyser.fftSize = 512;
+        vocalSrcNode.connect(vocalAnalyser);
+        const arr = new Uint8Array(vocalAnalyser.fftSize);
+        const tick = () => {
+          if (!vocalAnalyser) return;
+          vocalAnalyser.getByteTimeDomainData(arr);
+          let peak = 0;
+          for (let i = 0; i < arr.length; i++) { const v = Math.abs(arr[i] - 128) / 128; if (v > peak) peak = v; }
+          const pct = Math.min(100, Math.round(peak * 155));
+          vocalMeterFill.style.width = `${pct}%`;
+          vocalMeterEl.setAttribute('aria-valuenow', String(pct));
+          vocalMeterRaf = requestAnimationFrame(tick);
+        };
+        tick();
+      } catch {}
+
+      vocalChunks = [];
+      const rec = new MediaRecorder(vocalStream);
+      vocalRec = rec;
+      rec.ondataavailable = (ev) => { if (ev.data?.size > 0) vocalChunks.push(ev.data); };
+      rec.onstop = async () => {
+        mark(vocalRecBtn, false);
+        vocalRecBtn.textContent = '● Vokal Kaydet';
+        vocalRec = null;
+        const mime = rec.mimeType || vocalChunks[0]?.type || 'audio/webm';
+        cleanupVocal();
+        if (withBacking && clock) stopPlayback();
+        try {
+          const bytes = new Uint8Array(await new Blob(vocalChunks, { type: mime }).arrayBuffer());
+          const saved = await STORAGE.putBlob(bytes, 'vokal-katman', mime);
+          const buf = await AUDIO.decodeBlob(saved.blobId, bytes);
+          const vNum = scene().layers.filter((l) => l.kind === 'audio' && l.name.startsWith('Vokal')).length + 1;
+          const nm = `Vokal #${vNum}`;
+          addNewLayer({
+            name: nm, kind: 'audio', beats: scene().beats,
+            rack: DATA.clone(VOCAL_PRESETS[presetKey] || []),
+            audioClip: { blobId: saved.blobId, name: nm, mime, start: 0, end: buf.duration, duration: buf.duration }
+          });
+          vocalStatusEl.textContent = `${nm} katman olarak eklendi.`;
+        } catch {
+          vocalStatusEl.textContent = 'Vokal kaydı çözülemedi.';
+        }
+      };
+      if (withBacking && !clock) startPlayback(0);
+      rec.start();
+      mark(vocalRecBtn, true);
+      vocalRecBtn.textContent = '■ Bitir';
+      vocalStatusEl.textContent = withBacking ? 'Döngüyle kaydediliyor… Bitirmek için tekrar tıkla.' : 'Vokal kaydediliyor…';
+    };
 
     // Export / Backup / Recovery modal
     $('#ave-open-export').onclick = async () => {
@@ -2206,15 +2701,17 @@ const APP = (() => {
     themeSel.addEventListener('change', syncThemeBody);
     if (layerKitSel) {
       layerKitSel.onchange = () => {
-        const bank = doc().active;
+        const li = doc().active;
         const sc = scene();
-        sc.layerKit[bank] = layerKitSel.value === '' ? null : (Number(layerKitSel.value) | 0);
-        const label = sc.layerKit[bank] === null ? 'Proje seti' : DATA.KITS[sc.layerKit[bank]].name;
-        say(`${DATA.BANKS[bank]} seti`, `Bu katman artık ${label} seslerini kullanır.`);
+        const ly = sc.layers[li];
+        if (!ly) return;
+        ly.kit = layerKitSel.value === '' ? null : (Number(layerKitSel.value) | 0);
+        const label = ly.kit === null ? 'Proje seti' : DATA.KITS[ly.kit].name;
+        say(`${ly.name} seti`, `Bu katman artık ${label} seslerini kullanır.`);
         saveNow();
       };
     }
-    if (sustainBtn) {
+        if (sustainBtn) {
       sustainBtn.onclick = () => {
         const d = doc();
         d.sustainMode = !d.sustainMode;
@@ -2277,7 +2774,7 @@ const APP = (() => {
         $('#ave-toggle-guide').click();
         return;
       }
-      if (fxDlg.open || exportDlg.open || $('#dlg-step-editor').open) return;
+      if (fxDlg.open || exportDlg.open || $('#dlg-step-editor').open || $('#dlg-perf-log')?.open || $('#dlg-synth')?.open) return;
       const tag = e.target?.tagName;
       if (tag === 'SELECT' || tag === 'TEXTAREA' || (tag === 'INPUT' && e.target.type !== 'range')) return;
 
@@ -2319,7 +2816,7 @@ const APP = (() => {
       else if (e.key === 'Escape') { e.preventDefault(); clearLatchedLoops(); AUDIO.stopAllSounds(); cutBtn.hidden = true; }
       else if (e.key === '-' || e.key === '_') { e.preventDefault(); $('#ave-dec').click(); }
       else if (e.key === '=' || e.key === '+') { e.preventDefault(); $('#ave-inc').click(); }
-      else if (['5', '6', '7', '8'].includes(e.key)) { e.preventDefault(); chooseBank(Number(e.key) - 5); }
+      else if (['5', '6', '7', '8'].includes(e.key)) { e.preventDefault(); chooseSoundBank(Number(e.key) - 5); }
       else if (lower === 'm') { e.preventDefault(); toggleMute(doc().active); }
       else if (lower === 't') { e.preventDefault(); $('#ave-metronome').click(); }
       else if (lower === 'g') { e.preventDefault(); $('#ave-countin').click(); }
@@ -2332,10 +2829,13 @@ const APP = (() => {
       else if (e.key === ']') { e.preventDefault(); const n = (doc().kit + 1) % DATA.KITS.length; kitSel.value = String(n); kitSel.onchange(); }
       else if (e.key === '9') { e.preventDefault(); const n = ((doc().scale || 0) + SCALES.LIST.length - 1) % SCALES.LIST.length; scaleSel.value = String(n); scaleSel.onchange(); }
       else if (e.key === '0') { e.preventDefault(); const n = ((doc().scale || 0) + 1) % SCALES.LIST.length; scaleSel.value = String(n); scaleSel.onchange(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); octDownBtn?.click(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); octUpBtn?.click(); }
       else if (lower === 'y') { e.preventDefault(); fxBypassBtn.click(); }
       else if (lower === 'u') { e.preventDefault(); (grid ? waveBtn : gridBtn).click(); }
       else if (lower === 'i') { e.preventDefault(); $('#ave-toggle-xy').click(); }
-      else if (lower === 'o') { e.preventDefault(); $('#ave-open-fx').click(); }
+      else if (e.key === 'o' || lower === 'o') { e.preventDefault(); $('#ave-open-fx').click(); }
+      else if (e.key === '.') { e.preventDefault(); $('#ave-open-synth')?.click(); }
       else if (lower === 'n') { e.preventDefault(); $('#ave-open-steps').click(); }
       else if (lower === 'j') { e.preventDefault(); perfRecBtn.click(); }
       else if (e.key === '?') { e.preventDefault(); $('#ave-toggle-guide').click(); }
@@ -2354,9 +2854,21 @@ const APP = (() => {
     });
 
     installClosedByFallback();
+
+    if (octDownBtn) octDownBtn.onclick = () => setOctave((doc().octave || 0) - 1);
+    if (octUpBtn) octUpBtn.onclick = () => setOctave((doc().octave || 0) + 1);
+    if (octOut) octOut.ondblclick = () => setOctave(0);
+    const octGroup = $('.a-oct');
+    if (octGroup) {
+      octGroup.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        setOctave((doc().octave || 0) + (e.deltaY < 0 ? 1 : -1));
+      }, { passive: false });
+    }
+
   }
 
-  // Initialization
+    // Initialization
   async function init() {
     paintTone();
     root.dataset.look = themeSel.value;

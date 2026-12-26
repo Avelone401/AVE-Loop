@@ -37,21 +37,21 @@ const LIVE_FX = (() => {
     return history.filter((h) => h.timeMs >= cutoff && (bank === null || h.bank === bank)).length;
   }
 
-  function captureRecentToLayer(doc, scene, bank) {
+  function captureRecentToLayer(doc, scene, layerIndex) {
+    const ly = scene.layers?.[layerIndex];
+    if (!ly) return { count: 0, targetLayer: layerIndex };
     const now = performance.now();
     const cutoff = now - MAX_AGE_MS;
     const stepDurMs = 15000 / Math.max(50, Math.min(200, doc.bpm));
-    const layerSteps = scene.layerBeats[bank] * 4;
+    const layerSteps = (ly.beats || scene.beats) * 4;
     const loopMs = layerSteps * stepDurMs;
 
-    let recent = history.filter((h) => h.timeMs >= cutoff && h.bank === bank);
+    let recent = history.filter((h) => h.timeMs >= cutoff && (h.layerIndex === layerIndex || h.bank === layerIndex));
     if (!recent.length) {
-      // Fallback: grab hits from any bank so beginner never gets a confusing empty result
       recent = history.filter((h) => h.timeMs >= cutoff);
-      if (!recent.length) return { count: 0, targetBank: bank };
+      if (!recent.length) return { count: 0, targetLayer: layerIndex };
     }
 
-    // Take the latest contiguous cluster (within last loop window of the latest hit)
     const lastHit = recent[recent.length - 1];
     const clusterStart = lastHit.timeMs - loopMs;
     const cluster = recent.filter((h) => h.timeMs >= clusterStart);
@@ -59,15 +59,20 @@ const LIVE_FX = (() => {
 
     const added = cluster.map((h) => {
       const ph = ((h.timeMs - origin) / stepDurMs) % layerSteps;
-      const ev = { t: DATA.quantizePhase(ph), k: h.pad, v: Math.max(0.1, Math.min(1, h.velocity ?? 1)) };
+      const ev = {
+        t: DATA.quantizePhase(ph),
+        k: h.pad,
+        b: h.bank ?? 0,
+        v: Math.max(0.1, Math.min(1, h.velocity ?? 1))
+      };
       if (h.heldMs && h.heldMs > 0) {
         ev.d = Math.max(0.25, Math.min(layerSteps, Math.round((h.heldMs / stepDurMs) * 4) / 4));
       }
       return ev;
     });
 
-    scene.events[bank].push(...added);
-    return { count: added.length, targetBank: bank };
+    ly.events.push(...added);
+    return { count: added.length, targetLayer: layerIndex };
   }
 
   // Interactive XY Canvas Controller

@@ -31,8 +31,8 @@ body { background: #60609e; overflow-x: hidden; }
   --tick: #27292a;
   --err: #a41d1d;
   --ff: Verdana, Geneva, sans-serif;
-  --track-grid: 76px minmax(0, 1fr) 38px;
-  --track-gap: 6px;
+  --track-grid: minmax(76px, 92px) minmax(0, 1fr) 68px 32px 26px;
+  --track-gap: 5px;
   position: relative;
   min-height: 100vh;
   color-scheme: light;
@@ -291,10 +291,15 @@ body { background: #60609e; overflow-x: hidden; }
   gap: 16px; margin-top: 12px; align-items: start;
 }
 #ave-loop-desk .a-left { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-#ave-loop-desk .a-row.a-bankrow { flex-wrap: nowrap; gap: 6px; }
-#ave-loop-desk .a-banks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; flex: 1; min-width: 0; }
-#ave-loop-desk .a-banks button { padding: 4px 2px; font-size: 12px; }
-#ave-loop-desk #ave-import { padding: 4px 8px; font-size: 12px; font-weight: bold; white-space: nowrap; }
+#ave-loop-desk .a-row.a-bankrow { flex-wrap: wrap; gap: 5px; }
+#ave-loop-desk .a-banks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; flex: 1 1 100%; min-width: 0; }
+#ave-loop-desk .a-banks button { padding: 4px 2px; font-size: 12px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#ave-loop-desk #ave-import { padding: 4px 8px; font-size: 12px; font-weight: bold; white-space: nowrap; flex: 1 1 auto; }
+#ave-loop-desk .a-synthbar {
+  gap: 6px; padding: 5px 7px; background: var(--field); border: 1px solid var(--low);
+  font-size: 12px; align-items: center; flex-wrap: wrap;
+}
+#ave-loop-desk .a-synthbar select { flex: 1 1 120px; min-width: 0; min-height: 30px; font-size: 12px; max-width: 100%; }
 
 #ave-loop-desk .a-pads {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; grid-auto-rows: 1fr;
@@ -594,7 +599,7 @@ body { background: #60609e; overflow-x: hidden; }
 /* Responsive rules */
 @container (max-width: 880px) {
   #ave-loop-desk .a-cols { grid-template-columns: minmax(0, 45%) minmax(0, 1fr); gap: 12px; }
-  #ave-loop-desk .a-side { --track-grid: 68px minmax(0, 1fr) 34px; --track-gap: 4px; }
+  #ave-loop-desk .a-side { --track-grid: 68px minmax(0, 1fr) 54px 30px 24px; --track-gap: 4px; }
   #ave-loop-desk .a-row.a-bankrow { flex-wrap: wrap; }
   #ave-loop-desk .a-bankrow .a-banks { flex: 1 1 100%; }
   #ave-loop-desk .a-bankrow #ave-import { flex: 1 1 100%; min-height: 32px; }
@@ -648,7 +653,7 @@ body { background: #60609e; overflow-x: hidden; }
   #ave-loop-desk .fx-card { grid-template-columns: 30px minmax(0, 1fr); }
   #ave-loop-desk .fx-card .fx-btns { grid-column: 1 / -1; justify-content: flex-start; }
   #ave-loop-desk .a-gridkey .a-end { display: none; }
-  #ave-loop-desk .a-side { --track-grid: 58px minmax(0, 1fr) 32px; --track-gap: 3px; }
+  #ave-loop-desk .a-side { --track-grid: 60px minmax(0, 1fr) 44px 28px 22px; --track-gap: 3px; }
   #ave-loop-desk .a-track .a-lenbadge { display: none; }
 }
 
@@ -699,10 +704,18 @@ body { background: #60609e; overflow-x: hidden; }
 #ave-loop-desk .a-xy-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
 #ave-loop-desk .a-xy-btns button { min-height: 36px; font-size: 12px; font-weight: bold; }
 
-#ave-loop-desk .a-scalerow { gap: 5px; flex-wrap: nowrap; }
+#ave-loop-desk .a-scalerow { gap: 5px; flex-wrap: wrap; }
 #ave-loop-desk .a-scale-label { font-size: 11px; color: var(--sub); white-space: nowrap; }
-#ave-loop-desk #ave-scale { flex: 1; min-width: 0; min-height: 32px; font-size: 12px; padding: 3px 5px; }
+#ave-loop-desk #ave-scale { flex: 1 1 120px; min-width: 0; min-height: 32px; font-size: 12px; padding: 3px 5px; }
 #ave-loop-desk #ave-chord { white-space: nowrap; }
+#ave-loop-desk .a-oct { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+#ave-loop-desk #ave-oct-down,
+#ave-loop-desk #ave-oct-up { min-width: 28px; min-height: 30px; padding: 2px 6px; font-weight: bold; }
+#ave-loop-desk #ave-oct-out {
+  min-width: 48px; height: 30px; display: grid; place-items: center;
+  background: var(--field); border: 1px solid var(--low); font-size: 11px; font-weight: bold;
+  color: var(--textmark); cursor: ns-resize;
+}
 
 #ave-loop-desk #ave-wave-canvas {
   width: 100%; height: 68px; display: block; border: 1px solid var(--low);
@@ -732,4 +745,93 @@ body { background: #60609e; overflow-x: hidden; }
     outline: 2px solid Highlight;
   }
   #ave-loop-desk .a-meter i { background: Highlight; }
+}
+
+/* Unlimited decoupled layers inline controls, vocal bar & perf log modal */
+#ave-loop-desk .a-track .a-name {
+  display: flex; align-items: center; gap: 3px; min-width: 0; overflow: hidden;
+}
+#ave-loop-desk .a-track .a-name span:first-child {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1;
+}
+#ave-loop-desk .a-track .a-track-vol {
+  width: 100%; min-width: 0; height: 26px; margin: 0; align-self: center;
+}
+#ave-loop-desk .a-track .a-track-del {
+  min-width: 0; width: 100%; min-height: 28px; padding: 0; font-weight: bold; font-size: 13px;
+}
+#ave-loop-desk .a-ruler .a-ruler-vol { font-size: 10px; color: var(--sub); text-align: center; }
+#ave-loop-desk .a-vocalbar { padding: 7px 8px; display: grid; gap: 6px; font-size: 12px; }
+#ave-loop-desk .a-vocal-row, #ave-loop-desk .a-vocal-meter-row { gap: 6px; flex-wrap: wrap; align-items: center; }
+#ave-loop-desk .a-chk-mini { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; cursor: pointer; }
+#ave-loop-desk .a-file-mini { cursor: pointer; display: inline-flex; align-items: center; }
+#ave-loop-desk #ave-vocal-rec[aria-pressed="true"] {
+  background: #b81d1d; color: #fff; border-color: #7e1111;
+}
+#ave-loop-desk #ave-vocal-meter {
+  flex: 1 1 90px; min-width: 72px; height: 14px; border: 1px solid var(--edge);
+  background: var(--screen); overflow: hidden;
+}
+#ave-loop-desk #ave-vocal-meter-fill { height: 100%; width: 0%; background: var(--mark); }
+#ave-loop-desk #ave-layer-name {
+  width: 110px; min-width: 74px; min-height: 28px; padding: 2px 6px;
+  background: var(--field); color: var(--ink); border: 1px solid var(--edge); font-size: 12px;
+}
+#ave-loop-desk .a-panel-props {
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 11px;
+}
+#ave-loop-desk .a-panel-props label {
+  display: inline-flex; align-items: center; gap: 3px; min-width: 0;
+}
+#ave-loop-desk .a-panel-props select { min-height: 28px; padding: 2px 4px; font-size: 11px; max-width: 108px; }
+#ave-loop-desk .a-pan-ctrl { min-width: 140px; }
+#ave-loop-desk .perf-log-wrap {
+  overflow-x: auto; max-width: 100%; background: var(--screen); border: 1px solid var(--edge);
+}
+#ave-loop-desk #ave-perf-canvas { display: block; cursor: crosshair; touch-action: none; }
+#ave-loop-desk #dlg-perf-log input[type="number"] {
+  width: 68px; min-height: 30px; padding: 2px 5px;
+  background: var(--field); color: var(--ink); border: 1px solid var(--edge);
+}
+
+/* Synth Yapma Makinesi dialog */
+#ave-loop-desk #dlg-synth { width: min(860px, 96vw); max-width: 96vw; }
+#ave-loop-desk .sy-body { display: grid; gap: 10px; }
+#ave-loop-desk .sy-toolbar { gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; }
+#ave-loop-desk .sy-toolbar label { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+#ave-loop-desk .sy-toolbar select,
+#ave-loop-desk .sy-toolbar input[type="text"] {
+  min-height: 32px; padding: 3px 6px; font-size: 12px; min-width: 0; max-width: 170px;
+}
+#ave-loop-desk .sy-wave-box {
+  padding: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+}
+#ave-loop-desk #sy-wave-canvas {
+  flex: 1 1 260px; width: 100%; max-width: 480px; height: 72px;
+  display: block; border: 1px solid var(--edge); background: var(--field);
+}
+#ave-loop-desk .sy-audition-row { gap: 5px; flex-wrap: wrap; align-items: center; }
+#ave-loop-desk .sy-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;
+}
+#ave-loop-desk .sy-card {
+  padding: 9px 10px; display: grid; gap: 7px; align-content: start; font-size: 12px;
+}
+#ave-loop-desk .sy-card h2 { margin: 0 0 2px; font-size: 13px; color: var(--textmark); }
+#ave-loop-desk .sy-field {
+  display: grid; grid-template-columns: minmax(86px, 108px) minmax(0, 1fr) 52px;
+  gap: 6px; align-items: center; min-width: 0; font-size: 11px;
+}
+#ave-loop-desk .sy-field:has(select) {
+  grid-template-columns: minmax(86px, 108px) minmax(0, 1fr);
+}
+#ave-loop-desk .sy-field select { min-height: 28px; font-size: 11px; padding: 2px 4px; width: 100%; min-width: 0; }
+#ave-loop-desk .sy-field input[type="range"] { width: 100%; min-width: 0; margin: 0; }
+#ave-loop-desk .sy-field output { text-align: right; font-variant-numeric: tabular-nums; color: var(--sub); font-size: 11px; white-space: nowrap; }
+#ave-loop-desk #sy-use-btn { background: var(--mark); color: var(--on-custom); border-color: var(--edge); font-weight: bold; }
+@container (max-width: 440px) {
+  #ave-loop-desk .sy-field { grid-template-columns: 82px minmax(0, 1fr) 48px; gap: 4px; }
+  #ave-loop-desk .sy-field:has(select) { grid-template-columns: 82px minmax(0, 1fr); }
+  #ave-loop-desk .sy-toolbar input[type="text"],
+  #ave-loop-desk .sy-toolbar select { max-width: 140px; }
 }

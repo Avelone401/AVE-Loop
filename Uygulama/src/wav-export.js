@@ -44,14 +44,16 @@ const WAV_EXPORT = (() => {
 
   async function decodeDocClipsOffline(offCtx, doc) {
     const map = new Map();
-    const entries = Object.entries(doc.clips || {});
-    for (const [, clip] of entries) {
-      if (!clip?.blobId || map.has(clip.blobId)) continue;
-      const rec = await STORAGE.getBlob(clip.blobId);
+    const ids = new Set();
+    Object.values(doc.clips || {}).forEach((clip) => { if (clip?.blobId) ids.add(clip.blobId); });
+    (doc.scenes || []).forEach((sc) => (sc.layers || []).forEach((ly) => { if (ly.audioClip?.blobId) ids.add(ly.audioClip.blobId); }));
+    for (const blobId of ids) {
+      if (map.has(blobId)) continue;
+      const rec = await STORAGE.getBlob(blobId);
       if (!rec) continue;
       const raw = rec.bytes instanceof Uint8Array ? rec.bytes.slice().buffer : rec.bytes.slice(0);
       try {
-        map.set(clip.blobId, await offCtx.decodeAudioData(raw));
+        map.set(blobId, await offCtx.decodeAudioData(raw));
       } catch {
         // Ignore undecodable blob during export
       }
@@ -59,8 +61,18 @@ const WAV_EXPORT = (() => {
     return map;
   }
 
-  function scheduleClipOrBuiltIn(offCtx, dest, doc, scene, bank, pad, when, velocity, clipMap, holdSec = null) {
-    const clipMeta = doc.clips?.[DATA.slotKey(bank, pad)];
+  function makePanner(ctx, panVal = 0) {
+    if (typeof ctx.createStereoPanner === 'function') {
+      const p = ctx.createStereoPanner();
+      p.pan.value = Math.max(-1, Math.min(1, (panVal || 0) / 100));
+      return p;
+    }
+    return ctx.createGain();
+  }
+
+  function scheduleClipOrBuiltIn(offCtx, dest, doc, layer, soundBank, pad, when, velocity, clipMap, holdSec = null, synthId = null) {
+    const sb = Math.max(0, Math.min(DATA.BANKS.length - 1, soundBank | 0));
+    const clipMeta = doc.clips?.[DATA.slotKey(sb, pad)];
     if (clipMeta && clipMap.has(clipMeta.blobId)) {
       const buf = clipMap.get(clipMeta.blobId);
       const src = offCtx.createBufferSource();
@@ -75,9 +87,24 @@ const WAV_EXPORT = (() => {
       src.start(when, s, d);
       return;
     }
-    const lk = scene?.layerKit?.[bank];
-    const kit = (lk !== null && lk !== undefined) ? lk : (doc.kit || 0);
-    KITS.triggerBuiltIn(offCtx, dest, kit, bank, pad, when, velocity, doc.bpm, doc.scale || 0, !!doc.chordMode, holdSec);
+    const kit = (layer?.kit !== null && layer?.kit !== undefined) ? layer.kit : (doc.kit || 0);
+    const scIdx = (layer?.scale !== null && layer?.scale !== undefined) ? layer.scale : (doc.scale || 0);
+    const oct = (layer?.octave !== null && layer?.octave !== undefined) ? layer.octave : (doc.octave || 0);
+    const patch = sb === 6 ? DATA.getSynthPatch(doc, synthId || doc.activeSynthId) : null;
+    KITS.triggerBuiltIn(offCtx, dest, kit, sb, pad, when, velocity, doc.bpm, scIdx, !!doc.chordMode, holdSec, oct, patch);
+  }
+
+  function scheduleAudioClipOffline(offCtx, dest, ly, when, maxDurSec, clipMap) {
+    if (!ly?.audioClip?.blobId || !clipMap.has(ly.audioClip.blobId)) return;
+    const buf = clipMap.get(ly.audioClip.blobId);
+    const s = Math.max(0, Math.min(buf.duration - 0.01, ly.audioClip.start || 0));
+    const fullDur = Math.max(0.02, Math.min(buf.duration - s, (ly.audioClip.end || buf.duration) - s));
+    const d = maxDurSec != null ? Math.min(fullDur, Math.max(0.02, maxDurSec)) : fullDur;
+    if (d <= 0.01) return;
+    const src = offCtx.createBufferSource();
+    src.buffer = buf;
+    src.connect(dest);
+    src.start(when, s, d);
   }
 
   function setupOfflineGraph(offCtx, doc, scene) {
@@ -94,15 +121,17 @@ const WAV_EXPORT = (() => {
     masterOut.connect(limiter);
     limiter.connect(offCtx.destination);
 
-    const busInputs = [];
-    for (let i = 0; i < 4; i++) {
+    const layers = scene.layers || [];
+    const busInputs = layers.map((ly) => {
       const inp = offCtx.createGain();
       const out = offCtx.createGain();
-      out.gain.value = scene.muted[i] ? 0 : (scene.settings[i][0] / 120);
-      EFFECTS.buildChain(offCtx, inp, out, scene.rack[i], !!scene.bypass[i], doc.bpm, false);
-      out.connect(masterIn);
-      busInputs.push({ inp, out });
-    }
+      const pan = makePanner(offCtx, ly.pan || 0);
+      out.gain.value = ly.muted ? 0 : ((ly.vol ?? 76) / 120);
+      EFFECTS.buildChain(offCtx, inp, out, ly.rack || [], !!ly.bypass, doc.bpm, false);
+      out.connect(pan);
+      pan.connect(masterIn);
+      return { inp, out, pan };
+    });
     return busInputs;
   }
 
@@ -119,98 +148,123 @@ const WAV_EXPORT = (() => {
     const clipMap = await decodeDocClipsOffline(offCtx, doc);
     const buses = setupOfflineGraph(offCtx, doc, sc);
 
-    for (let j = 0; j < 4; j++) {
-      const layerSteps = sc.layerBeats[j] * 4;
-      const list = sc.events[j] || [];
-      if (!list.length) continue;
+    sc.layers.forEach((ly, j) => {
+      const layerSteps = (ly.beats || sc.beats) * 4;
       const repeats = Math.ceil((sceneSteps * cycles) / layerSteps);
+      if (ly.kind === 'audio' && ly.audioClip?.blobId) {
+        for (let r = 0; r < repeats; r++) {
+          const when = r * layerSteps * stepDurSec;
+          if (when >= bodySec - 0.005) continue;
+          scheduleAudioClipOffline(offCtx, buses[j].inp, ly, when, Math.min(layerSteps * stepDurSec, bodySec - when), clipMap);
+        }
+        return;
+      }
+      const list = ly.events || [];
+      if (!list.length) return;
       for (let r = 0; r < repeats; r++) {
         for (const ev of list) {
-          const stepPos = r * layerSteps + DATA.placedStep(ev, sc.snap[j], layerSteps);
+          const stepPos = r * layerSteps + DATA.placedStep(ev, ly.snap || 0, layerSteps);
           const when = stepPos * stepDurSec;
           if (when >= bodySec - 0.0005) continue;
           const holdSec = ev.d ? ev.d * stepDurSec : null;
-          scheduleClipOrBuiltIn(offCtx, buses[j].inp, doc, sc, j, ev.k, when, ev.v ?? 1, clipMap, holdSec);
+          scheduleClipOrBuiltIn(offCtx, buses[j].inp, doc, ly, ev.b ?? 0, ev.k, when, ev.v ?? 1, clipMap, holdSec, ev.sy || null);
         }
       }
-    }
+    });
 
     const rendered = await offCtx.startRendering();
     return { blob: encodeWav16(rendered), audioBuffer: rendered, durationSec: rendered.duration };
   }
 
-  async function renderPerformanceWav({ doc, perfTake, sampleRate = 44100 }) {
+  async function renderPerformanceWav({ doc, perfTake, sampleRate = 44100, rangeStart = 0, rangeEnd = null }) {
     if (!perfTake || !Number.isFinite(perfTake.durationSec) || perfTake.durationSec <= 0.05) {
       throw new Error('Kaydedilmiş bir performans bulunamadı.');
     }
     const stepDurSec = 15 / Math.max(50, Math.min(200, doc.bpm));
-    const bodySec = perfTake.durationSec;
-    const tailSec = 1.5;
+    const winStart = Math.max(0, Math.min(perfTake.durationSec, Number(rangeStart) || 0));
+    const winEnd = rangeEnd != null ? Math.max(winStart + 0.05, Math.min(perfTake.durationSec, Number(rangeEnd))) : perfTake.durationSec;
+    const bodySec = Math.max(0.1, winEnd - winStart);
+    const tailSec = 1.2;
     const totalFrames = Math.ceil((bodySec + tailSec) * sampleRate);
 
     const OAC = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext;
     const offCtx = new OAC(2, totalFrames, sampleRate);
     const clipMap = await decodeDocClipsOffline(offCtx, doc);
 
-    // Clone initial scene snapshot
-    let curSceneIdx = perfTake.initial?.sceneIndex ?? doc.currentScene;
-    const muted = (perfTake.initial?.muted || [false, false, false, false]).slice();
-    const vol = (perfTake.initial?.vol || [80, 74, 66, 62]).slice();
+    const curSceneIdx = perfTake.initial?.sceneIndex ?? doc.currentScene;
     const initScene = doc.scenes[curSceneIdx] || doc.scenes[0];
-    const buses = setupOfflineGraph(offCtx, doc, {
-      ...initScene,
-      muted,
-      settings: initScene.settings.map((r, i) => [vol[i], r[1], r[2]])
-    });
+    const muted = initScene.layers.map((ly, i) => !!(perfTake.initial?.muted?.[i] ?? ly.muted));
+    const vol = initScene.layers.map((ly, i) => perfTake.initial?.vol?.[i] ?? ly.vol ?? 76);
+    const clonedLayers = initScene.layers.map((ly, i) => ({ ...ly, muted: muted[i], vol: vol[i] }));
+    const buses = setupOfflineGraph(offCtx, doc, { ...initScene, layers: clonedLayers });
 
     const timeline = (perfTake.events || []).slice().sort((a, b) => a.atSec - b.atSec);
-    // Apply mute/vol automation ramps along timeline
     timeline.forEach((ev) => {
-      const t = Math.max(0, Math.min(bodySec, ev.atSec));
+      const li = ev.layerIndex ?? ev.bank ?? 0;
+      const bus = buses[li];
+      const ly = initScene.layers[li];
+      if (!bus || !ly) return;
+      if (ev.atSec < winStart) {
+        if (ev.type === 'mute') { muted[li] = !!ev.muted; bus.out.gain.setValueAtTime(muted[li] ? 0 : (vol[li] / 120), 0); }
+        else if (ev.type === 'vol') { vol[li] = ev.value; if (!muted[li]) bus.out.gain.setValueAtTime(vol[li] / 120, 0); }
+        return;
+      }
+      if (ev.atSec > winEnd) return;
+      const t = Math.max(0, ev.atSec - winStart);
       if (ev.type === 'mute') {
-        muted[ev.bank] = !!ev.muted;
-        buses[ev.bank].out.gain.setValueAtTime(muted[ev.bank] ? 0 : (vol[ev.bank] / 120), t);
+        muted[li] = !!ev.muted;
+        bus.out.gain.setValueAtTime(muted[li] ? 0 : (vol[li] / 120), t);
       } else if (ev.type === 'vol') {
-        vol[ev.bank] = ev.value;
-        if (!muted[ev.bank]) buses[ev.bank].out.gain.setValueAtTime(vol[ev.bank] / 120, t);
+        vol[li] = ev.value;
+        if (!muted[li]) bus.out.gain.setValueAtTime(vol[li] / 120, t);
       } else if (ev.type === 'hit') {
-        scheduleClipOrBuiltIn(offCtx, buses[ev.bank].inp, doc, initScene, ev.bank, ev.pad, t, ev.velocity ?? 1, clipMap, null);
+        scheduleClipOrBuiltIn(offCtx, bus.inp, doc, ly, ev.soundBank ?? ev.bank ?? 0, ev.pad, t, ev.velocity ?? 1, clipMap, null, ev.sy || null);
       }
     });
 
-    // Slice timeline by scene transitions and schedule loop events within each segment
     const segments = [];
-    let segStart = 0;
+    let segStart = winStart;
     let segScene = curSceneIdx;
     for (const ev of timeline) {
-      if (ev.type === 'scene' && ev.atSec > segStart && ev.atSec < bodySec) {
+      if (ev.type === 'scene' && ev.atSec <= winStart) segScene = ev.sceneIndex;
+      else if (ev.type === 'scene' && ev.atSec > segStart && ev.atSec < winEnd) {
         segments.push({ start: segStart, end: ev.atSec, sceneIndex: segScene });
         segStart = ev.atSec;
         segScene = ev.sceneIndex;
       }
     }
-    segments.push({ start: segStart, end: bodySec, sceneIndex: segScene });
+    segments.push({ start: segStart, end: winEnd, sceneIndex: segScene });
 
     for (const seg of segments) {
       const sc = doc.scenes[seg.sceneIndex] || doc.scenes[0];
-      for (let j = 0; j < 4; j++) {
-        const layerSteps = sc.layerBeats[j] * 4;
-        const list = sc.events[j] || [];
-        if (!list.length) continue;
+      sc.layers.forEach((ly, j) => {
+        if (!buses[j]) return;
+        const layerSteps = (ly.beats || sc.beats) * 4;
         const startStep = seg.start / stepDurSec;
         const endStep = seg.end / stepDurSec;
         const firstLoop = Math.floor(startStep / layerSteps);
         const lastLoop = Math.ceil(endStep / layerSteps);
+        if (ly.kind === 'audio' && ly.audioClip?.blobId) {
+          for (let r = firstLoop; r <= lastLoop; r++) {
+            const absWhen = r * layerSteps * stepDurSec;
+            if (absWhen >= seg.start - 0.001 && absWhen < seg.end - 0.005) {
+              scheduleAudioClipOffline(offCtx, buses[j].inp, ly, absWhen - winStart, Math.min(layerSteps * stepDurSec, seg.end - absWhen), clipMap);
+            }
+          }
+          return;
+        }
+        const list = ly.events || [];
+        if (!list.length) return;
         for (let r = firstLoop; r <= lastLoop; r++) {
           for (const ev of list) {
-            const when = (r * layerSteps + DATA.placedStep(ev, sc.snap[j], layerSteps)) * stepDurSec;
-            if (when >= seg.start - 0.0001 && when < seg.end - 0.0005) {
+            const absWhen = (r * layerSteps + DATA.placedStep(ev, ly.snap || 0, layerSteps)) * stepDurSec;
+            if (absWhen >= seg.start - 0.0001 && absWhen < seg.end - 0.0005) {
               const holdSec = ev.d ? ev.d * stepDurSec : null;
-              scheduleClipOrBuiltIn(offCtx, buses[j].inp, doc, sc, j, ev.k, when, ev.v ?? 1, clipMap, holdSec);
+              scheduleClipOrBuiltIn(offCtx, buses[j].inp, doc, ly, ev.b ?? 0, ev.k, absWhen - winStart, ev.v ?? 1, clipMap, holdSec, ev.sy || null);
             }
           }
         }
-      }
+      });
     }
 
     const rendered = await offCtx.startRendering();
@@ -247,19 +301,19 @@ const WAV_EXPORT = (() => {
     masterOut.connect(limiter);
     limiter.connect(offCtx.destination);
 
-    // One independent bus graph per unique scene index in arrangement
     const sceneBuses = new Map();
     for (const seg of segments) {
       if (sceneBuses.has(seg.sc.id)) continue;
-      const list = [];
-      for (let i = 0; i < 4; i++) {
+      const list = seg.sc.layers.map((ly) => {
         const inp = offCtx.createGain();
         const out = offCtx.createGain();
-        out.gain.value = seg.sc.muted[i] ? 0 : (seg.sc.settings[i][0] / 120);
-        EFFECTS.buildChain(offCtx, inp, out, seg.sc.rack[i], !!seg.sc.bypass[i], doc.bpm, false);
-        out.connect(masterIn);
-        list.push(inp);
-      }
+        const pan = makePanner(offCtx, ly.pan || 0);
+        out.gain.value = ly.muted ? 0 : ((ly.vol ?? 76) / 120);
+        EFFECTS.buildChain(offCtx, inp, out, ly.rack || [], !!ly.bypass, doc.bpm, false);
+        out.connect(pan);
+        pan.connect(masterIn);
+        return inp;
+      });
       sceneBuses.set(seg.sc.id, list);
     }
 
@@ -267,21 +321,29 @@ const WAV_EXPORT = (() => {
       const sc = seg.sc;
       const buses = sceneBuses.get(sc.id);
       const segSteps = sc.beats * 4;
-      for (let j = 0; j < 4; j++) {
-        const list = sc.events[j] || [];
-        if (!list.length) continue;
-        const layerSteps = sc.layerBeats[j] * 4;
+      sc.layers.forEach((ly, j) => {
+        const layerSteps = (ly.beats || sc.beats) * 4;
         const repeats = Math.ceil(segSteps / layerSteps);
+        if (ly.kind === 'audio' && ly.audioClip?.blobId) {
+          for (let r = 0; r < repeats; r++) {
+            const when = seg.start + r * layerSteps * stepDurSec;
+            if (when >= seg.end - 0.005) continue;
+            scheduleAudioClipOffline(offCtx, buses[j], ly, when, Math.min(layerSteps * stepDurSec, seg.end - when), clipMap);
+          }
+          return;
+        }
+        const list = ly.events || [];
+        if (!list.length) return;
         for (let r = 0; r < repeats; r++) {
           for (const ev of list) {
-            const rel = (r * layerSteps + DATA.placedStep(ev, sc.snap[j], layerSteps)) * stepDurSec;
+            const rel = (r * layerSteps + DATA.placedStep(ev, ly.snap || 0, layerSteps)) * stepDurSec;
             const when = seg.start + rel;
             if (when >= seg.end - 0.0005) continue;
             const holdSec = ev.d ? ev.d * stepDurSec : null;
-            scheduleClipOrBuiltIn(offCtx, buses[j], doc, sc, j, ev.k, when, ev.v ?? 1, clipMap, holdSec);
+            scheduleClipOrBuiltIn(offCtx, buses[j], doc, ly, ev.b ?? 0, ev.k, when, ev.v ?? 1, clipMap, holdSec, ev.sy || null);
           }
         }
-      }
+      });
     }
 
     const rendered = await offCtx.startRendering();

@@ -1,6 +1,6 @@
 /* Core constants, Turkish catalog metadata, and project/scene schema helpers */
 const DATA = (() => {
-  const BANKS = ['Davul', 'Bas', 'Melodi', 'Looplar'];
+  const BANKS = ['Davul', 'Bas', 'Melodi', 'Looplar', 'Çan', '808', 'Synth'];
   const KEYS = [...'1234QWERASDFZXCV'];
   const SCENE_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
   const DRUMS = [
@@ -64,7 +64,75 @@ const DATA = (() => {
     { id: 'synthwave', name: 'Synthwave', desc: 'Büyük 80’ler davulları, analog bas ve parlak retro synth.', source: 'AVE Yerleşik Web Audio Sentezi', license: 'Yerleşik · Ücretsiz dağıtım' },
     { id: 'orchestra', name: 'Orkestra', desc: 'Timpani davul, yaylı çello/kontrabas ve sıcak yaylı/arp.', source: 'AVE Yerleşik Web Audio Sentezi', license: 'Yerleşik · Ücretsiz dağıtım' },
     { id: 'chiptune', name: '8-Bit', desc: 'Retro oyun konsolu kare/üçgen dalga davul, bas ve melodi.', source: 'AVE Yerleşik Web Audio Sentezi', license: 'Yerleşik · Ücretsiz dağıtım' },
-    { id: 'anadolu', name: 'Anadolu', desc: 'Darbuka/bendir ritmi, sıcak bas ve bağlama/ud mızrap tınısı.', source: 'AVE Yerleşik Web Audio Sentezi', license: 'Yerleşik · Ücretsiz dağıtım' }
+    { id: 'anadolu', name: 'Anadolu', desc: 'Darbuka/bendir ritmi, sıcak bas ve bağlama/ud mızrap tınısı.', source: 'AVE Yerleşik Web Audio Sentezi', license: 'Yerleşik · Ücretsiz dağıtım' },
+    { id: 'phonk', name: 'Phonk', desc: 'Sert Memphis cowbell çan, doygun 808 ve kirli trap davulları.', source: 'AVE Yerleşik Web Audio Sentezi', license: 'Yerleşik · Ücretsiz dağıtım' },
+    { id: 'trap-dark', name: 'Trap / Karanlık', desc: 'Derin Spinz 808, karanlık koyu çan ve keskin hi-hat roll.', source: 'AVE Yerleşik Web Audio Sentezi', license: 'Yerleşik · Ücretsiz dağıtım' },
+    { id: 'ambient', name: 'Rüya / Ambient', desc: 'Geniş yumuşak pad/yaylı, kristal çan ve sıcak derin bas.', source: 'AVE Yerleşik Web Audio Sentezi', license: 'Yerleşik · Ücretsiz dağıtım' },
+    { id: 'acid', name: 'Acid / Tekno', desc: 'Rezonanslı 303 asit bas, sert 909 kick ve keskin synth.', source: 'AVE Yerleşik Web Audio Sentezi', license: 'Yerleşik · Ücretsiz dağıtım' },
+    { id: 'jazz-rhodes', name: 'Caz / Rhodes', desc: 'Sıcak elektrik piyano, yumuşak fırça davul ve vibraphone çan.', source: 'AVE Yerleşik Web Audio Sentezi', license: 'Yerleşik · Ücretsiz dağıtım' },
+    { id: 'pluck-arp', name: 'Arp / Pluck', desc: 'Kısa mızraplı synth pluck, kalimba çan ve canlı perküsyon.', source: 'AVE Yerleşik Web Audio Sentezi', license: 'Yerleşik · Ücretsiz dağıtım' }
+  ];
+
+  const SYNTH_WAVES = ['sine', 'triangle', 'sawtooth', 'square'];
+  const SYNTH_FILTERS = ['lowpass', 'bandpass', 'highpass'];
+
+  const SYNTH_PRESETS = [
+    {
+      id: 'sy_warm_lead', name: 'Sıcak Lead',
+      osc1Type: 'sawtooth', osc2Type: 'triangle', osc2Mix: 40, osc2Oct: 0, osc2Detune: 9,
+      subMix: 25, noiseMix: 0, fmAmount: 0, fmRatio: 2, pitchDrop: 0,
+      filterType: 'lowpass', cutoff: 2800, resonance: 2.2, filterEnv: 35,
+      attack: 12, decay: 220, sustain: 65, release: 240, drive: 12, vibrato: 12
+    },
+    {
+      id: 'sy_phonk_bell', name: 'Phonk Çan',
+      osc1Type: 'square', osc2Type: 'square', osc2Mix: 45, osc2Oct: 0, osc2Detune: 12,
+      subMix: 0, noiseMix: 4, fmAmount: 52, fmRatio: 1.5, pitchDrop: 0,
+      filterType: 'bandpass', cutoff: 1900, resonance: 3.5, filterEnv: 20,
+      attack: 2, decay: 240, sustain: 8, release: 260, drive: 45, vibrato: 0
+    },
+    {
+      id: 'sy_hard_808', name: 'Sert 808 Sub',
+      osc1Type: 'sine', osc2Type: 'triangle', osc2Mix: 22, osc2Oct: 0, osc2Detune: 0,
+      subMix: 60, noiseMix: 3, fmAmount: 0, fmRatio: 2, pitchDrop: 78,
+      filterType: 'lowpass', cutoff: 520, resonance: 1.6, filterEnv: 32,
+      attack: 2, decay: 520, sustain: 32, release: 320, drive: 58, vibrato: 0
+    },
+    {
+      id: 'sy_space_pad', name: 'Uzay Pad',
+      osc1Type: 'sawtooth', osc2Type: 'triangle', osc2Mix: 55, osc2Oct: 0, osc2Detune: 16,
+      subMix: 20, noiseMix: 6, fmAmount: 0, fmRatio: 2, pitchDrop: 0,
+      filterType: 'lowpass', cutoff: 1800, resonance: 1.4, filterEnv: 18,
+      attack: 260, decay: 400, sustain: 82, release: 900, drive: 0, vibrato: 35
+    },
+    {
+      id: 'sy_pluck', name: 'Kısa Pluck',
+      osc1Type: 'sawtooth', osc2Type: 'square', osc2Mix: 35, osc2Oct: 1, osc2Detune: 5,
+      subMix: 10, noiseMix: 2, fmAmount: 0, fmRatio: 2, pitchDrop: 0,
+      filterType: 'lowpass', cutoff: 900, resonance: 3.0, filterEnv: 78,
+      attack: 2, decay: 140, sustain: 10, release: 150, drive: 8, vibrato: 0
+    },
+    {
+      id: 'sy_acid_303', name: 'Asit 303',
+      osc1Type: 'sawtooth', osc2Type: 'sawtooth', osc2Mix: 20, osc2Oct: 0, osc2Detune: 4,
+      subMix: 15, noiseMix: 0, fmAmount: 0, fmRatio: 2, pitchDrop: 0,
+      filterType: 'lowpass', cutoff: 650, resonance: 12.5, filterEnv: 85,
+      attack: 3, decay: 180, sustain: 35, release: 120, drive: 42, vibrato: 0
+    },
+    {
+      id: 'sy_chip_8bit', name: '8-Bit Oyun',
+      osc1Type: 'square', osc2Type: 'square', osc2Mix: 45, osc2Oct: 1, osc2Detune: 4,
+      subMix: 0, noiseMix: 0, fmAmount: 0, fmRatio: 2, pitchDrop: 0,
+      filterType: 'lowpass', cutoff: 4800, resonance: 1.0, filterEnv: 0,
+      attack: 2, decay: 90, sustain: 72, release: 70, drive: 0, vibrato: 28
+    },
+    {
+      id: 'sy_crystal_fm', name: 'Kristal FM',
+      osc1Type: 'sine', osc2Type: 'sine', osc2Mix: 28, osc2Oct: 1, osc2Detune: 3,
+      subMix: 0, noiseMix: 0, fmAmount: 68, fmRatio: 3.5, pitchDrop: 0,
+      filterType: 'lowpass', cutoff: 6800, resonance: 1.2, filterEnv: 25,
+      attack: 3, decay: 420, sustain: 18, release: 540, drive: 0, vibrato: 14
+    }
   ];
 
   const BUILTIN_FX = [
@@ -101,32 +169,93 @@ const DATA = (() => {
   const slotKey = (bank, pad) => `${bank}:${pad}`;
   const quantizePhase = (ph) => Math.round(ph * 4096) / 4096;
 
+  function createLayer(index = 0, opts = {}) {
+    const beats = [4, 8, 16].includes(Number(opts.beats)) ? Number(opts.beats) : 4;
+    const kit = opts.kit === null || opts.kit === undefined || opts.kit === '' ? null : Math.max(0, Math.min(KITS.length - 1, Number(opts.kit) | 0));
+    const scale = opts.scale === null || opts.scale === undefined || opts.scale === '' ? null : Math.max(0, Math.min(5, Number(opts.scale) | 0));
+    const octave = opts.octave === null || opts.octave === undefined || opts.octave === '' ? null : Math.max(-3, Math.min(2, Number(opts.octave) | 0));
+    return {
+      id: typeof opts.id === 'string' && opts.id ? opts.id : uid('ly'),
+      name: typeof opts.name === 'string' && opts.name.trim() ? opts.name.trim().slice(0, 20) : `Katman ${index + 1}`,
+      kind: opts.kind === 'audio' ? 'audio' : 'notes',
+      beats,
+      kit,
+      scale,
+      octave,
+      vol: Math.max(0, Math.min(100, Math.round(opts.vol == null ? 76 : Number(opts.vol)))),
+      pan: Math.max(-100, Math.min(100, Math.round(Number(opts.pan) || 0))),
+      muted: !!opts.muted,
+      bypass: opts.bypass ? 1 : 0,
+      snap: Math.max(0, Math.min(2, Number(opts.snap) | 0)),
+      rack: Array.isArray(opts.rack) ? clone(opts.rack) : [[0, 12, 1], [1, 0, 1]],
+      events: Array.isArray(opts.events) ? clone(opts.events) : [],
+      audioClip: opts.audioClip && typeof opts.audioClip === 'object' ? clone(opts.audioClip) : null
+    };
+  }
+
   function createEmptyScene(id = 'A', name = null, withStarterDrum = false) {
-    const events = [[], [], [], []];
+    const starterEvents = [];
     if (withStarterDrum) {
       // Classic gentle starter groove for first load only
-      [0, 7, 10].forEach((s) => events[0].push({ t: s, k: 12, v: 1 }));
-      [4, 12].forEach((s) => events[0].push({ t: s, k: 13, v: 0.9 }));
-      [0, 2, 6, 8, 12, 14].forEach((s) => events[0].push({ t: s, k: 8, v: 0.72 }));
+      [0, 7, 10].forEach((s) => starterEvents.push({ t: s, k: 12, b: 0, v: 1 }));
+      [4, 12].forEach((s) => starterEvents.push({ t: s, k: 13, b: 0, v: 0.9 }));
+      [0, 2, 6, 8, 12, 14].forEach((s) => starterEvents.push({ t: s, k: 8, b: 0, v: 0.72 }));
     }
     return {
       id,
       name: name || id,
       beats: 4,
-      layerBeats: [4, 4, 4, 4],
-      layerKit: [null, null, null, null],
-      events,
-      settings: [[80, 12, 0], [74, 0, 10], [66, 22, 6], [62, 10, 0]],
-      muted: [false, false, false, false],
-      rack: [
-        [[0, 12, 1], [1, 0, 1]],
-        [[0, 0, 1], [1, 10, 1]],
-        [[0, 22, 1], [1, 6, 1]],
-        [[0, 10, 1], [1, 0, 1]]
-      ],
-      bypass: [0, 0, 0, 0],
-      snap: [0, 0, 0, 0]
+      layers: [
+        createLayer(0, { name: 'Katman 1', vol: 80, rack: [[0, 12, 1], [1, 0, 1]], events: starterEvents }),
+        createLayer(1, { name: 'Katman 2', vol: 74, rack: [[0, 0, 1], [1, 10, 1]] }),
+        createLayer(2, { name: 'Katman 3', vol: 66, rack: [[0, 22, 1], [1, 6, 1]] }),
+        createLayer(3, { name: 'Katman 4', vol: 62, rack: [[0, 10, 1], [1, 0, 1]] })
+      ]
     };
+  }
+
+  function normalizeSynthPatch(raw, fallbackIdx = 0) {
+    const base = SYNTH_PRESETS[fallbackIdx % SYNTH_PRESETS.length] || SYNTH_PRESETS[0];
+    const p = raw && typeof raw === 'object' ? raw : {};
+    const num = (val, min, max, def) => {
+      const n = Number(val);
+      return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : def;
+    };
+    const int = (val, min, max, def) => Math.round(num(val, min, max, def));
+    return {
+      id: typeof p.id === 'string' && p.id.trim() ? p.id.trim().slice(0, 40) : uid('sy'),
+      name: typeof p.name === 'string' && p.name.trim() ? p.name.trim().slice(0, 24) : base.name,
+      osc1Type: SYNTH_WAVES.includes(p.osc1Type) ? p.osc1Type : base.osc1Type,
+      osc2Type: SYNTH_WAVES.includes(p.osc2Type) ? p.osc2Type : base.osc2Type,
+      osc2Mix: int(p.osc2Mix, 0, 100, base.osc2Mix),
+      osc2Oct: int(p.osc2Oct, -2, 2, base.osc2Oct),
+      osc2Detune: int(p.osc2Detune, -50, 50, base.osc2Detune),
+      subMix: int(p.subMix, 0, 100, base.subMix),
+      noiseMix: int(p.noiseMix, 0, 100, base.noiseMix),
+      fmAmount: int(p.fmAmount, 0, 100, base.fmAmount),
+      fmRatio: Math.round(num(p.fmRatio, 0.5, 8, base.fmRatio) * 100) / 100,
+      pitchDrop: int(p.pitchDrop, 0, 100, base.pitchDrop),
+      filterType: SYNTH_FILTERS.includes(p.filterType) ? p.filterType : base.filterType,
+      cutoff: int(p.cutoff, 120, 16000, base.cutoff),
+      resonance: Math.round(num(p.resonance, 0.5, 18, base.resonance) * 10) / 10,
+      filterEnv: int(p.filterEnv, -100, 100, base.filterEnv),
+      attack: int(p.attack, 1, 600, base.attack),
+      decay: int(p.decay, 20, 1500, base.decay),
+      sustain: int(p.sustain, 0, 100, base.sustain),
+      release: int(p.release, 20, 1800, base.release),
+      drive: int(p.drive, 0, 100, base.drive),
+      vibrato: int(p.vibrato, 0, 100, base.vibrato)
+    };
+  }
+
+  function getSynthPatch(doc, patchId) {
+    const list = Array.isArray(doc?.synthPatches) && doc.synthPatches.length ? doc.synthPatches : SYNTH_PRESETS;
+    const id = patchId || doc?.activeSynthId;
+    if (id) {
+      const found = list.find((p) => p && p.id === id);
+      if (found) return found;
+    }
+    return list[0] || SYNTH_PRESETS[0];
   }
 
   function createDoc(name, withStarter = false) {
@@ -136,15 +265,20 @@ const DATA = (() => {
       closed: false,
       bpm: 96,
       kit: 0,
-      active: 0,
+      soundBank: 0, // Left sound palette (0=Davul..6=Synth), decoupled from active layer
+      active: 0,    // Selected layer index in scene.layers[]
       selected: withStarter ? 12 : -1,
       currentScene: 0,
       scenes: [createEmptyScene('A', 'A', withStarter)],
       masterRack: [],
       masterBypass: 0,
       clips: {},
+      synthPatches: clone(SYNTH_PRESETS),
+      activeSynthId: SYNTH_PRESETS[0].id,
       perfTake: null,
+      perfArchive: [],
       scale: 0,
+      octave: 0,
       chordMode: false,
       sustainMode: false,
       arrangement: [0],
@@ -155,23 +289,34 @@ const DATA = (() => {
   }
 
   function bankNames(bankIndex) {
-    return [DRUMS, NOTES, NOTES, LOOPS][bankIndex] || DRUMS;
+    return [DRUMS, NOTES, NOTES, LOOPS, NOTES, NOTES, NOTES][bankIndex] || DRUMS;
   }
 
-  function normalizeEvent(ev, maxSteps = 16) {
+  function normalizeEvent(ev, maxSteps = 16, defaultBank = 0) {
+    const maxBank = BANKS.length - 1;
     if (typeof ev === 'number') {
       const k = ev % 16;
       const t = (Math.floor(ev / 16) / 4096) % maxSteps;
-      return { t: quantizePhase(t), k, v: 1 };
+      return { t: quantizePhase(t), k, b: Math.max(0, Math.min(maxBank, defaultBank | 0)), v: 1 };
     }
     const k = Math.max(0, Math.min(15, Number(ev.k) | 0));
+    const b = Math.max(0, Math.min(maxBank, Number(ev.b ?? defaultBank) | 0));
     let t = Number(ev.t) || 0;
     t = ((t % maxSteps) + maxSteps) % maxSteps;
     const v = Math.max(0.1, Math.min(1, ev.v == null ? 1 : Number(ev.v)));
     const d = ev.d != null && Number.isFinite(Number(ev.d))
       ? Math.max(0.25, Math.min(maxSteps, Math.round(Number(ev.d) * 4) / 4))
       : null;
-    return d != null ? { t: quantizePhase(t), k, v, d } : { t: quantizePhase(t), k, v };
+    const out = d != null ? { t: quantizePhase(t), k, b, v, d } : { t: quantizePhase(t), k, b, v };
+    if (typeof ev.sy === 'string' && ev.sy) out.sy = ev.sy.slice(0, 40);
+    return out;
+  }
+
+  function normalizeRack(rawRack) {
+    const r = Array.isArray(rawRack) ? rawRack : [];
+    return r
+      .filter((it) => Array.isArray(it) && it.length >= 3 && Number(it[0]) >= 0 && Number(it[0]) < BUILTIN_FX.length)
+      .map((it) => [Number(it[0]) | 0, Math.max(0, Math.min(100, Math.round(Number(it[1]) || 0))), it[2] ? 1 : 0]);
   }
 
   function normalizeDoc(raw) {
@@ -182,7 +327,7 @@ const DATA = (() => {
     doc.closed = !!doc.closed;
     doc.bpm = Math.max(50, Math.min(200, Math.round(Number(doc.bpm) || 96)));
     doc.kit = Math.max(0, Math.min(KITS.length - 1, Number(doc.kit) | 0));
-    doc.active = Math.max(0, Math.min(3, Number(doc.active) | 0));
+    doc.soundBank = Math.max(0, Math.min(BANKS.length - 1, Number(raw.soundBank ?? raw.active) | 0));
     doc.selected = Math.max(-1, Math.min(15, Number(doc.selected)));
     if (!Number.isFinite(doc.selected)) doc.selected = -1;
     if (!Array.isArray(doc.scenes) || !doc.scenes.length) {
@@ -190,53 +335,77 @@ const DATA = (() => {
     }
     doc.scenes = doc.scenes.slice(0, 6).map((sc, idx) => {
       const beats = [4, 8, 16].includes(Number(sc.beats)) ? Number(sc.beats) : 4;
-      const layerBeats = Array.isArray(sc.layerBeats) && sc.layerBeats.length === 4
-        ? sc.layerBeats.map((b) => ([4, 8, 16].includes(Number(b)) ? Number(b) : beats))
-        : [beats, beats, beats, beats];
-      const layerKit = Array.isArray(sc.layerKit) && sc.layerKit.length === 4
-        ? sc.layerKit.map((k) => (k === null || k === undefined || k === '' ? null : Math.max(0, Math.min(KITS.length - 1, Number(k) | 0))))
-        : [null, null, null, null];
-      const events = [0, 1, 2, 3].map((j) => {
-        const list = Array.isArray(sc.events?.[j]) ? sc.events[j] : [];
-        return list.map((ev) => normalizeEvent(ev, layerBeats[j] * 4));
-      });
-      const settings = [0, 1, 2, 3].map((j) => {
-        const r = Array.isArray(sc.settings?.[j]) ? sc.settings[j] : [75, 0, 0];
-        return [0, 1, 2].map((c) => Math.max(0, Math.min(100, Math.round(Number(r[c]) || 0))));
-      });
-      const muted = [0, 1, 2, 3].map((j) => !!sc.muted?.[j]);
-      const rack = [0, 1, 2, 3].map((j) => {
-        const r = Array.isArray(sc.rack?.[j]) ? sc.rack[j] : [];
-        return r
-          .filter((it) => Array.isArray(it) && it.length >= 3 && Number(it[0]) >= 0 && Number(it[0]) < BUILTIN_FX.length)
-          .map((it) => [Number(it[0]) | 0, Math.max(0, Math.min(100, Math.round(Number(it[1]) || 0))), it[2] ? 1 : 0]);
-      });
-      const bypass = [0, 1, 2, 3].map((j) => (sc.bypass?.[j] ? 1 : 0));
-      const snap = [0, 1, 2, 3].map((j) => Math.max(0, Math.min(2, Number(sc.snap?.[j]) | 0)));
+      let layers = [];
+      if (Array.isArray(sc.layers) && sc.layers.length > 0) {
+        layers = sc.layers.slice(0, 24).map((ly, li) => {
+          const lb = [4, 8, 16].includes(Number(ly?.beats)) ? Number(ly.beats) : beats;
+          const evs = Array.isArray(ly?.events) ? ly.events.map((ev) => normalizeEvent(ev, lb * 4, 0)) : [];
+          return createLayer(li, {
+            id: ly?.id,
+            name: ly?.name || `Katman ${li + 1}`,
+            kind: ly?.kind === 'audio' ? 'audio' : 'notes',
+            beats: lb,
+            kit: ly?.kit,
+            scale: ly?.scale,
+            octave: ly?.octave,
+            vol: ly?.vol,
+            pan: ly?.pan,
+            muted: !!ly?.muted,
+            bypass: !!ly?.bypass,
+            snap: ly?.snap,
+            rack: normalizeRack(ly?.rack),
+            events: evs,
+            audioClip: ly?.audioClip || null
+          });
+        });
+      } else {
+        // Migrate legacy fixed 4-bank scene into 4 decoupled layers
+        layers = [0, 1, 2, 3].map((j) => {
+          const lb = [4, 8, 16].includes(Number(sc.layerBeats?.[j])) ? Number(sc.layerBeats[j]) : beats;
+          const list = Array.isArray(sc.events?.[j]) ? sc.events[j] : [];
+          const vol = Array.isArray(sc.settings?.[j]) ? Number(sc.settings[j][0]) : [80, 74, 66, 62][j];
+          return createLayer(j, {
+            name: `Katman ${j + 1}`,
+            kind: 'notes',
+            beats: lb,
+            kit: sc.layerKit?.[j] ?? null,
+            scale: null,
+            octave: null,
+            vol: Number.isFinite(vol) ? vol : 75,
+            pan: 0,
+            muted: !!sc.muted?.[j],
+            bypass: !!sc.bypass?.[j],
+            snap: sc.snap?.[j] ?? 0,
+            rack: normalizeRack(sc.rack?.[j]),
+            events: list.map((ev) => normalizeEvent(ev, lb * 4, j))
+          });
+        });
+      }
       return {
         id: typeof sc.id === 'string' && sc.id ? sc.id : SCENE_LETTERS[idx] || String(idx + 1),
         name: typeof sc.name === 'string' && sc.name.trim() ? sc.name.trim().slice(0, 12) : (SCENE_LETTERS[idx] || String(idx + 1)),
         beats,
-        layerBeats,
-        layerKit,
-        events,
-        settings,
-        muted,
-        rack,
-        bypass,
-        snap
+        layers
       };
     });
     doc.currentScene = Math.max(0, Math.min(doc.scenes.length - 1, Number(doc.currentScene) | 0));
-    doc.masterRack = Array.isArray(doc.masterRack)
-      ? doc.masterRack
-          .filter((it) => Array.isArray(it) && it.length >= 3 && Number(it[0]) >= 0 && Number(it[0]) < BUILTIN_FX.length)
-          .map((it) => [Number(it[0]) | 0, Math.max(0, Math.min(100, Math.round(Number(it[1]) || 0))), it[2] ? 1 : 0])
-      : [];
+    const curLayersLen = doc.scenes[doc.currentScene].layers.length;
+    doc.active = Math.max(0, Math.min(curLayersLen - 1, Number(doc.active) | 0));
+    doc.masterRack = normalizeRack(doc.masterRack);
     doc.masterBypass = doc.masterBypass ? 1 : 0;
     doc.clips = doc.clips && typeof doc.clips === 'object' ? doc.clips : {};
+    doc.synthPatches = Array.isArray(doc.synthPatches) && doc.synthPatches.length
+      ? doc.synthPatches.slice(0, 32).map((p, i) => normalizeSynthPatch(p, i))
+      : clone(SYNTH_PRESETS);
+    doc.activeSynthId = doc.synthPatches.some((p) => p.id === doc.activeSynthId)
+      ? doc.activeSynthId
+      : doc.synthPatches[0].id;
     doc.perfTake = doc.perfTake && typeof doc.perfTake === 'object' && Array.isArray(doc.perfTake.events) ? doc.perfTake : null;
+    doc.perfArchive = Array.isArray(doc.perfArchive)
+      ? doc.perfArchive.filter((p) => p && Array.isArray(p.events)).slice(0, 20)
+      : [];
     doc.scale = Math.max(0, Math.min(5, Number(doc.scale) | 0));
+    doc.octave = Math.max(-3, Math.min(2, Number(raw.octave) | 0));
     doc.chordMode = !!doc.chordMode;
     doc.sustainMode = !!doc.sustainMode;
     doc.arrangement = Array.isArray(doc.arrangement) && doc.arrangement.length > 0
@@ -268,9 +437,10 @@ const DATA = (() => {
 
   return {
     BANKS, KEYS, SCENE_LETTERS, DRUMS, DRUM_DETAILS, LOOPS, NOTES, PICS,
-    KITS, BUILTIN_FX, WAM_CANDIDATES,
+    KITS, BUILTIN_FX, WAM_CANDIDATES, SYNTH_PRESETS, SYNTH_WAVES, SYNTH_FILTERS,
     normTr, clone, uid, slotKey, quantizePhase,
-    createEmptyScene, createDoc, bankNames, normalizeEvent, normalizeDoc,
+    createLayer, createEmptyScene, createDoc, bankNames, normalizeEvent, normalizeDoc,
+    normalizeSynthPatch, getSynthPatch,
     eventOffsetSteps, placedStep
   };
 })();
