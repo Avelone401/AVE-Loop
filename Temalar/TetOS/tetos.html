@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TetOS 4.1 tema çalışması</title>
+<style>
+:root{
+  color-scheme:light;
+  --canvas:#60609e; --canvas-text:#ffffff; --panel:#dbdbdb; --sunken:#c9c9cd; --field:#fdfdfd;
+  --hi:#ffffff; --lo:#8f8f96; --line:#27292a;
+  --text:#111113; --text2:#36363c; --muted:#505057;
+  --accent:#ba3b52; --accent-dark:#560916; --accent-text:#8a1c34; --pink:#d28198; --tint:#f3d9df;
+  --ok:#1d5a31; --bad:#823600; --bad-tint:#f5dcc4; --stripe:#9a9aa1;
+  --serif:Garamond,'EB Garamond','Apple Garamond',Georgia,serif;
+  --sans:Verdana,Geneva,'DejaVu Sans',sans-serif;
+}
+html.night{
+  color-scheme:dark;
+  --canvas:#2b2b4a; --panel:#3a3a44; --sunken:#2d2d36; --field:#1c1c24;
+  --hi:#60606e; --lo:#202028; --line:#0b0b10;
+  --text:#f3f3f6; --text2:#d3d3da; --muted:#b9b9c3;
+  --accent-text:#f5abbb; --tint:#54283a; --ok:#a5dcae; --bad:#ffb980; --bad-tint:#4a2d18; --stripe:#565663;
+}
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.55 var(--sans);color:var(--text);background:var(--canvas);padding:0 20px 80px}
+#pattern{position:fixed;inset:0;z-index:-1}
+h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;line-height:1.05;text-wrap:balance}
+p{margin:0 0 10px;max-width:68ch}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.menubar{position:sticky;top:0;z-index:20;margin:0 -20px 36px;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:3px 14px;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:inset 0 1px var(--hi),inset 0 -1px var(--lo)}
+.menubar a{color:var(--text);text-decoration:none;padding:5px 10px}
+.menubar a:hover{background:var(--accent);color:#fff}
+.menubar .sp{flex:1}
+.wrap{max-width:1120px;margin:0 auto}
+section{margin-bottom:64px;scroll-margin-top:84px}
+.head{color:var(--canvas-text);margin-bottom:18px}
+.head h2{font-size:42px;margin-bottom:8px}
+
+/* pencere */
+.win{background:var(--panel);border:1px solid var(--line);box-shadow:inset 1px 1px var(--hi),inset -1px -1px var(--lo),2px 2px 0 rgb(0 0 0/35%)}
+.bar{display:flex;align-items:center;gap:8px;padding:5px 7px;height:28px}
+.bar i{flex:1;height:12px;background:repeating-linear-gradient(var(--hi) 0 1px,var(--stripe) 1px 2px,transparent 2px 4px)}
+.bar b{font-weight:700;font-size:12px;white-space:nowrap}
+.bar span{width:13px;height:13px;border:1px solid var(--line);background:linear-gradient(135deg,var(--lo),var(--hi));flex:none}
+.in{margin:0 7px 7px;border:1px solid var(--line);background:var(--panel);box-shadow:-1px -1px var(--lo),1px 1px var(--hi);padding:14px}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:5px 13px;box-shadow:inset 1px 1px var(--hi),inset -1px -1px var(--lo);cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--sunken)}
+.btn:active{box-shadow:inset 1px 1px var(--lo),inset -1px -1px var(--hi)}
+.btn.main{background:var(--accent);color:#fff;box-shadow:inset 1px 1px var(--pink),inset -1px -1px var(--accent-dark),0 0 0 2px var(--panel),0 0 0 3px var(--line);margin:0 4px}
+.btn.main:hover{background:#a53147}
+.btn.sm{min-height:26px;padding:3px 9px;font-size:12px}
+.fld{background:var(--field);border:1px solid var(--line);box-shadow:inset 1px 1px var(--lo);padding:6px 9px;min-width:0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1 1 220px}
+.muted{color:var(--muted)} .small{font-size:12px}
+
+/* açılış */
+.boot{display:grid;place-items:center;padding:24px 0 10px}
+.bootbox{width:min(560px,100%);padding:36px 46px 30px;text-align:center}
+.screen{background:#fdfdfd;border:2px solid #27292a;box-shadow:-1px -1px #898989,1px 1px #fff;padding:22px 16px 14px;color:#000;--ink:#000}
+.screen svg{width:62%;display:block;margin:0 auto}
+.screen h1{font-size:clamp(48px,9vw,84px);letter-spacing:-.045em}
+.bootmsg{margin:18px 0 12px;letter-spacing:.05em;min-height:1.5em}
+.march{display:flex;gap:10px;height:34px;margin-top:20px;justify-content:center}
+.march svg{width:34px;height:34px;opacity:0}
+.march svg.on{opacity:1}
+
+/* matkap ilerleme */
+.drill{height:16px;border:1px solid var(--line);background:var(--sunken);box-shadow:inset 1px 1px var(--lo);overflow:hidden}
+.drill div{height:100%;min-width:22px;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 50%,calc(100% - 20px) 100%,0 100%);background:repeating-linear-gradient(105deg,var(--accent) 0 9px,var(--pink) 9px 15px,#111 15px 17px);background-size:200% 100%;animation:spin 1.1s linear infinite}
+.drill.done div{clip-path:none;animation:none;background:var(--accent)}
+.drill.fail div{animation:none;background:var(--bad)}
+@keyframes spin{to{background-position:17.6px 0}}
+
+/* Site Sniffer */
+.item{display:grid;grid-template-columns:44px 1fr auto;gap:4px 12px;align-items:center;padding:11px;background:var(--field);border:1px solid var(--line);margin-top:-1px}
+.item>svg{width:44px;height:44px;grid-row:span 2}
+.item .drill{grid-column:2/4}
+.item .meta{grid-column:2/4;font-size:12px;color:var(--text2);display:flex;gap:14px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.item strong{overflow-wrap:anywhere}
+.ok{color:var(--ok)} .bad{color:var(--bad)}
+.tabs{display:flex;gap:3px;margin:16px 0 0;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);border-bottom:0;background:var(--sunken);padding:5px 13px;border-radius:5px 5px 0 0;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--field);font-weight:700}
+
+/* AVE UI */
+.desk{height:470px;position:relative;overflow:hidden;border:1px solid #27292a;background:var(--canvas)}
+.desk .tile{position:absolute;inset:0}
+.taskbar{position:absolute;left:0;right:0;bottom:0;height:30px;display:flex;align-items:center;gap:12px;padding:0 10px;background:var(--panel);border-top:1px solid var(--line);box-shadow:inset 0 1px var(--hi);font-size:12px;white-space:nowrap}
+.taskbar .sp{flex:1}
+.taskbar button{border:0;background:none;padding:0 8px;height:28px;display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700}
+.taskbar button:hover,.taskbar button[aria-expanded=true]{background:var(--accent);color:#fff}
+.taskbar button svg{width:24px;height:20px}
+.dock{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;gap:7px;padding:7px}
+.app{width:42px;height:42px;border:1px solid var(--line);background:var(--field);box-shadow:inset -1px -1px var(--lo);display:grid;place-items:center;position:relative}
+.app svg{width:32px;height:32px}
+.app.run::after{content:'';position:absolute;bottom:-6px;left:50%;margin-left:-5px;border:5px solid transparent;border-top-color:var(--accent);border-bottom:0}
+.start{z-index:3;position:absolute;left:10px;bottom:36px;width:290px;display:flex}
+.start .side{width:40px;background:var(--accent);color:#fff;writing-mode:vertical-rl;transform:rotate(180deg);font:28px/40px var(--serif);padding:10px 0;letter-spacing:-.02em}
+.start ul{list-style:none;margin:0;padding:6px;flex:1}
+.start li{padding:7px 9px}.start li:hover{background:var(--accent);color:#fff}
+.vol{position:absolute;right:12px;bottom:44px;width:250px}
+.desk .note{position:absolute;right:18px;top:18px;width:300px}
+
+/* AVE Media */
+.media .stage{background:#8a8a8a;border:1px solid var(--line);padding:18px;display:grid;place-items:center}
+.media .stage svg{width:min(560px,100%);display:block}
+.strip{display:flex;gap:8px;padding:10px 0 0;overflow-x:auto}
+.strip svg{width:96px;flex:none;border:1px solid var(--line)}
+.strip .sel{outline:3px solid var(--accent);outline-offset:1px;margin:4px}
+
+.faces{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.faces .win{padding:16px}.faces svg{width:84px;height:66px;display:block;margin-bottom:10px}
+.faces h3{font-size:23px;margin-bottom:6px}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr))}
+.sw div{height:96px;padding:9px;font-size:12px;display:flex;flex-direction:column;justify-content:flex-end}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pad{padding:20px}
+.pad h3{font-size:26px;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{text-align:left;padding:7px 9px;border-bottom:1px solid var(--lo);vertical-align:top}
+.scroll{overflow-x:auto}
+.pad a{color:var(--accent-text)}
+pre{margin:0;overflow:auto;max-height:380px;background:var(--field);border:1px solid var(--line);padding:14px;font:12px/1.5 Consolas,monospace}
+@media(max-width:760px){.two{grid-template-columns:1fr}.desk .note{display:none}.bootbox{padding:22px}.taskbar .opt{display:none}}
+@media(prefers-reduced-motion:reduce){.drill div{animation:none}}
+</style>
+</head>
+<body>
+<svg id="pattern" width="100%" height="100%" aria-hidden="true">
+  <defs>
+    <g id="bot" fill="none" stroke-width="9"><path d="M203 228 520 133 578 338 487 364M203 228 253 440 345 405M340 345 474 303 487 364M340 345 354 403M374 337 387 393M421 322 434 380M205 275 115 357 230 372M545 184 630 205 570 260M343 143 354 178"/><circle cx="331" cy="109" r="25"/><circle cx="91" cy="365" r="25"/><circle cx="657" cy="189" r="25"/><ellipse cx="292" cy="270" rx="48" ry="38"/><ellipse cx="435" cy="227" rx="48" ry="38"/><path d="M250 263 335 256M255 285 330 275M278 235 288 305M306 234 312 304M392 220 478 213M397 243 474 232M421 192 431 262M449 191 455 261" stroke-width="6"/></g>
+    <pattern id="bots" width="192" height="188" patternUnits="userSpaceOnUse"><g transform="scale(.2667)"><use href="#bot" x="5" y="6" stroke="#000" opacity=".13"/><use href="#bot" stroke="#fff" opacity=".11"/></g></pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#bots)"/>
+</svg>
+
+<nav class="menubar" aria-label="Bölümler">
+  <a href="#acilis"><b>TetOS</b></a><a href="#sniffer">Site Sniffer</a><a href="#aveui">AVE UI</a><a href="#media">AVE Media</a><a href="#yuzler">Yüzler</a><a href="#kurallar">Kurallar</a>
+  <span class="sp"></span><button class="btn sm" id="night" aria-pressed="false">Gece sürümü</button>
+</nav>
+
+<main class="wrap">
+<section id="acilis" class="boot">
+  <div class="win bootbox">
+    <div class="screen"><svg viewBox="780 330 445 238" role="img" aria-label="İki matkap saçlı, gülen TetOS yüzü"><use href="#logo"/></svg><h1>TetOS 4.1</h1></div>
+    <div class="bootmsg" id="bootmsg" aria-live="polite">Kasane Territory'ye hoş geldin</div>
+    <button class="btn" id="replay">Açılışı oynat</button>
+    <div class="march" id="march"></div>
+  </div>
+</section>
+
+<section id="sniffer">
+  <div class="head"><h2>Site Sniffer</h2><p>İlerleme çubuğu Teto'nun matkap saçı: inerken döner, bitince düz kızıl olur. Bağlantıyı yazıp Analiz Et'e basarak dene.</p></div>
+  <div class="win"><div class="bar"><span></span><i></i><b>Site Sniffer</b><i></i><span></span></div>
+    <div class="in">
+      <form class="row" id="form"><input class="fld grow" id="url" aria-label="Bağlantı" value="https://ornek.net/teto-konser.mp4"><button type="button" class="btn">Resimleri Tara</button><button class="btn main">Analiz Et</button></form>
+      <div class="tabs" id="tabs"><button aria-pressed="true" data-f="all">Tümü</button><button aria-pressed="false" data-f="run">Aktif</button><button aria-pressed="false" data-f="done">Tamamlanan</button></div>
+      <div id="queue"></div>
+    </div></div>
+</section>
+
+<section id="aveui">
+  <div class="head"><h2>AVE UI</h2><p>Senin düzenin: ince çubuk altta, dock onun üstünde. Çalışan uygulamanın altında küçük bir matkap ucu durur. Soldaki TetOS düğmesi menüyü açıp kapatır.</p></div>
+  <div class="desk"><svg class="tile" width="100%" height="100%" aria-hidden="true"><rect width="100%" height="100%" fill="url(#bots)"/></svg>
+    <div class="win note"><div class="bar"><span></span><i></i><b>Bildirim</b><i></i></div><div class="in row" style="flex-wrap:nowrap"><svg viewBox="884 330 234 238" width="54" height="54" style="flex:none"><use href="#face"/></svg><div><b>İndirme bitti</b><br><span class="small">teto-konser.mp4, 412 MB</span></div></div></div>
+    <div class="win start" id="start"><div class="side">TetOS 4.1</div><ul><li>Site Sniffer</li><li>AVE Media</li><li>Spotify</li><li>Klasörler</li><li>Ayarlar</li><li>Kapat…</li></ul></div>
+    <div class="win dock" id="dock"></div>
+    <div class="taskbar"><button id="startbtn" aria-expanded="true" aria-controls="start"><svg viewBox="884 330 234 238"><use href="#face"/></svg>TetOS</button><span class="opt">Site Sniffer</span><span class="sp"></span><span class="opt">Ses %64</span><span>24 Aralık Perşembe</span><b id="clock">00:00</b></div>
+  </div>
+</section>
+
+<section id="media">
+  <div class="head"><h2>AVE Media</h2><p>Fotoğrafın çevresi nötr gri kalır. Mor zemin fotoğrafa hiç değmez, yoksa renkleri olduğundan sarı görürsün.</p></div>
+  <div class="win media"><div class="bar"><span></span><i></i><b>gunbatimi.jpg, 3 / 5</b><i></i><span></span></div>
+    <div class="in"><div class="row" style="margin-bottom:12px"><button class="btn sm">Galeri</button><button class="btn sm">Düzenle</button><button class="btn sm">Karşılaştır</button><button class="btn sm">Sıkıştır</button><button class="btn sm">Dönüştür</button><span class="grow"></span><button class="btn sm">Sığdır</button><button class="btn sm">%100</button></div>
+    <div class="stage"><svg viewBox="0 0 160 90" role="img" aria-label="Örnek fotoğraf"><use href="#pic"/></svg></div>
+    <div class="strip" id="strip"></div></div></div>
+</section>
+
+<section id="yuzler">
+  <div class="head"><h2>Yüz durumu söyler</h2><p>Logodaki yüz süs olarak kalmıyor. Dört ifadesi üç uygulamada da aynı anlama gelir; yanında her zaman yazı da olur.</p></div>
+  <div class="faces" id="faces"></div>
+</section>
+
+<section id="kurallar">
+  <div class="head"><h2>Renkler ve kurallar</h2><p>Mor, gri, kızıl ve pembeler gönderdiğin görselden ölçüldü. Yazı tonları okunaklılık için eklendi.</p></div>
+  <div class="win" style="margin-bottom:16px"><div class="sw" id="sw"></div></div>
+  <div class="two">
+    <div class="win pad"><h3>Her yerde geçerli olanlar</h3>
+      <p><b>Kızıl tek bir iş yapar.</b> Seçili olanı ve ana düğmeyi gösterir. Bir ekranda en çok bir kızıl düğme bulunur.</p>
+      <p><b>Hata kızıl değildir.</b> Karışmasın diye kahverengi-turuncu ve üzgün yüzle gösterilir.</p>
+      <p><b>İnce serif yalnızca büyük yazıda.</b> 22 pikselin altında her şey Verdana.</p>
+      <p><b>Robotlar yalnızca zeminde.</b> Yazının arkasına geçmez.</p>
+      <p><b>Köşeler dik.</b> Düğmelerde 3 piksel yuvarlama var, başka yerde yok.</p></div>
+    <div class="win pad"><h3>Benzer temalardan farkı</h3><div class="scroll"><table><tr><th></th><th>Krom</th><th>tetoLAND</th><th>TetOS</th></tr><tr><td>Dönem</td><td>Windows 98</td><td>Çizim kolajı</td><td>90'lar Macintosh</td></tr><tr><td>Zemin</td><td>Mavi</td><td>Siyah</td><td>Mor, robotlu</td></tr><tr><td>Başlık</td><td>Mavi şerit</td><td>Düz koyu</td><td>İnce çizgili gri</td></tr><tr><td>Yazı</td><td>Tahoma</td><td>Standart</td><td>Garamond + Verdana</td></tr><tr><td>İlerleme</td><td>Düz</td><td>Düz</td><td>Dönen matkap</td></tr></table></div></div>
+    <div class="win pad"><h3>Araştırmadan çıkan kararlar</h3>
+<p><b>Düğme düğmeye benzemeli.</b> Güzel görünüm küçük kusurları affettirir, büyükleri affettirmez. Bu yüzden kabartma kenar yalnızca basılabilen şeylerde ve pencerede var. <a href="https://www.nngroup.com/articles/aesthetic-usability-effect/">NN/g</a></p>
+<p><b>Yazıda 4,5, kenarda 3.</b> Yazının ve düğme kenarının zeminden en az bu kadar ayrışması gerekir. <a href="https://w3.org/WAI/WCAG22/Understanding/non-text-contrast">W3C</a></p>
+<p><b>Tıklanan yer en az 24 piksel.</b> <a href="https://w3.org/WAI/standards-guidelines/wcag/new-in-22/">W3C</a></p>
+<p><b>Gri çerçeve özgün.</b> Mac OS 8 pencerelerinde içeriği ince gri bir çerçeve sarar, pencere oradan da tutulup taşınır. <a href="https://en.wikipedia.org/wiki/Appearance_Manager">Appearance Manager</a></p></div>
+<div class="win pad"><h3>Okunaklılık ölçümü</h3><p class="small muted">En az 4,5 olmalı. Değerler açık olan sürüme göre canlı hesaplanır.</p><div class="scroll"><table id="ct"></table></div></div>
+    <div class="win pad"><h3>Uygulamaya geçiş</h3><p class="small">Site Sniffer için ilk renk taslağı. Güncel hâli projede: client/src/styles/tokens.css ve tetos.css.</p><pre>html[data-theme='tetos'] {
+  color-scheme: light;
+  --bg-canvas: #60609e;
+  --bg-surface: #dbdbdb;
+  --bg-chrome: #dbdbdb;
+  --bg-elevated: #fdfdfd;
+  --bg-sunken: #c9c9cd;
+  --border-subtle: #8f8f96;
+  --border-strong: #27292a;
+  --text-primary: #111113;
+  --text-secondary: #36363c;
+  --text-muted: #505057;
+  --accent: #ba3b52;
+  --accent-on: #ffffff;
+  --accent-text: #8a1c34;
+  --accent-tint: #f3d9df;
+  --success: #1d5a31;
+  --danger: #823600;
+  --danger-tint: #f5dcc4;
+  --font-sans: Verdana, Geneva, sans-serif;
+  --radius-sm: 3px;
+  --radius-md: 0;
+  --radius-lg: 0;
+}</pre></div>
+  </div>
+</section>
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <g id="mask"><path d="M894 365h214v166H894z" fill="#ba3b52"/><path d="M1019 365C995 395 982 430 981 461H1021C1013 485 1014 510 1020 531H1108V365Z" fill="#c87a90"/><path d="M1033 341C1000 380 982 420 981 461H1021C1010 490 1014 530 1031 558" fill="none" stroke="var(--ink,#000)" stroke-width="11"/></g>
+  <g id="eyes"><path d="M947 393h12v25h-12z" fill="#560916"/><path d="M1037 393h12v25h-12z" fill="#000"/></g>
+  <g id="face"><use href="#mask"/><use href="#eyes"/><path d="M928 482Q970 499 1012 497" stroke="#560916" stroke-width="10" fill="none"/><path d="M1012 497Q1048 496 1075 482" stroke="#000" stroke-width="10" fill="none"/></g>
+  <g id="logo"><path d="M789 365H894L842 531Z" fill="#d28198"/><path d="M1109 365H1215L1214 369 1157 385 1205 399 1196 425 1160 436 1189 444 1177 486 1160 490 1173 494 1161 531Z" fill="#c23c56"/><path d="M797 423 893 403M813 472 877 459M1116 423 1212 403M1132 472 1196 459" stroke="var(--ink,#000)" stroke-width="11"/><use href="#face"/></g>
+  <g id="face-busy"><use href="#mask"/><path d="M935 407h36M1025 407h36" stroke="#000" stroke-width="10"/><path d="M965 492h75" stroke="#000" stroke-width="10"/></g>
+  <g id="face-sad"><use href="#mask"/><path d="M940 392l26 26m0-26-26 26M1030 392l26 26m0-26-26 26" stroke="#000" stroke-width="8"/><path d="M932 506Q1000 474 1072 506" stroke="#000" stroke-width="10" fill="none"/></g>
+  <g id="face-sleep"><use href="#mask"/><path d="M934 402q18 16 36 0M1025 402q18 16 36 0" stroke="#000" stroke-width="8" fill="none"/><path d="M980 494h42" stroke="#000" stroke-width="10"/></g>
+  <g id="pic"><path fill="#f0b46a" d="M0 0h160v90H0z"/><path fill="#e2795a" d="M0 32h160v30H0z"/><circle cx="104" cy="45" r="13" fill="#ffe9a8"/><path fill="#6b4a6e" d="M0 60 30 38 58 58 86 42 120 62 142 50 160 60V90H0z"/><path fill="#2d3a55" d="M0 68h160v22H0z"/><path d="M88 73h32M94 79h20M99 85h10" stroke="#ffe9a8" stroke-width="2"/></g>
+</defs></svg>
+
+<script>
+const $=s=>document.querySelector(s), ic=(id,box='884 330 234 238')=>`<svg viewBox="${box}" aria-hidden="true"><use href="#${id}"/></svg>`;
+const glyph=(d,c)=>`<svg viewBox="0 0 32 32" aria-hidden="true"><path d="${d}" fill="${c}" stroke="#27292a" stroke-width="1.5"/></svg>`;
+const G=[glyph('M3 9h10l3 3h13v15H3z','#d28198'),glyph('M4 5h24v22H4zM4 20l8-7 7 7 4-4 5 5','#9c9cd0'),glyph('M12 6l14-3v18a4 4 0 1 1-3-4V9l-8 2v13a4 4 0 1 1-3-4z','#ba3b52'),glyph('M16 3v14h7L16 28 9 17h7z','#dbdbdb'),glyph('M16 3a13 13 0 1 0 .1 0zM16 10a6 6 0 1 1-.1 0z','#60609e')];
+$('#dock').innerHTML=[ic('face'),...G].map((g,i)=>`<div class="app ${i<3?'run':''}">${g}</div>`).join('');
+$('#march').innerHTML=[ic('face'),...G].join('');
+$('#strip').innerHTML=[0,1,2,3,4].map(i=>`<svg viewBox="${i*9} ${i*5} ${160-i*22} ${90-i*12.4}" class="${i==2?'sel':''}"><use href="#pic"/></svg>`).join('');
+$('#faces').innerHTML=[['face','Gülüyor','İş bitti, her şey yolunda. İndirme tamam, dosya kaydedildi.'],['face-busy','Odaklandı','Çalışıyor. Site taranıyor, video dönüştürülüyor.'],['face-sad','Bozuldu','Hata var. Altında ne olduğu ve ne yapılacağı yazar.'],['face-sleep','Uyuyor','Boş ekran ya da motor kapalı. Yapılacak iş bekliyor.']].map(f=>`<div class="win">${ic(f[0])}<h3>${f[1]}</h3><div>${f[2]}</div></div>`).join('');
+$('#sw').innerHTML=[['Zemin moru','#60609e','#fff'],['Panel grisi','#dbdbdb','#111'],['Ekran beyazı','#fdfdfd','#111'],['Kızıl','#ba3b52','#fff'],['Yüz pembesi','#c87a90','#111'],['Saç pembesi','#d28198','#111'],['Göz bordosu','#560916','#fff'],['Çizgi','#27292a','#fff']].map(c=>`<div style="background:${c[1]};color:${c[2]}"><b>${c[0]}</b>${c[1]}</div>`).join('');
+
+let Q=[{n:'albüm-kapaklari.zip',p:63,mb:744,s:'run'},{n:'sv-tanitim.mp4',p:100,mb:128,s:'done'},{n:'ozel-galeri',p:22,mb:0,s:'fail'}],F='all';
+function draw(){
+  $('#queue').innerHTML=Q.filter(q=>F=='all'||q.s==F).map(q=>`<div class="item">${ic({run:'face-busy',done:'face',fail:'face-sad'}[q.s])}<strong>${q.n.replace(/[<&]/g,'')}</strong><button class="btn sm">${{run:'Duraklat',done:'Klasörde Aç',fail:'Tekrar Dene'}[q.s]}</button><div class="drill ${q.s}"><div style="width:${q.p}%"></div></div><div class="meta">${q.s=='run'?`<span>%${Math.floor(q.p)}</span><span>${Math.round(q.mb*q.p/100)} / ${q.mb} MB</span><span>18,4 MB/s</span>`:q.s=='done'?`<b class="ok">Tamamlandı</b><span>${q.mb} MB</span>`:'<b class="bad">Site giriş istiyor</b><span>Brave eklentisinden göndermeyi dene.</span>'}</div></div>`).join('')||`<div class="item">${ic('face-sleep')}<strong>Burada bir şey yok</strong></div>`;
+}
+draw();
+setInterval(()=>{let end=false;Q.forEach((q,i)=>{if(q.s=='run'){q.p=Math.min(100,q.p+.7);if(q.p>=100){q.s='done';end=true}}});
+  if(end)return draw();
+  const vis=Q.filter(q=>F=='all'||q.s==F);document.querySelectorAll('#queue .item').forEach((e,i)=>{const q=vis[i];if(q&&q.s=='run'){e.querySelector('.drill div').style.width=q.p+'%';const s=e.querySelectorAll('.meta span');s[0].textContent='%'+Math.floor(q.p);s[1].textContent=Math.round(q.mb*q.p/100)+' / '+q.mb+' MB'}})},200);
+$('#form').onsubmit=e=>{e.preventDefault();const n=$('#url').value.trim().split('/').pop()||'dosya';Q.unshift({n,p:0,mb:412,s:'run'});Q=Q.slice(0,5);draw()};
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;F=b.dataset.f;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x==b));draw()};
+$('#startbtn').onclick=e=>{const s=$('#start'),o=s.style.display=='none';s.style.display=o?'':'none';e.currentTarget.setAttribute('aria-expanded',o)};
+const tick=()=>$('#clock').textContent=new Date().toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'});tick();setInterval(tick,5000);
+const icons=[...document.querySelectorAll('#march svg')];icons.forEach(i=>i.classList.add('on'));
+let timers=[];$('#replay').onclick=()=>{timers.forEach(clearTimeout);icons.forEach(i=>i.classList.remove('on'));$('#bootmsg').textContent='TetOS başlatılıyor…';timers=icons.map((i,k)=>setTimeout(()=>i.classList.add('on'),350*(k+1)));timers.push(setTimeout(()=>$('#bootmsg').textContent="Kasane Territory'ye hoş geldin",350*8))};
+const lum=h=>{const v=[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255).map(c=>c<=.03928?c/12.92:((c+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+const ratio=(a,b)=>{const[x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return(x+.05)/(y+.05)};
+function contrast(){const s=getComputedStyle(document.documentElement),v=n=>{const x=s.getPropertyValue('--'+n).trim();return x};
+  $('#ct').innerHTML=[['Ana yazı / panel','text','panel'],['İkincil yazı / panel','text2','panel'],['Soluk yazı / panel','muted','panel'],['Yazı / içe gömülü alan','text','sunken'],['Başlık / zemin','canvas-text','canvas'],['Beyaz / kızıl düğme','canvas-text','accent'],['Tamamlandı / alan','ok','field'],['Hata / alan','bad','field'],['Hata / panel','bad','panel'],['Kızıl yazı / panel','accent-text','panel']].map(r=>{const k=ratio(v(r[1]),v(r[2]));return`<tr><td>${r[0]}</td><td><b class="${k>=4.5?'ok':'bad'}">${k.toFixed(1).replace('.',',')} ${k>=4.5?'yeterli':'düşük'}</b></td></tr>`}).join('')}
+contrast();
+$('#night').onclick=e=>{const n=document.documentElement.classList.toggle('night');e.currentTarget.setAttribute('aria-pressed',n);e.currentTarget.textContent=n?'Gündüz sürümü':'Gece sürümü';contrast()};
+</script>
+</body></html>

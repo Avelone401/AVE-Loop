@@ -1,0 +1,735 @@
+/* AVE Loop V1 — TetOS 4.1 & AVE Koyu Design System */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { background: #60609e; overflow-x: hidden; }
+
+#ave-loop-desk {
+  container-type: inline-size;
+  --desk: #60609e;
+  --panel: #dbdbdb;
+  --raised: #e4e4e4;
+  --edge: #27292a;
+  --glint: #fff;
+  --low: #8f8f96;
+  --base: #27292a;
+  --well: #c9c9cd;
+  --field: #fdfdfd;
+  --ink: #111113;
+  --sub: #47474e;
+  --mark: #ba3b52;
+  --textmark: #8a1c34;
+  --on-custom: #fff;
+  --tint: #f3d9df;
+  --over: #cdcde2;
+  --shadow: #560916;
+  --shine: #d28198;
+  --signal: var(--mark);
+  --screen: #e4e4e7;
+  --rest: #d0d0d6;
+  --pulse: #8a1c34;
+  --quiet: #686870;
+  --tick: #27292a;
+  --err: #a41d1d;
+  --ff: Verdana, Geneva, sans-serif;
+  --track-grid: 76px minmax(0, 1fr) 38px;
+  --track-gap: 6px;
+  position: relative;
+  min-height: 100vh;
+  color-scheme: light;
+  font: 14px/1.3 var(--ff);
+  background: var(--desk);
+  color: var(--ink);
+  isolation: isolate;
+}
+
+#ave-loop-desk[data-look="dark"] {
+  --desk: #1c1c1c;
+  --panel: #2f2f2f;
+  --raised: #343434;
+  --edge: #6a6a6a;
+  --glint: #454545;
+  --low: #1f1f1f;
+  --base: #0c0c0c;
+  --well: #262626;
+  --field: #1c1c1c;
+  --ink: #ececec;
+  --sub: #c4c4c4;
+  --mark: var(--custom, #63dfca);
+  --textmark: var(--bright, #63dfca);
+  --on-custom: #111;
+  --tint: #222625;
+  --over: #484848;
+  --shadow: color-mix(in oklab, var(--mark) 45%, #111);
+  --shine: color-mix(in oklab, var(--textmark) 60%, #fff);
+  --signal: var(--textmark);
+  --screen: #191a1b;
+  --rest: #353637;
+  --pulse: var(--shine);
+  --quiet: #989da0;
+  --tick: #fafafa;
+  --err: #ff8080;
+  --ff: Tahoma, Verdana, sans-serif;
+  color-scheme: dark;
+}
+
+#ave-loop-desk [hidden] { display: none !important; }
+
+#ave-loop-desk :is(button, select, .a-window, .a-menu, .a-btn-link, .a-file-btn, dialog) {
+  border: 1px solid var(--edge);
+  border-bottom-color: var(--base);
+  border-right-color: var(--base);
+  background: var(--raised);
+  color: inherit;
+  box-shadow: inset 1px 1px var(--glint), inset -1px -1px var(--low);
+  border-radius: 0;
+  font: inherit;
+}
+
+#ave-loop-desk :is(button, select, .a-btn-link, .a-file-btn) {
+  min-height: 38px;
+  padding: 5px 10px;
+}
+
+#ave-loop-desk :is(button, .a-btn-link, .a-file-btn) {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+  user-select: none;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+#ave-loop-desk :is(button, .a-btn-link, .a-file-btn):not(:disabled):hover {
+  background: var(--over);
+}
+
+#ave-loop-desk button:disabled {
+  color: var(--sub);
+  background: var(--panel);
+  cursor: default;
+  opacity: 0.68;
+}
+
+#ave-loop-desk :is(button, select, input, a):focus-visible {
+  outline: 2px solid var(--textmark);
+  outline-offset: 2px;
+}
+
+#ave-loop-desk :is(.a-in, button:active, button[aria-pressed="true"]) {
+  border: 1px solid var(--low);
+  border-right-color: var(--glint);
+  border-bottom-color: var(--glint);
+  box-shadow: inset 1px 1px var(--base), inset -1px -1px var(--edge);
+  background: var(--well);
+}
+
+#ave-loop-desk button[aria-pressed="true"] {
+  font-weight: bold;
+  background: var(--tint);
+  color: var(--textmark);
+}
+
+#ave-loop-desk button.a-lit[aria-pressed="true"] {
+  background: var(--mark);
+  color: #fff;
+  box-shadow: inset 1px 1px var(--shadow), inset -1px -1px var(--shine);
+}
+
+#ave-loop-desk[data-look="dark"] button.a-lit[aria-pressed="true"] {
+  color: var(--on-custom, #111);
+  border-color: var(--textmark);
+  background: var(--mark);
+}
+
+#ave-loop-desk[data-look="dark"] button[aria-pressed="true"]:not(.a-lit) {
+  background: var(--tint);
+  color: var(--textmark);
+  border-left: 3px solid var(--textmark);
+}
+
+#ave-loop-desk .a-wall { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+#ave-loop-desk[data-look="dark"] :is(.a-wall, .a-face),
+#ave-loop-desk:not([data-look="dark"]) .a-darklogo { display: none; }
+
+#ave-loop-desk .a-menu, #ave-loop-desk .a-row {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+#ave-loop-desk .a-menu {
+  padding: 5px 12px;
+  background: var(--panel);
+  gap: 8px;
+}
+#ave-loop-desk .a-menubtn { min-height: 32px; padding: 4px 9px; font-size: 12px; }
+#ave-loop-desk .a-face, #ave-loop-desk .a-darklogo { width: 26px; height: 26px; flex: none; }
+#ave-loop-desk[data-look="dark"] .a-darklogo { color: var(--textmark); }
+#ave-loop-desk .a-spacer { flex: 1; min-width: 4px; }
+#ave-loop-desk .a-micro { font-size: 12px; color: var(--sub); }
+
+#ave-loop-desk .a-color { display: flex; gap: 5px; align-items: center; font-size: 12px; }
+#ave-loop-desk:not([data-look="dark"]) .a-color { display: none; }
+#ave-loop-desk #ave-tone {
+  appearance: none;
+  width: 38px;
+  height: 32px;
+  min-height: 32px;
+  padding: 3px;
+  border-radius: 0;
+  background: var(--raised);
+  border: 1px solid var(--edge);
+  border-right-color: var(--base);
+  border-bottom-color: var(--base);
+  box-shadow: inset 1px 1px var(--glint), inset -1px -1px var(--low);
+  cursor: pointer;
+}
+#ave-loop-desk #ave-tone::-webkit-color-swatch-wrapper { padding: 0; }
+#ave-loop-desk #ave-tone::-webkit-color-swatch { border: 1px solid var(--base); border-radius: 0; }
+#ave-loop-desk #ave-default-tone { padding: 0; width: 32px; min-height: 32px; }
+#ave-loop-desk .a-menu select { min-height: 32px; padding: 4px 6px; font-size: 12px; }
+
+#ave-loop-desk .a-back { padding: clamp(8px, 2cqw, 22px) clamp(6px, 2.5cqw, 28px); }
+#ave-loop-desk .a-window { background: var(--panel); padding: 4px; max-width: 1220px; margin: 0 auto; }
+#ave-loop-desk .a-caption {
+  display: flex; gap: 10px; align-items: center; padding: 3px 6px; margin-bottom: 3px; font-weight: bold;
+}
+#ave-loop-desk .a-caption::before, #ave-loop-desk .a-caption::after {
+  content: ""; height: 14px; flex: 1;
+  background: repeating-linear-gradient(to bottom, #fff 0 1px, #9a9aa1 1px 2px, transparent 2px 4px);
+}
+#ave-loop-desk[data-look="dark"] .a-caption {
+  background: linear-gradient(to right, #141414 0%, color-mix(in oklab, var(--textmark) 36%, #212121));
+  padding: 5px 10px; color: #fff;
+}
+#ave-loop-desk[data-look="dark"] .a-caption::before,
+#ave-loop-desk[data-look="dark"] .a-caption::after { display: none; }
+
+#ave-loop-desk .a-content { padding: 8px 10px 10px; }
+
+/* Workbar / tabs */
+#ave-loop-desk .a-workbar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--low);
+}
+#ave-loop-desk .a-tabs { flex: 1 1 200px; display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+#ave-loop-desk .a-page { display: flex; align-items: stretch; max-width: 100%; min-width: 0; }
+#ave-loop-desk .a-page button { font-size: 12px; line-height: 1.25; overflow-wrap: anywhere; text-align: left; }
+#ave-loop-desk .a-page button:first-child { min-width: 0; flex: 1 1 auto; gap: 6px; }
+#ave-loop-desk .a-page .a-mini { flex: none; width: 34px; padding: 3px; }
+#ave-loop-desk .a-page .a-mini svg { width: 15px; height: 15px; }
+#ave-loop-desk .a-branches { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+#ave-loop-desk .a-branches :is(button, select) { font-size: 12px; padding: 5px 8px; }
+#ave-loop-desk #ave-closed { max-width: 150px; }
+#ave-loop-desk .a-editor { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; width: 100%; font-size: 12px; }
+#ave-loop-desk .a-editor input {
+  min-width: 100px; max-width: 260px; flex: auto; background: var(--field); color: var(--ink);
+  font: inherit; min-height: 36px; padding: 5px 7px;
+}
+
+#ave-loop-desk .a-warning {
+  font-size: 12px; font-weight: bold; margin: 0 0 10px; padding: 8px 10px;
+  background: var(--field); color: var(--err); border: 2px solid var(--err);
+}
+
+/* Transport bar */
+#ave-loop-desk .a-top {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  padding-bottom: 10px; border-bottom: 1px solid var(--low);
+}
+#ave-loop-desk .a-actions { gap: 6px; flex-wrap: nowrap; }
+#ave-loop-desk .a-meterwrap {
+  display: flex; align-items: center; gap: 5px; flex: 1 1 150px; min-width: 80px;
+}
+#ave-loop-desk .a-meter {
+  display: flex; position: relative; align-items: end; gap: 2px; flex: 1; height: 42px; padding: 4px 6px; min-width: 0;
+  background: var(--screen);
+  background-image:
+    repeating-linear-gradient(0deg, transparent 0 7px, color-mix(in oklab, var(--sub) 14%, transparent) 7px 8px),
+    repeating-linear-gradient(90deg, transparent 0 19px, color-mix(in oklab, var(--sub) 12%, transparent) 19px 20px);
+}
+#ave-loop-desk .a-meter i {
+  position: relative; display: block; flex: 1; min-width: 0; height: 0%;
+  background: repeating-linear-gradient(to top, var(--signal) 0 3px, transparent 3px 4px);
+}
+#ave-loop-desk .a-meter i::before {
+  content: ''; position: absolute; top: -3px; left: 0; right: 0; height: 2px; background: var(--pulse);
+}
+#ave-loop-desk .a-clipind { font-size: 14px; color: var(--sub); line-height: 1; user-select: none; }
+#ave-loop-desk .a-clipind.hot { color: var(--err); }
+
+#ave-loop-desk .a-controls-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#ave-loop-desk .a-kit, #ave-loop-desk .a-beats, #ave-loop-desk .a-speed {
+  display: flex; align-items: center; gap: 4px; font-size: 12px;
+}
+#ave-loop-desk .a-kit select, #ave-loop-desk .a-beats select { padding: 4px 6px; font-size: 12px; }
+#ave-loop-desk .a-speed button { width: 34px; padding: 2px; font-weight: bold; }
+#ave-loop-desk .a-speed output {
+  display: grid; min-width: 72px; height: 38px; place-items: center; font-variant-numeric: tabular-nums;
+  background: var(--field); font-weight: bold; border: 1px solid var(--low); color: var(--textmark);
+  cursor: ns-resize; user-select: none;
+}
+#ave-loop-desk .a-symbol {
+  width: 16px; height: 16px; flex: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round; fill: none;
+}
+
+/* Scene bar & perf recorder */
+#ave-loop-desk .a-scenebar {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  padding: 8px 0 4px; border-bottom: 1px solid var(--low);
+}
+#ave-loop-desk .a-scenes { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+#ave-loop-desk .a-scenes button { min-height: 32px; min-width: 38px; padding: 3px 9px; font-size: 12px; }
+#ave-loop-desk .a-scenes button.queued { outline: 2px dashed var(--textmark); outline-offset: -3px; }
+#ave-loop-desk .a-mini-btn { min-height: 32px; padding: 3px 8px; font-size: 12px; }
+#ave-loop-desk .a-perf { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+#ave-loop-desk #ave-perf-rec[aria-pressed="true"] { background: var(--err); color: #fff; border-color: var(--err); }
+
+/* Main two columns */
+#ave-loop-desk .a-cols {
+  display: grid; grid-template-columns: minmax(0, min(46%, 430px)) minmax(0, 1fr);
+  gap: 16px; margin-top: 12px; align-items: start;
+}
+#ave-loop-desk .a-left { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+#ave-loop-desk .a-row.a-bankrow { flex-wrap: nowrap; gap: 6px; }
+#ave-loop-desk .a-banks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; flex: 1; min-width: 0; }
+#ave-loop-desk .a-banks button { padding: 4px 2px; font-size: 12px; }
+#ave-loop-desk #ave-import { padding: 4px 8px; font-size: 12px; font-weight: bold; white-space: nowrap; }
+
+#ave-loop-desk .a-pads {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; grid-auto-rows: 1fr;
+}
+#ave-loop-desk .a-pad {
+  position: relative; flex-direction: column; gap: 4px; min-height: 82px; font-weight: bold;
+  padding: 6px 2px; font-size: 12px;
+  box-shadow: inset 2px 2px var(--glint), inset -2px -3px var(--low);
+}
+#ave-loop-desk .a-pad .a-art {
+  height: 30px; width: 38px; fill: none; stroke: currentColor; stroke-width: 1.65;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+#ave-loop-desk .a-key { position: absolute; top: 5px; left: 6px; font: 700 11px/1.2 var(--ff); color: var(--sub); }
+#ave-loop-desk .a-pad[aria-pressed="true"] .a-key { color: inherit; }
+#ave-loop-desk .a-pad .a-custom { max-width: 100%; overflow-wrap: anywhere; font-size: 11px; line-height: 1.1; }
+#ave-loop-desk .a-pad.hit-flash { outline: 2px solid var(--textmark); outline-offset: -3px; }
+#ave-loop-desk .a-pad.holding {
+  transform: translateY(1px);
+  outline: 2px solid var(--textmark); outline-offset: -3px;
+  background: var(--mark); color: var(--on-custom);
+}
+#ave-loop-desk .a-pad.latched {
+  outline: 3px double var(--textmark); outline-offset: -4px;
+  background: var(--tint); color: var(--textmark);
+}
+#ave-loop-desk .a-shortcuts-box {
+  padding-top: 5px; border-top: 1px dashed var(--low); font-size: 11px; line-height: 1.5; color: var(--sub);
+}
+#ave-loop-desk .a-shortcuts-box code {
+  background: var(--field); color: var(--textmark); padding: 1px 4px; border: 1px solid var(--low);
+  font: 700 11px/1.2 Consolas, monospace;
+}
+#ave-loop-desk .a-panel .a-layer-kit { display: flex; align-items: center; gap: 4px; flex: none; }
+#ave-loop-desk .a-panel .a-layer-kit select { min-height: 30px; padding: 2px 4px; font-size: 11px; max-width: 98px; }
+#ave-loop-desk #ave-sustain, #ave-loop-desk #ave-loop-latch { white-space: nowrap; }
+
+/* Clip importer */
+#ave-loop-desk .a-clip { display: grid; gap: 7px; padding: 10px; font-size: 12px; overflow-wrap: anywhere; }
+#ave-loop-desk .a-clip input[type="number"] {
+  background: var(--field); color: var(--ink); font: inherit; border: 1px solid var(--edge);
+  min-width: 0; padding: 5px; min-height: 34px; width: 100%;
+}
+#ave-loop-desk .a-clip label { flex: 1 1 80px; min-width: 0; display: grid; gap: 3px; }
+#ave-loop-desk .a-clip button { min-height: 34px; font-size: 12px; padding: 4px 8px; }
+#ave-loop-desk #ave-cliptitle { flex: 1; min-width: 0; }
+#ave-loop-desk #ave-take { font-weight: bold; }
+#ave-loop-desk .a-clip .a-about { color: var(--sub); }
+
+/* Timing slip */
+#ave-loop-desk .a-slip { padding: 8px 10px; display: grid; gap: 8px; font-size: 12px; }
+#ave-loop-desk .a-timing { display: flex; gap: 6px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+#ave-loop-desk .a-modes { display: flex; gap: 3px; }
+#ave-loop-desk .a-modes button { min-height: 32px; padding: 4px 9px; font-size: 12px; }
+#ave-loop-desk .a-delta { display: grid; align-items: center; grid-template-columns: minmax(60px, 1fr) auto; gap: 8px; }
+#ave-loop-desk .a-scale {
+  position: relative; height: 18px;
+  background: repeating-linear-gradient(to right, var(--edge) 0 1px, transparent 1px 10%) left center/100% 6px no-repeat, var(--field);
+  border: 1px solid var(--low);
+}
+#ave-loop-desk .a-scale::before { content: ''; position: absolute; left: 50%; width: 1px; background: var(--ink); inset-block: 0; }
+#ave-loop-desk .a-scale i { position: absolute; inset-block: 2px; width: 7px; left: 50%; transform: translateX(-50%); background: var(--signal); }
+#ave-loop-desk .a-scale #ave-raw { background: transparent; border: 1px solid var(--sub); }
+#ave-loop-desk #ave-ms { font-variant-numeric: tabular-nums; color: var(--textmark); font-weight: bold; }
+
+/* Right side layers & rack */
+#ave-loop-desk .a-side { min-width: 0; display: flex; flex-direction: column; gap: 8px; align-self: stretch; }
+#ave-loop-desk .a-title { font-weight: bold; gap: 6px; }
+#ave-loop-desk .a-viewbar { min-height: 36px; flex-wrap: wrap; }
+#ave-loop-desk .a-views { display: flex; gap: 2px; align-items: center; }
+#ave-loop-desk .a-views button { padding: 4px 8px; min-height: 32px; font-size: 12px; gap: 4px; }
+
+#ave-loop-desk .a-progress { height: 14px; padding: 1px; }
+#ave-loop-desk .a-progress div {
+  height: 100%;
+  background: repeating-linear-gradient(105deg, #ba3b52 0 9px, #d28198 9px 15px, #27292a 15px 17px);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);
+}
+#ave-loop-desk[data-look="dark"] .a-progress div {
+  background: repeating-linear-gradient(to right, var(--textmark) 0 8px, transparent 8px 10px);
+  clip-path: none;
+}
+
+#ave-loop-desk .a-track, #ave-loop-desk .a-ruler {
+  display: grid; grid-template-columns: var(--track-grid); gap: var(--track-gap);
+}
+#ave-loop-desk .a-ruler { font-size: 12px; text-align: center; color: var(--sub); align-items: center; font-variant-numeric: tabular-nums; }
+#ave-loop-desk .a-ruler .a-quarters { display: grid; grid-column: 2; grid-template-columns: repeat(4, 1fr); padding: 0 4px; gap: 4px; }
+#ave-loop-desk .a-quarters b { display: flex; align-items: center; gap: 4px; font-size: 11px; }
+#ave-loop-desk .a-quarters b::after, #ave-loop-desk .a-quarters b::before {
+  height: 1px; content: ''; background: var(--edge); opacity: 0.55; flex: 1;
+}
+#ave-loop-desk .a-quarters b.now { color: var(--textmark); }
+
+#ave-loop-desk .a-loop { display: flex; flex-direction: column; gap: 5px; }
+#ave-loop-desk .a-track button { padding: 2px; }
+#ave-loop-desk .a-track .a-name {
+  justify-content: space-between; text-align: left; padding: 0 5px; font-size: 12px;
+}
+#ave-loop-desk .a-track .a-lenbadge { font-size: 10px; opacity: 0.8; font-weight: normal; }
+#ave-loop-desk .a-lane {
+  position: relative; display: flex; height: 38px; padding: 4px; align-items: center; justify-content: center;
+  gap: 1px; background: var(--field); font-size: 12px; color: var(--sub); overflow: hidden;
+}
+#ave-loop-desk .a-lane i { flex: 1; background: var(--sub); height: 2px; min-width: 1px; }
+#ave-loop-desk .a-track[data-picked="true"] .a-lane i { background: var(--signal); }
+#ave-loop-desk .a-track[data-muted="true"] .a-lane { color: var(--ink); font-style: italic; background: var(--well); opacity: 0.65; }
+
+#ave-loop-desk .a-lane.a-steps {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 4px; gap: 4px; background: var(--screen);
+}
+#ave-loop-desk .a-steps .a-quarter { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; height: 100%; }
+#ave-loop-desk .a-steps .a-step {
+  display: flex; align-items: center; justify-content: center; min-width: 0; position: relative;
+  background: var(--rest);
+}
+#ave-loop-desk .a-steps .a-step.playing::after {
+  content: ''; position: absolute; inset: -2px 0; border-top: 2px solid var(--tick); border-bottom: 2px solid var(--tick);
+}
+#ave-loop-desk .a-step.other::before { content: ''; height: 44%; width: 68%; background: var(--quiet); }
+#ave-loop-desk .a-steps .a-step.hit {
+  background: var(--signal);
+  box-shadow: inset 0 2px color-mix(in oklab, var(--pulse) 60%, transparent), inset 0 -2px color-mix(in oklab, var(--base) 35%, transparent);
+}
+#ave-loop-desk .a-step.hit.multi::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--screen); }
+#ave-loop-desk .a-steps .a-pin {
+  width: 2px; position: absolute; bottom: 1px; height: 6px; background: var(--tick);
+  transform: translateX(-50%); pointer-events: none;
+}
+
+#ave-loop-desk .a-gridkey {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--sub); min-height: 18px;
+}
+#ave-loop-desk .a-gridkey span { display: flex; gap: 5px; align-items: center; }
+#ave-loop-desk .a-gridkey span::before { content: ''; width: 10px; height: 6px; background: var(--quiet); }
+#ave-loop-desk .a-gridkey span:first-child::before { height: 11px; background: var(--signal); }
+#ave-loop-desk .a-gridkey span:first-child { font-weight: bold; color: var(--textmark); }
+#ave-loop-desk .a-gridkey .a-end { margin-left: auto; font-variant-numeric: tabular-nums; font-style: normal; }
+
+/* Effect panel */
+#ave-loop-desk .a-panel {
+  padding: 10px; display: grid; gap: 7px; font-size: 12px; flex: 1; align-content: start; min-height: 165px;
+}
+#ave-loop-desk .a-fxhdr { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+#ave-loop-desk .a-fxhdr b { margin-right: auto; }
+#ave-loop-desk .a-fxhdr :is(button, select) { min-height: 32px; font-size: 12px; padding: 3px 7px; max-width: 145px; }
+#ave-loop-desk .a-panel-top { justify-content: space-between; gap: 8px; }
+#ave-loop-desk .a-panel label {
+  display: grid; align-items: center; grid-template-columns: 74px minmax(50px, 1fr) 38px; gap: 6px; font-size: 12px;
+}
+#ave-loop-desk .a-panel .a-vol { flex: 1 1 180px; grid-template-columns: 78px minmax(60px, 1fr) 38px; }
+#ave-loop-desk .a-panel .a-layer-beats { display: flex; align-items: center; gap: 5px; flex: none; }
+#ave-loop-desk .a-panel .a-layer-beats select { min-height: 30px; padding: 2px 5px; font-size: 12px; }
+#ave-loop-desk .a-panel output { text-align: right; font-variant-numeric: tabular-nums; font-weight: bold; color: var(--textmark); }
+
+#ave-loop-desk input[type="range"] {
+  --f: 0%;
+  --stripe: repeating-linear-gradient(112deg, transparent 0 5px, color-mix(in oklab, var(--screen) 52%, transparent) 5px 7px, transparent 7px 9px);
+  appearance: none; -webkit-appearance: none; background: transparent; width: 100%; margin: 0; height: 28px; min-width: 0;
+  accent-color: var(--mark); cursor: ew-resize;
+}
+#ave-loop-desk input[type="range"]::-webkit-slider-runnable-track {
+  height: 16px; border: 1px solid var(--edge);
+  background: var(--stripe) left center / var(--f) 100% no-repeat, linear-gradient(90deg, var(--signal) var(--f), var(--screen) var(--f));
+  box-shadow: inset 0 1px 1px var(--low);
+}
+#ave-loop-desk input[type="range"]::-webkit-slider-thumb {
+  appearance: none; width: 10px; height: 20px; margin-top: -3px; border: 1px solid var(--base);
+  box-shadow: inset 1px 1px #fff, inset -1px -1px #81818b;
+  background: linear-gradient(to right, #d6d6d9 40%, #585860 40% 58%, #d6d6d9 58%);
+}
+#ave-loop-desk input[type="range"]::-moz-range-progress { background: var(--stripe), var(--signal); height: 14px; }
+#ave-loop-desk input[type="range"]::-moz-range-track { background: var(--screen); height: 14px; }
+
+#ave-loop-desk #ave-chain { display: grid; gap: 4px; }
+#ave-loop-desk .a-effect { display: grid; grid-template-columns: 30px minmax(0, 1fr) 28px 28px; align-items: center; gap: 4px; }
+#ave-loop-desk .a-effect button { padding: 2px; min-height: 30px; }
+#ave-loop-desk .a-effect label { grid-template-columns: 82px minmax(40px, 1fr) 36px; gap: 5px; }
+#ave-loop-desk .a-effect[data-off="true"] label { color: var(--sub); }
+#ave-loop-desk .a-effect[data-off="true"] input { opacity: 0.5; }
+#ave-loop-desk .a-panel.a-bypassed .a-effect input { opacity: 0.5; }
+#ave-loop-desk .a-fxhint {
+  display: flex; align-items: center; min-height: 32px; border-top: 1px solid var(--edge);
+  padding: 5px 0 0; color: var(--sub); line-height: 1.35;
+}
+
+/* Footer status */
+#ave-loop-desk .a-foot {
+  display: flex; align-items: center; gap: 8px; font-size: 12px; margin-top: 10px; padding: 7px 10px; min-height: 38px;
+}
+#ave-loop-desk .a-foot b {
+  white-space: normal; overflow-wrap: anywhere; max-width: 28%; color: var(--textmark);
+  padding-right: 10px; border-right: 1px solid var(--low);
+}
+#ave-loop-desk .a-foot span { flex: 1; min-width: 0; }
+#ave-loop-desk .a-status { font-size: 12px; display: flex; align-items: center; gap: 4px; color: var(--sub); margin-inline-start: auto; flex-shrink: 0; }
+#ave-loop-desk .a-status[data-state="ok"]::before { content: '✓'; font-weight: bold; color: var(--textmark); }
+#ave-loop-desk .a-status[data-state="error"] { color: var(--err); font-weight: bold; }
+#ave-loop-desk .a-status[data-state="error"]::before { content: '⚠'; }
+
+/* Native Dialogs (Modern Web Guidance) */
+#ave-loop-desk dialog {
+  padding: 0;
+  width: min(940px, 95vw);
+  max-height: 90vh;
+  background: var(--panel);
+  color: var(--ink);
+  border: 2px solid var(--edge);
+}
+#ave-loop-desk dialog[open] { display: flex; flex-direction: column; }
+#ave-loop-desk dialog:modal { overscroll-behavior: contain; }
+#ave-loop-desk dialog::backdrop {
+  background: rgba(0, 0, 0, 0.58);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+#ave-loop-desk .dlg-head {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 8px 12px; border-bottom: 1px solid var(--low);
+  background: var(--well);
+}
+#ave-loop-desk[data-look="dark"] .dlg-head {
+  background: linear-gradient(to right, #141414 0%, color-mix(in oklab, var(--textmark) 34%, #212121));
+  color: #fff;
+}
+#ave-loop-desk .dlg-head h1 { margin: 0; font-size: 16px; }
+#ave-loop-desk .dlg-inline { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+#ave-loop-desk .dlg-inline select { min-height: 32px; padding: 3px 6px; font-size: 12px; color: var(--ink); }
+#ave-loop-desk .dlg-close { margin-left: auto; min-height: 32px; padding: 4px 10px; font-size: 12px; color: var(--ink); }
+#ave-loop-desk .dlg-body { padding: 12px; overflow: auto; display: grid; gap: 10px; font-size: 13px; }
+
+/* Effect Studio inside dialog */
+#ave-loop-desk .fx-toolbar { display: grid; gap: 8px; }
+#ave-loop-desk #fx-search {
+  width: 100%; min-height: 36px; padding: 6px 10px; background: var(--field); color: var(--ink); font: inherit;
+}
+#ave-loop-desk .fx-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+#ave-loop-desk .fx-tabs button { min-height: 32px; padding: 4px 9px; font-size: 12px; }
+#ave-loop-desk .fx-preview-bar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px;
+  background: var(--tint); border: 1px solid var(--textmark); font-size: 12px; font-weight: bold;
+}
+#ave-loop-desk .fx-preview-bar button { min-height: 32px; font-size: 12px; padding: 3px 9px; }
+#ave-loop-desk .fx-list {
+  display: grid; gap: 5px; max-height: 320px; overflow: auto; padding: 2px;
+}
+#ave-loop-desk .fx-card {
+  display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; align-items: center;
+  padding: 7px 9px; background: var(--field); border: 1px solid var(--low); font-size: 12px;
+}
+#ave-loop-desk .fx-card .fx-fav { min-height: 30px; width: 32px; padding: 0; font-size: 16px; }
+#ave-loop-desk .fx-card .fx-meta { color: var(--sub); font-size: 11px; }
+#ave-loop-desk .fx-card .fx-btns { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+#ave-loop-desk .fx-card .fx-btns button { min-height: 30px; padding: 3px 8px; font-size: 11px; }
+#ave-loop-desk .fx-presets-panel { display: grid; gap: 8px; }
+#ave-loop-desk #fx-preset-name { flex: 1; min-width: 160px; min-height: 34px; padding: 5px 8px; background: var(--field); color: var(--ink); font: inherit; }
+#ave-loop-desk .fx-master-box { padding: 9px 10px; display: grid; gap: 6px; font-size: 12px; }
+#ave-loop-desk .fx-master-chain { display: grid; gap: 4px; }
+
+/* Step Editor inside dialog */
+#ave-loop-desk .step-toolbar { justify-content: flex-start; font-size: 12px; }
+#ave-loop-desk .step-toolbar select, #ave-loop-desk .step-toolbar button { min-height: 32px; font-size: 12px; padding: 3px 8px; }
+#ave-loop-desk .step-scroll { overflow: auto; padding: 8px; background: var(--screen); max-height: 46vh; }
+#ave-loop-desk .step-table { display: grid; gap: 3px; min-width: max-content; }
+#ave-loop-desk .step-row { display: flex; align-items: center; gap: 2px; }
+#ave-loop-desk .step-row-hdr { width: 108px; flex: none; font-size: 11px; font-weight: bold; padding-right: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#ave-loop-desk .step-cell {
+  width: 24px; min-width: 24px; height: 26px; min-height: 26px; padding: 0; font-size: 10px;
+  border: 1px solid var(--low); background: var(--rest); box-shadow: none;
+}
+#ave-loop-desk .step-cell.bar-start { border-left: 2px solid var(--edge); }
+#ave-loop-desk .step-cell.on { background: var(--signal); color: var(--on-custom); font-weight: bold; border-color: var(--base); }
+#ave-loop-desk .step-cell.selected { outline: 2px solid var(--tick); outline-offset: -2px; }
+#ave-loop-desk .step-inspector {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 9px 10px; font-size: 12px;
+}
+#ave-loop-desk .step-inspector label { display: flex; align-items: center; gap: 6px; flex: 1 1 180px; }
+#ave-loop-desk .step-inspector output { min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; font-weight: bold; color: var(--textmark); }
+#ave-loop-desk .step-inspector button { min-height: 32px; font-size: 12px; padding: 3px 9px; }
+
+/* Export dialog */
+#ave-loop-desk .export-body { display: grid; gap: 10px; }
+#ave-loop-desk .export-sec { padding: 10px 12px; display: grid; gap: 8px; font-size: 12px; }
+#ave-loop-desk .export-sec h2 { margin: 0; font-size: 14px; color: var(--textmark); }
+#ave-loop-desk .export-sec p { margin: 0; }
+#ave-loop-desk .export-sec label { display: flex; align-items: center; gap: 5px; }
+#ave-loop-desk .export-sec select { min-height: 34px; font-size: 12px; padding: 3px 6px; }
+#ave-loop-desk .export-sec button, #ave-loop-desk .export-sec .a-btn-link, #ave-loop-desk .export-sec .a-file-btn {
+  min-height: 34px; font-size: 12px; padding: 4px 10px;
+}
+#ave-loop-desk .recovery-list { display: grid; gap: 5px; }
+#ave-loop-desk .recovery-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 6px 8px; background: var(--field); border: 1px solid var(--low);
+}
+
+/* Responsive rules */
+@container (max-width: 880px) {
+  #ave-loop-desk .a-cols { grid-template-columns: minmax(0, 45%) minmax(0, 1fr); gap: 12px; }
+  #ave-loop-desk .a-side { --track-grid: 68px minmax(0, 1fr) 34px; --track-gap: 4px; }
+  #ave-loop-desk .a-row.a-bankrow { flex-wrap: wrap; }
+  #ave-loop-desk .a-bankrow .a-banks { flex: 1 1 100%; }
+  #ave-loop-desk .a-bankrow #ave-import { flex: 1 1 100%; min-height: 32px; }
+  #ave-loop-desk .a-effect label { grid-template-columns: 62px minmax(30px, 1fr) 34px; gap: 3px; }
+  #ave-loop-desk .a-panel .a-vol { grid-template-columns: 68px minmax(40px, 1fr) 34px; }
+}
+
+@container (max-width: 720px) {
+  #ave-loop-desk .a-top { gap: 6px; }
+  #ave-loop-desk .a-kit label, #ave-loop-desk .a-beats label, #ave-loop-desk .a-speed label { display: none; }
+  #ave-loop-desk .a-menubtn span { display: none; }
+}
+
+@container (max-width: 675px) {
+  #ave-loop-desk .a-cols { grid-template-columns: 1fr; }
+  #ave-loop-desk .a-left, #ave-loop-desk .a-side { width: 100%; max-width: 520px; justify-self: center; }
+  #ave-loop-desk .a-meterwrap { order: 2; flex-basis: 100%; }
+  #ave-loop-desk .a-meter { height: 34px; }
+  #ave-loop-desk .a-controls-right { width: 100%; justify-content: space-between; }
+  #ave-loop-desk .a-tabs { flex-basis: 100%; }
+  #ave-loop-desk .a-branches { width: 100%; }
+  #ave-loop-desk .a-branches button { flex-grow: 1; }
+  #ave-loop-desk #ave-closed { max-width: 100%; flex: auto; min-width: 90px; }
+  #ave-loop-desk .a-foot { align-items: start; flex-direction: column; gap: 4px; }
+  #ave-loop-desk .a-foot b { border: 0; max-width: 100%; padding-right: 0; }
+  #ave-loop-desk .a-status { margin-inline-start: 0; }
+  #ave-loop-desk .a-pads .a-pad { min-height: clamp(66px, 19cqw, 86px); }
+}
+
+@container (max-width: 440px) {
+  #ave-loop-desk .a-menu { padding: 4px 6px; gap: 4px; font-size: 12px; }
+  #ave-loop-desk .a-theme-label, #ave-loop-desk .a-draft-long, #ave-loop-desk .a-color label, #ave-loop-desk .a-darklogo { display: none; }
+  #ave-loop-desk .a-content { padding: 6px; }
+  #ave-loop-desk .a-actions { width: 100%; }
+  #ave-loop-desk .a-actions button { flex: 1; padding: 4px 5px; font-size: 12px; }
+  #ave-loop-desk .a-pads, #ave-loop-desk .a-banks { gap: 4px; }
+  #ave-loop-desk .a-pad .a-art { height: 22px; width: 28px; margin-top: 6px; }
+  #ave-loop-desk .a-key { font-size: 10px; top: 3px; left: 4px; }
+  #ave-loop-desk .a-speed output { min-width: 58px; font-size: 11px; }
+  #ave-loop-desk .a-speed button { width: 30px; }
+  #ave-loop-desk .a-kit select, #ave-loop-desk .a-beats select { max-width: 96px; font-size: 11px; padding: 3px; }
+  #ave-loop-desk #ave-tone { width: 30px; }
+  #ave-loop-desk #ave-default-tone { width: 28px; }
+  #ave-loop-desk .a-menu select { max-width: 92px; font-size: 11px; }
+  #ave-loop-desk .a-viewbar { font-size: 12px; }
+  #ave-loop-desk .a-views button svg { display: none; }
+  #ave-loop-desk .a-effect { grid-template-columns: 26px minmax(0, 1fr) 24px 24px; gap: 3px; }
+  #ave-loop-desk .a-effect label { grid-template-columns: 54px minmax(24px, 1fr) 32px; font-size: 11px; }
+  #ave-loop-desk .a-panel { padding: 7px; }
+  #ave-loop-desk .a-modes button { padding: 3px 6px; font-size: 11px; }
+  #ave-loop-desk .fx-card { grid-template-columns: 30px minmax(0, 1fr); }
+  #ave-loop-desk .fx-card .fx-btns { grid-column: 1 / -1; justify-content: flex-start; }
+  #ave-loop-desk .a-gridkey .a-end { display: none; }
+  #ave-loop-desk .a-side { --track-grid: 58px minmax(0, 1fr) 32px; --track-gap: 3px; }
+  #ave-loop-desk .a-track .a-lenbadge { display: none; }
+}
+
+@media (pointer: coarse) {
+  #ave-loop-desk button, #ave-loop-desk select { min-height: 44px; }
+  #ave-loop-desk .a-pad { min-height: 76px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ave-loop-desk .a-steps .a-step.playing::after { display: none; }
+  #ave-loop-desk * { transition: none !important; animation: none !important; }
+}
+
+/* V2 Beginner Guide, Helper Bar, Arrangement, Scale, Waveform, and XY Live Panel */
+#ave-loop-desk .a-guide {
+  padding: 8px 10px; margin-bottom: 8px; display: grid; gap: 6px; font-size: 12px;
+  border: 1px solid var(--textmark); background: var(--tint);
+}
+#ave-loop-desk .a-guide-steps {
+  margin: 0; padding-left: 18px; display: grid; gap: 3px;
+}
+#ave-loop-desk .a-guide-steps li.done { color: var(--textmark); font-weight: bold; }
+#ave-loop-desk .a-guide-steps li.done::after { content: ' ✓'; }
+
+#ave-loop-desk .a-helperbar {
+  display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+  padding: 6px 0 4px; border-bottom: 1px solid var(--low);
+}
+#ave-loop-desk #ave-countin-msg { font-weight: bold; color: var(--textmark); }
+
+#ave-loop-desk .a-arrbar {
+  display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+  padding: 5px 0 6px; border-bottom: 1px solid var(--low);
+}
+#ave-loop-desk .a-arr-list { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; min-height: 28px; }
+#ave-loop-desk .a-arr-chip {
+  min-height: 26px; padding: 2px 7px; font-size: 11px; font-weight: bold;
+}
+#ave-loop-desk .a-arr-chip.playing { background: var(--mark); color: var(--on-custom); }
+
+#ave-loop-desk .a-xypanel { padding: 8px; margin-top: 8px; }
+#ave-loop-desk .a-xy-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: center; }
+#ave-loop-desk #ave-xy-canvas {
+  width: 100%; height: 118px; display: block; border: 1px solid var(--edge);
+  background: var(--screen); cursor: crosshair; touch-action: none;
+}
+#ave-loop-desk .a-xy-side { display: grid; gap: 7px; }
+#ave-loop-desk .a-xy-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+#ave-loop-desk .a-xy-btns button { min-height: 36px; font-size: 12px; font-weight: bold; }
+
+#ave-loop-desk .a-scalerow { gap: 5px; flex-wrap: nowrap; }
+#ave-loop-desk .a-scale-label { font-size: 11px; color: var(--sub); white-space: nowrap; }
+#ave-loop-desk #ave-scale { flex: 1; min-width: 0; min-height: 32px; font-size: 12px; padding: 3px 5px; }
+#ave-loop-desk #ave-chord { white-space: nowrap; }
+
+#ave-loop-desk #ave-wave-canvas {
+  width: 100%; height: 68px; display: block; border: 1px solid var(--low);
+  background: var(--screen); cursor: ew-resize; touch-action: none;
+}
+#ave-loop-desk #ave-clip input[type="file"] { max-width: 100%; min-width: 0; flex: 1 1 160px; font-size: 12px; }
+#ave-loop-desk .a-slice-row button { min-height: 30px; padding: 3px 8px; font-size: 11px; }
+#ave-loop-desk #ave-mic-rec[aria-pressed="true"] { background: var(--err); color: #fff; border-color: var(--err); }
+
+@container (max-width: 675px) {
+  #ave-loop-desk .a-xy-grid { grid-template-columns: 1fr; }
+  #ave-loop-desk .a-scalerow { flex-wrap: wrap; }
+  #ave-loop-desk .a-scale-label { display: none; }
+}
+
+@media (forced-colors: active) {
+  #ave-loop-desk :is(button, select, .a-window, .a-in, dialog, .a-pad, .a-step.hit) {
+    border: 1px solid ButtonText;
+    box-shadow: none;
+  }
+  #ave-loop-desk button[aria-pressed="true"],
+  #ave-loop-desk .a-step.hit,
+  #ave-loop-desk .step-cell.on {
+    forced-color-adjust: auto;
+    background: Highlight;
+    color: HighlightText;
+    outline: 2px solid Highlight;
+  }
+  #ave-loop-desk .a-meter i { background: Highlight; }
+}

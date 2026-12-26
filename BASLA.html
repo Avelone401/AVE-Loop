@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AVE Loop · Projeye dön</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f1f2f2;--mute:#c0c3c3;--edge:#656766;--surface:#303232;--field:#1a1c1c;--bright:#63dfca;--soft:#303f3d}
+body{margin:0;background:#191b1b;color:var(--ink);font:14px/1.5 Tahoma,Verdana,sans-serif}
+button,a{font:inherit;color:inherit}
+a{text-underline-offset:3px}
+a:hover{color:var(--bright)}
+h1,h2,p{margin:0}
+button,.box,.primary{border-radius:0;border:1px solid;border-color:#6b6e6e #101111 #101111 #6b6e6e;box-shadow:inset 1px 1px #414344,inset -1px -1px #212323;background:var(--surface)}
+button,.primary{padding:7px 13px;min-height:38px;cursor:pointer}
+button:hover{background:#414545}
+button[aria-pressed="true"]{color:var(--bright);background:#182927;box-shadow:inset 0 0 0 1px #45756e;border-color:#131414 #646b6b #646b6b #131414;font-weight:bold}
+button:focus-visible,a:focus-visible{outline:3px solid var(--bright);outline-offset:3px}
+.primary{background:var(--bright);color:#111;font-weight:bold;box-shadow:inset 1px 1px #b2f3e8,inset -1px -1px #3c9e90;text-decoration:none;display:inline-flex;align-items:center;gap:12px}
+.primary:hover{background:#96efdf;color:#111}
+header{background:#2b2d2d;box-shadow:inset 0 1px #585959,inset 0 -1px #080808}
+.wrap{width:min(1300px,96%);margin:auto}
+header .wrap,.tools,.tabs,.links,.intro,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header .wrap{padding:10px 0;gap:14px}
+header svg{width:32px;height:32px;color:var(--bright)}
+h1{font-size:20px;letter-spacing:-.4px}
+.sub{color:var(--mute);font-size:14px;border-left:1px solid var(--edge);padding-left:14px}
+.sp{flex:1}
+main{padding:20px 0 30px}
+.intro{background:linear-gradient(90deg,#132926,#283735 70%);border:1px solid #3b635c;padding:14px 18px;justify-content:space-between;margin:0 0 18px;gap:12px 24px}
+.intro div{flex:1 1 520px}
+.intro b{color:var(--bright);font-size:16px}
+.intro p{max-width:88ch;color:#e6eaea;margin-top:2px}
+.links{gap:8px 18px}
+.project{display:grid;grid-template-columns:minmax(224px,255px) minmax(0,1fr);gap:15px;align-items:start}
+aside{padding:12px}
+.section{color:#c1c9c8;font-size:12px;font-weight:bold;display:flex;align-items:center;gap:9px;margin:16px 0 8px}
+.section:first-child{margin-top:0}
+.section::after{content:"";height:1px;background:var(--edge);flex:1}
+.versions{display:grid;gap:4px}
+.versions button{display:flex;width:100%;align-items:center;text-align:left;gap:10px;padding:8px 9px;min-height:47px}
+.versions button i{font:12px/1.4 Consolas,monospace;color:var(--mute);min-width:19px}
+.versions button[aria-pressed=true]{box-shadow:inset 4px 0 var(--bright)}
+.versions button[aria-pressed=true] i{color:var(--bright)}
+aside a{display:block;padding:6px 4px;color:#d8dfde}
+article{padding:6px;min-width:0}
+.title{background:linear-gradient(90deg,#181a1a,#355b55);padding:7px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.title h2{font-size:16px}
+.title span{font-size:12px;color:#e0f5f2}
+.content{padding:10px 9px 6px}
+.summary{color:#ebeeee;max-width:90ch;margin:2px 0 12px}
+.tools,.actions{justify-content:space-between}
+.tools{margin-bottom:10px}
+.tabs{gap:3px}
+.tabs button{padding:6px 10px;font-size:13px}
+.frame{border:1px solid;border-color:#0f1010 #707171 #707171 #0f1010;background:var(--field);display:block;padding:3px}
+.frame img{width:100%;height:auto;display:block}
+.actions{margin-top:12px;font-size:13px}
+.actions .open{font-size:14px;color:var(--bright);font-weight:bold}
+.actions span{color:var(--mute)}
+footer{display:flex;align-items:center;gap:12px;justify-content:space-between;color:var(--mute);font-size:12px;margin-top:16px;flex-wrap:wrap}
+footer div{height:9px;flex:1;background:repeating-linear-gradient(111deg,#44736d 0 5px,#253e39 5px 8px)}
+@media(max-width:850px){.project{grid-template-columns:1fr}.versions{display:flex;flex-wrap:wrap}.versions button{flex:1 1 150px;min-height:40px}aside a{display:inline-block;margin-right:10px}.sub{display:none}header .wrap{gap:10px}main{padding:12px 0}aside{padding:10px}.intro{padding:10px 12px}.section{margin:10px 0 6px}}
+@media(max-width:540px){body{font-size:13px}.wrap{width:95%}header a:not(.primary){display:none}.primary{padding:7px 9px;gap:5px}.tools{gap:6px}.versions button{font-size:12px;flex-basis:132px;padding:5px 8px;gap:5px}.content{padding:8px 2px 4px}.tabs button{font-size:12px;padding:5px 8px}.title{padding:6px}.title h2{font-size:14px}.intro{margin:0 0 10px}.section{font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M3 12v8M9 6v20m7-24v28m7-22v16m6-13v10"/></svg>
+  <h1>AVE Loop</h1><span class="sub">Tasarım arşivi</span><span class="sp"></span>
+  <a href="Eklenti-katalogu.html">Eklenti kataloğu</a>
+  <a href="AVE-Loop.html">Tasarım taslağı</a>
+  <a class="primary" href="AVE-Loop-Studyo.html">Stüdyoyu aç (V1) <span aria-hidden="true">↗</span></a>
+ </div>
+</header>
+<main class="wrap">
+ <div class="intro">
+  <div><b>Kaldığın yer</b><p>Kendi sesini bir tuşa atıp döngüye alabilir ve efektleri dinleyebilirsin. Hazır setler sessiz. Sıradaki öncelik, projeyi yeniden açtığında ses dosyalarını ve kesimlerini de geri getirmek.</p></div>
+  <div class="links" style="flex:0 1 auto"><a href="Notlar.html#gelisim">Gelişim günlüğü</a><a href="Notlar.html#plan">Ürün planı</a><a href="Notlar.html#devam">Geliştirme notları</a></div>
+ </div>
+ <div class="project">
+  <aside class="box">
+   <div class="section">Stüdyo tasarımları</div>
+   <div class="versions" id="studio" role="group" aria-label="Stüdyo tasarımı"></div>
+   <div class="section">Eklenti kataloğu</div>
+   <div class="versions" id="catalogs" role="group" aria-label="Katalog tasarımı"></div>
+   <div class="section">İlk fikirler ve kaynaklar</div>
+   <a href="Notlar.html#eskiz">İlk tuş ve mikser eskizleri</a>
+   <a href="Tasarim-Arsivi/Referans-AVE-UI.png">AVE UI referansı</a>
+   <a href="Temalar/TetOS/tetos.html">TetOS tema çalışması</a>
+   <a href="Notlar.html#tema">AVE tasarım rehberi</a>
+   <a href="Eklenti-katalogu.html">Güncel eklenti kataloğu</a>
+   <a href="Notlar.html#kilavuz">Kullanım kılavuzu</a>
+  </aside>
+  <article class="box">
+   <div class="title"><h2 id="heading">Ses ve efektler</h2><span id="counter"></span></div>
+   <div class="content">
+    <p class="summary" id="desc" aria-live="polite"></p>
+    <div class="tools"><div id="panels" class="tabs" role="group" aria-label="Ekran"></div><div id="looks" class="tabs" role="group" aria-label="Tema"></div></div>
+    <a class="frame" id="zoom" target="_blank" rel="noopener" aria-label="Görüntüyü tam boy aç"><img src="Tasarim-Arsivi/Gorunumler/05-koyu.png" id="photo" alt="AVE Loop ses ve efekt ekranı"></a>
+    <div class="actions"><a class="open" id="open" href="Tasarim-Arsivi/05-ses-ve-efektler.html" target="_blank" rel="noopener">Arşivdeki sürümü dene ↗</a><span>Görüntüyü büyütmek için üzerine tıkla.</span><a id="src" download>Kaynak dosyasını al</a></div>
+   </div>
+  </article>
+ </div>
+ <footer><span>26 Aralık 2026 · Tasarım çalışması</span><div></div><span>5 stüdyo tasarımı · 2 katalog · 20 görünüm</span></footer>
+</main>
+<script>
+const entries=[
+ ['01-ilk-studyo','İlk stüdyo','On altı tuş ve dört katman aynı pencerede. Klavyeden çalma fikrini ve katman düzenini deneyen bu ilk ekran sessizdi.'],
+ ['02-vurgu-rengi','Vurgu rengi','AVE Koyu’ya tek bir renk seçimi eklendi. Tuşlar, ses göstergesi ve seçili katman birlikte renk değiştiriyor. TetOS yerleşimi korundu.'],
+ ['03-paralel-calisma','Paralel çalışma','İlk fikri korumak için yeni bir sekme açmak veya bir kopya üzerinde denemek mümkün oldu. Görüntüde üç çalışma açık.'],
+ ['04-izgara','Izgara ve dalga','Tuşlar kareye yaklaştı. Sağda dört katman, 16 adım ve seçili ses bir arada görünüyor. Dalga görünümüne geçmek için ikinci sekmeyi seç.'],
+ ['05-ses-ve-efektler','Ses ve efektler','İlk sesli deneme. Kendi kaydından bir bölüm seçip tuşa ata. Vuruşları serbest bırakabilir, hafifçe düzeltebilir veya çizgiye oturtabilirsin.'],
+ ['06-katalog-ilk','İlk katalog','54 adayın Türkçe açıklamaları, kategorileri ve favorileri var. Bu katalog eklentileri incelemek için hazırlandı. Eklentiler henüz kurulu değil.'],
+ ['07-katalog-vurgu','Renkli katalog','Katalogda AVE Koyu vurgusu da ayarlanabiliyor. Burada “yankı” aramasını ve örnek bir favoriyi görüyorsun.']
+]
+const views=[[['Stüdyo','']],[['Stüdyo','']],[['Sekmeler','']],[['Izgara',''],['Dalga','-dalga']],[['Stüdyo',''],['Ses ata','-ses-ata'],['Efekt sırası','-zincir']],[['Katalog','']],[['Arama','']]]
+const node=id=>document.getElementById(id),base='Tasarim-Arsivi/',names=['TetOS 4.1','AVE Koyu']
+let active=4,tab=0,theme=1
+function make(parent,label,cb){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=cb;node(parent).append(b);return b}
+const stages=entries.map((item,i)=>{
+ const b=make(i<5?'studio':'catalogs',item[1],()=>{active=i;tab=0;display()})
+ const num=document.createElement('i');num.textContent=i<5?'0'+(i+1):'K'+(i-4);b.prepend(num);return b
+})
+const themes=names.map((n,i)=>make('looks',n,()=>{theme=i;refresh()}))
+function select(arr,index){arr.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))}
+function refresh(){
+ const entry=entries[active],panel=views[active][tab],name=base+'Gorunumler/'+entry[0].slice(0,2)+panel[1]+(theme?'-koyu':'-tetos')+'.png'
+ node('photo').src=name;node('photo').alt=entry[1]+' · '+panel[0]+' · '+names[theme];node('zoom').href=name
+ select(stages,active);select(themes,theme);select([...node('panels').children],tab)
+}
+function display(){
+ const [slug,label,desc]=entries[active]
+ node('heading').textContent=label
+ node('counter').textContent=active<5?'Stüdyo '+(active+1)+' / 5':'Katalog '+(active-4)+' / 2'
+ node('desc').textContent=desc
+ node('open').href=base+slug+'.html'
+ node('src').href=base+(active<5?'Kaynak/':'')+slug+'.html'
+ node('panels').replaceChildren()
+ if(views[active].length>1)views[active].forEach(([text],i)=>make('panels',text,()=>{tab=i;refresh()}))
+ refresh()
+}
+display()
+</script>
+</body>
+</html>

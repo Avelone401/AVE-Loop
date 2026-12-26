@@ -1,0 +1,596 @@
+[
+  {
+    "identifier": "com.sequencerParty.microverb",
+    "name": "Microverb",
+    "category": [
+      "Effect",
+      "Reverb"
+    ],
+    "vendor": "Sequencer Party",
+    "group": "Yankı",
+    "tr": "Kısa bir vuruşa bile bir odada çalınmış hissi verebilir."
+  },
+  {
+    "identifier": "com.wimmics.pingpongdelay",
+    "name": "PingPongDelay",
+    "category": [
+      "Effect",
+      "Delay"
+    ],
+    "vendor": "Wimmics",
+    "group": "Tekrar",
+    "tr": "Tekrarlar bir sol, bir sağ hoparlörden gelir."
+  },
+  {
+    "identifier": "com.sequencerParty.drumComputer",
+    "name": "DRM-16 DrumComputer",
+    "category": [
+      "Instrument",
+      "Sampler"
+    ],
+    "vendor": "Sequencer Party",
+    "group": "Enstrüman",
+    "tr": "Davul seslerini 16 tuşa dağıtıp tek tek çalmanı sağlar."
+  },
+  {
+    "identifier": "com.sequencerParty.simpleEQ",
+    "name": "Simple EQ",
+    "category": [
+      "Effect",
+      "Equalizer & Filter"
+    ],
+    "vendor": "Sequencer Party",
+    "group": "Ton",
+    "tr": "Bas, orta ve ince sesleri ayrı ayrı kısıp açarsın. Boğuk gelen bir kaydı daha parlak duyurabilirsin."
+  },
+  {
+    "identifier": "com.wimmics.owlshimmer",
+    "name": "OWLShimmer",
+    "category": [
+      "Effect",
+      "Reverb"
+    ],
+    "vendor": "Wimmics",
+    "group": "Yankı",
+    "tr": "Yankının üstüne parlak, ince ve uzun bir ses katar."
+  },
+  {
+    "identifier": "com.sequencerParty.synth101",
+    "name": "Synth-101",
+    "category": [
+      "Instrument",
+      "Synthesizer"
+    ],
+    "vendor": "Sequencer Party",
+    "group": "Enstrüman",
+    "tr": "Bir seferde tek nota çalan elektronik bir ses kaynağı. Özellikle bas ve tek sesli melodilere uygun."
+  },
+  {
+    "identifier": "com.wimmics.quadrafuzz",
+    "name": "QuadraFuzz",
+    "category": [
+      "Effect",
+      "Distortion"
+    ],
+    "vendor": "Wimmics",
+    "group": "Sertleştirme",
+    "tr": "Kalın ve ince bölgeleri farklı miktarlarda sertleştirir."
+  },
+  {
+    "identifier": "com.wimmics.greyhole",
+    "name": "Grey Hole",
+    "category": [
+      "Effect",
+      "Reverb"
+    ],
+    "vendor": "Wimmics",
+    "group": "Yankı",
+    "tr": "Bir notayı uzay boşluğunda asılı kalıyormuş gibi uzatan geniş bir yankı verir."
+  },
+  {
+    "identifier": "com.sequencerParty.simpleDelay",
+    "name": "Simple Delay",
+    "category": [
+      "Effect",
+      "Delay"
+    ],
+    "vendor": "Sequencer Party",
+    "group": "Tekrar",
+    "tr": "Sesin ardından daha hafif tekrarlar duyulur. Aralarını ve tonunu ayarlarsın."
+  },
+  {
+    "identifier": "com.sequencerParty.soundfont",
+    "name": "Soundfont Player",
+    "category": [
+      "Instrument",
+      "Sampler"
+    ],
+    "vendor": "Sequencer Party",
+    "group": "Enstrüman",
+    "tr": "Web biçimine dönüştürülmüş SoundFont seslerini klavye tuşlarından çalmaya yarar."
+  },
+  {
+    "identifier": "com.wimmics.stereoenhancer",
+    "name": "Stereo Enhancer",
+    "category": [
+      "Effect",
+      "Modulation"
+    ],
+    "vendor": "Wimmics",
+    "group": "Stereo",
+    "tr": "Sağ ve sol arasında duyulan genişliği değiştirir. En iyi kulaklıkla değerlendirilir."
+  },
+  {
+    "identifier": "com.wimmics.kbverb",
+    "name": "KBVerb",
+    "category": [
+      "Effect",
+      "Reverb"
+    ],
+    "vendor": "Wimmics",
+    "group": "Yankı",
+    "tr": "Sesin arkasında yavaşça sönen bir mekân hissi oluşturur."
+  },
+  {
+    "identifier": "com.wimmics.csoundpitchshifter",
+    "name": "Csound Pitch Shifter",
+    "category": [
+      "Effect",
+      "Pitch"
+    ],
+    "vendor": "Wimmics",
+    "group": "Perde",
+    "tr": "Kaydın sesini kalınlaştırmak veya inceltmek için kullanılır."
+  },
+  {
+    "identifier": "com.sequencerParty.audioInput",
+    "name": "Audio Input",
+    "category": [
+      "Effect",
+      "Utility"
+    ],
+    "vendor": "Sequencer Party",
+    "group": "Ses girişi",
+    "tr": "Mikrofon ya da ses kartından gelen sesi bir kanala alır."
+  },
+  {
+    "identifier": "com.sequencerParty.simpleDistortion",
+    "name": "Simple Distortion",
+    "category": [
+      "Effect",
+      "Distortion"
+    ],
+    "vendor": "Sequencer Party",
+    "group": "Sertleştirme",
+    "tr": "Sesi hafifçe pürüzlendirir veya belirgin biçimde sertleştirir."
+  },
+  {
+    "identifier": "com.wimmics.bigmuff",
+    "name": "Big Muff",
+    "category": [
+      "Effect",
+      "Distortion"
+    ],
+    "vendor": "Wimmics",
+    "group": "Sertleştirme",
+    "tr": "Gitar veya bası daha kalın ve tırtıklı duyuran bir pedal etkisi verir."
+  },
+  {
+    "identifier": "com.wimmics.blipper",
+    "name": "Blipper",
+    "category": [
+      "Effect",
+      "Equalizer & Filter"
+    ],
+    "vendor": "Wimmics",
+    "group": "Ton",
+    "tr": "Sesin şiddetini takip ederek perdesi değişen elektronik bir ton ekler."
+  },
+  {
+    "identifier": "com.wimmics.deathgate",
+    "name": "DeathGate",
+    "category": [
+      "Effect",
+      "Utility"
+    ],
+    "vendor": "Wimmics",
+    "group": "Temizleme",
+    "tr": "Vuruş aralarındaki zayıf gürültüleri frekans bölgelerine göre kısar."
+  },
+  {
+    "identifier": "com.wimmics.distomachine",
+    "name": "DistoMachine",
+    "category": [
+      "Effect",
+      "Amp Simulator"
+    ],
+    "vendor": "Wimmics",
+    "group": "Amfi",
+    "tr": "Gitarı güçlü bir lambalı amplifikatörden geçirilmiş gibi duyurur."
+  },
+  {
+    "identifier": "com.wimmics.dualpitchshifter",
+    "name": "DualPitchShifter",
+    "category": [
+      "Effect",
+      "Pitch"
+    ],
+    "vendor": "Wimmics",
+    "group": "Perde",
+    "tr": "İki kanalda farklı miktarlarda inceltme veya kalınlaştırma yapar."
+  },
+  {
+    "identifier": "com.wimmics.graphicequalizer",
+    "name": "GraphicEqualizer",
+    "category": [
+      "Effect",
+      "Equalizer & Filter"
+    ],
+    "vendor": "Wimmics",
+    "group": "Ton",
+    "tr": "Sesin belirli bölgelerini bir eğri üzerinde yükseltip kısarsın."
+  },
+  {
+    "identifier": "com.wimmics.guitarampsim60s",
+    "name": "Vox Amp 30",
+    "category": [
+      "Effect",
+      "Amp Simulator"
+    ],
+    "vendor": "Wimmics",
+    "group": "Amfi",
+    "tr": "Gitara eski tip bir amplifikatörün parlaklığını ve hafif kırılmasını verir."
+  },
+  {
+    "identifier": "com.wimmics.kppfuzz",
+    "name": "KppFuzz",
+    "category": [
+      "Effect",
+      "Distortion"
+    ],
+    "vendor": "Wimmics",
+    "group": "Sertleştirme",
+    "tr": "Kirli, yoğun ve eski tip gitar pedalı tınısı verir."
+  },
+  {
+    "identifier": "com.wimmics.kppdistorder",
+    "name": "KppDistorder",
+    "category": [
+      "Effect",
+      "Distortion"
+    ],
+    "vendor": "Wimmics",
+    "group": "Sertleştirme",
+    "tr": "Sesi sertleştirirken kalın ve ince bölgelerin dengesini de değiştirebilirsin."
+  },
+  {
+    "identifier": "com.wimmics.livegain",
+    "name": "LiveGain",
+    "category": [
+      "Effect",
+      "Visualization"
+    ],
+    "vendor": "Wimmics",
+    "group": "Ses seviyesi",
+    "tr": "Ses düzeyini canlı olarak takip edip ayarlamaya yarar."
+  },
+  {
+    "identifier": "com.wimmics.oscilloscope",
+    "name": "Oscilloscope",
+    "category": [
+      "Effect",
+      "Visualization"
+    ],
+    "vendor": "Wimmics",
+    "group": "Ölçüm",
+    "tr": "Ses dalgasının şeklini gösterir. Sert bir vuruşla yumuşak bir notayı görerek kıyaslayabilirsin."
+  },
+  {
+    "identifier": "com.wimmics.spectrogram",
+    "name": "Spectrogram",
+    "category": [
+      "Effect",
+      "Visualization"
+    ],
+    "vendor": "Wimmics",
+    "group": "Ölçüm",
+    "tr": "Bas ve tizlerin zaman içinde nerede yoğunlaştığını renklerle gösterir."
+  },
+  {
+    "identifier": "com.wimmics.spectroscope",
+    "name": "Spectroscope",
+    "category": [
+      "Effect",
+      "Visualization"
+    ],
+    "vendor": "Wimmics",
+    "group": "Ölçüm",
+    "tr": "O anda sesin hangi frekanslarda güçlü olduğunu gösterir."
+  },
+  {
+    "identifier": "com.wimmics.osctube",
+    "name": "OSCTube",
+    "category": [
+      "Effect",
+      "Distortion"
+    ],
+    "vendor": "Wimmics",
+    "group": "Sertleştirme",
+    "tr": "Lambalı devreye benzer bir renk ve pürüz ekler."
+  },
+  {
+    "identifier": "com.wimmics.overdriverix",
+    "name": "Overdriverix",
+    "category": [
+      "Effect",
+      "Distortion"
+    ],
+    "vendor": "Wimmics",
+    "group": "Sertleştirme",
+    "tr": "Tonu daha sıcak ve hafif kırılmış duyurmak için kullanılır."
+  },
+  {
+    "identifier": "com.wimmics.owldirty",
+    "name": "OwlDirty",
+    "category": [
+      "Effect",
+      "Reverb"
+    ],
+    "vendor": "Wimmics",
+    "group": "Yankı",
+    "tr": "Asıl sesin arkasından gelen yankıyı pürüzlendirir."
+  },
+  {
+    "identifier": "com.wimmics.reactpedalboard",
+    "name": "React Pedalboard",
+    "category": [
+      "Effect",
+      "Pedalboard"
+    ],
+    "vendor": "Wimmics",
+    "group": "Efekt zinciri",
+    "tr": "Birden fazla efekti birbirine bağlayan bir pedal düzeni örneği. Arayüz için referans."
+  },
+  {
+    "identifier": "com.wimmics.pedalboardwac2022",
+    "name": "Pedalboard WAC2022",
+    "category": [
+      "Effect",
+      "Pedalboard"
+    ],
+    "vendor": "Wimmics",
+    "group": "Efekt zinciri",
+    "tr": "Eklentileri farklı sıralarla bağlamayı gösteren bir düzen örneği."
+  },
+  {
+    "identifier": "com.wimmics.smoothdelay",
+    "name": "SmoothDelay",
+    "category": [
+      "Effect",
+      "Delay"
+    ],
+    "vendor": "Wimmics",
+    "group": "Tekrar",
+    "tr": "Tekrarlar arasındaki süreyi çalarken daha yumuşak değiştirir."
+  },
+  {
+    "identifier": "com.wimmics.stereofreqshifter",
+    "name": "StereoFreqShifter",
+    "category": [
+      "Effect",
+      "Pitch"
+    ],
+    "vendor": "Wimmics",
+    "group": "Perde",
+    "tr": "Kanallardaki frekansları kaydırarak sıra dışı, metalik bir tını verir."
+  },
+  {
+    "identifier": "com.wimmics.stonephaser",
+    "name": "StonePhaser",
+    "category": [
+      "Effect",
+      "Modulation"
+    ],
+    "vendor": "Wimmics",
+    "group": "Hareket",
+    "tr": "Sesin içinde yavaşça dolaşan, dalgalı bir süzülme duyarsın."
+  },
+  {
+    "identifier": "com.wimmics.sweetwah",
+    "name": "SweetWah",
+    "category": [
+      "Effect",
+      "Equalizer & Filter"
+    ],
+    "vendor": "Wimmics",
+    "group": "Ton",
+    "tr": "Filtreyi hareket ettirerek sese konuşur gibi bir “va-va” etkisi katar."
+  },
+  {
+    "identifier": "com.wimmics.temper",
+    "name": "Temper",
+    "category": [
+      "Effect",
+      "Distortion"
+    ],
+    "vendor": "Wimmics",
+    "group": "Sertleştirme",
+    "tr": "Elektronik davul veya bas sesine değişken, sert bir doku ekler."
+  },
+  {
+    "identifier": "com.wimmics.thruzeroflanger",
+    "name": "ThruZeroFlanger",
+    "category": [
+      "Effect",
+      "Modulation"
+    ],
+    "vendor": "Wimmics",
+    "group": "Hareket",
+    "tr": "İki yakın ses kopyasını kaydırarak uçak geçişine benzeyen bir dalga oluşturur."
+  },
+  {
+    "identifier": "com.wimmics.ts9overdrive",
+    "name": "TS9 Overdrive",
+    "category": [
+      "Effect",
+      "Distortion"
+    ],
+    "vendor": "Wimmics",
+    "group": "Sertleştirme",
+    "tr": "Gitarın orta seslerini öne çıkaran bir pedal tınısı verir."
+  },
+  {
+    "identifier": "com.wimmics.weirdphaser",
+    "name": "WeirdPhaser",
+    "category": [
+      "Effect",
+      "Modulation"
+    ],
+    "vendor": "Wimmics",
+    "group": "Hareket",
+    "tr": "Sağ ve sol kanallarda hareketli, alışılmadık bir dalgalanma oluşturur."
+  },
+  {
+    "identifier": "com.sequencerParty.audioTrack",
+    "name": "Audio Track",
+    "category": [
+      "Instrument",
+      "Audio Player"
+    ],
+    "vendor": "Sequencer Party",
+    "group": "Ses kaydı",
+    "tr": "Kendi kaydını dinlemek ve bir bölümü döngüye almak için kullanılır."
+  },
+  {
+    "identifier": "com.sequencerParty.modal",
+    "name": "Spectrum: Modal",
+    "category": [
+      "Instrument",
+      "Synthesizer"
+    ],
+    "vendor": "Sequencer Party",
+    "group": "Enstrüman",
+    "tr": "Çan, tel veya metal gibi titreşerek uzayan tınılar verir."
+  },
+  {
+    "identifier": "com.sequencerParty.envmod",
+    "name": "Envelope Follower",
+    "category": [
+      "Modulation",
+      "Modulator"
+    ],
+    "vendor": "Sequencer Party",
+    "group": "Hareket",
+    "tr": "Ses yükselip alçaldıkça başka bir ayarı değiştirir. Örneğin vuruş güçlendikçe filtre açılabilir."
+  },
+  {
+    "identifier": "com.sequencerParty.functionSeq",
+    "name": "Function Sequencer",
+    "category": [
+      "MIDI",
+      "Sequencer"
+    ],
+    "vendor": "Sequencer Party",
+    "group": "MIDI",
+    "tr": "Kodla canlı ritim ve nota düzenlemek isteyenler için ileri seviye araç."
+  },
+  {
+    "identifier": "com.sequencerParty.midiOut",
+    "name": "MIDI Output",
+    "category": [
+      "MIDI",
+      "Utility"
+    ],
+    "vendor": "Sequencer Party",
+    "group": "MIDI",
+    "tr": "Çaldığın notaları uyumlu bir dış cihaza gönderir."
+  },
+  {
+    "identifier": "com.sequencerParty.randomizer",
+    "name": "Randomizer",
+    "category": [
+      "Modulation",
+      "Modulator"
+    ],
+    "vendor": "Sequencer Party",
+    "group": "Hareket",
+    "tr": "Sen tetiklediğinde bağlantılı ayarlara rastgele değer verir. İsteğe bağlı bir deney aracıdır."
+  },
+  {
+    "identifier": "com.sequencerParty.midiDebug",
+    "name": "MIDI Debugger",
+    "category": [
+      "MIDI",
+      "Utility"
+    ],
+    "vendor": "Sequencer Party",
+    "group": "MIDI",
+    "tr": "Bağlı klavyenin gönderdiği komutları gösterir. Tuşlar çalışmadığında teşhise yardımcı olur."
+  },
+  {
+    "identifier": "com.sequencerParty.stepmod",
+    "name": "Step Sequencer",
+    "category": [
+      "Modulation",
+      "Sequencer"
+    ],
+    "vendor": "Sequencer Party",
+    "group": "Hareket",
+    "tr": "Bir ayarın ritim boyunca hangi adımlarda yükselip azalacağını sen belirlersin."
+  },
+  {
+    "identifier": "com.sequencerParty.MIDIIn",
+    "name": "MIDI Input",
+    "category": [
+      "MIDI",
+      "Utility"
+    ],
+    "vendor": "Sequencer Party",
+    "group": "MIDI",
+    "tr": "Harici bir klavyeden gelen nota komutlarını alır."
+  },
+  {
+    "identifier": "com.sequencerParty.pianoRoll",
+    "name": "Piano Roll",
+    "category": [
+      "MIDI",
+      "Sequencer"
+    ],
+    "vendor": "Sequencer Party",
+    "group": "MIDI",
+    "tr": "Notaları kutucuklarla çizmek, kaydırmak ve sürelerini değiştirmek için kullanılır."
+  },
+  {
+    "identifier": "com.sequencerParty.microkorg",
+    "name": "Microkorg Editor",
+    "category": [
+      "MIDI",
+      "External Device"
+    ],
+    "vendor": "Sequencer Party",
+    "group": "Donanım",
+    "tr": "Harici microKORG cihazının ayarlarını düzenler. Cihazın kendisi gerekir."
+  },
+  {
+    "identifier": "com.sequencerParty.jx3p",
+    "name": "Roland JX-3p Editor",
+    "category": [
+      "MIDI",
+      "External Device"
+    ],
+    "vendor": "Sequencer Party",
+    "group": "Donanım",
+    "tr": "Roland JX-3P klavyenin ayarlarını kontrol eder. Harici cihaz gerekir."
+  },
+  {
+    "identifier": "com.sequencerParty.ob6",
+    "name": "DSI OB-6 Editor",
+    "category": [
+      "MIDI",
+      "External Device"
+    ],
+    "vendor": "Sequencer Party",
+    "group": "Donanım",
+    "tr": "DSI OB-6 üzerindeki ses ayarlarını düzenler. Harici cihaz gerekir."
+  }
+]

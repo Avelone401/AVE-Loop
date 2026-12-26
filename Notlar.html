@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AVE Loop · Proje notları</title>
+<style>
+*{box-sizing:border-box}body{background:#191b1b;color:#e7ebea;font:16px/1.65 "Segoe UI",Tahoma,sans-serif;margin:0;overflow-wrap:anywhere}
+header{background:#313433;border-top:1px solid #636665;border-bottom:1px solid #111}
+header div,nav,article{width:min(900px,94%);margin:auto}
+header div,footer,nav{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px}
+header div,footer{padding:12px 0;justify-content:space-between;font-size:14px}header b{font-size:18px}
+nav{gap:5px;margin:17px auto}nav a{border:1px solid;border-color:#5f6865 #111 #111 #5f6865;background:#303332;color:#eee;padding:6px 11px;text-decoration:none;font:14px/1.5 Tahoma,sans-serif}
+a{color:#78e1d1;text-underline-offset:3px}a:hover{color:white}nav a[aria-current]{box-shadow:inset 0 -3px #60d8c2;background:#22403c;color:#9df9e8}
+article{padding:clamp(15px,4vw,40px);margin-bottom:30px;background:#252827;border:1px solid #545857;box-shadow:0 2px 0 #080909}
+h1,h2,h3{line-height:1.25;color:#fafafa}h1{font-size:clamp(23px,4vw,31px);margin:0 0 18px}
+h2{margin:30px 0 14px;padding-top:15px;border-top:1px solid #505655;font-size:21px;color:#8be4d3}h3{font-size:17px}
+ol,ul{padding-left:22px}li+li{margin-top:6px}p{margin:12px 0}
+pre,.scroller{overflow:auto}code,pre{background:#181b1a;color:#e7fff9;font:14px/1.6 Consolas,monospace}pre{padding:14px}
+blockquote{margin:18px 0;border-left:4px solid #6bdfc8;background:#1c3430;padding:10px 17px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 10px;border:1px solid #545b59;text-align:left;vertical-align:top}th{background:#354442}tr:nth-child(even){background:#2d302f}
+footer{border-top:1px solid #535856;margin-top:24px;padding-bottom:0}
+@media(max-width:600px){body{font-size:15px}nav a{font-size:13px;padding:6px 9px}td,th{font-size:13px;padding:6px}header div{gap:6px 10px}}
+@media print{header,footer,nav{display:none}body,article{background:#fff;color:#111;border:0;box-shadow:none;width:auto}article *{color:#111!important;background:#fff!important}pre{white-space:pre-wrap}}
+</style></head><body>
+<header><div><b>AVE Loop</b><a href="BASLA.html">← Tasarım arşivi</a><a href="AVE-Loop.html">Stüdyoyu aç ↗</a></div></header>
+<nav aria-label="Proje notları"><a href="#gelisim">Gelişim günlüğü</a><a href="#eskiz">İlk eskizler</a><a href="#kilavuz">Kullanım</a><a href="#plan">Ürün planı</a><a href="#devam">Devam notları</a><a href="#tema">Tasarım rehberi</a></nav>
+<main><article id="gelisim"><h1>AVE Loop nasıl gelişti?</h1>
+<p>26 Aralık 2026 · İlk tasarım ve deneme oturumu</p>
+<p><a href="BASLA.html">Görsel arşivi aç</a> · <a href="AVE-Loop.html">Çalışan taslağı aç</a> · <a href="#devam">Geliştirmeye devam et</a></p>
+<h2>Çıkış noktası</h2>
+<p>Müzik bilgisi çok az olan birinin bilgisayar klavyesiyle anında bir şeyler çalabilmesini istedik. İlk hedef, bir ritim yakalayıp döngüye almak ve durmadan üzerine yeni bir katman eklemekti. Küçük davul makineleri, pad&#39;ler ve canlı kayıt cihazları bu fikri şekillendirdi.</p>
+<p>Farklı türleri özgürce denemek, her notayı ve vuruşu kendin seçmek istedin. Hazır sesler kullanabileceksin. Yapay zekâ senin yerine müzik üretmeyecek. Web ile başlıyoruz. İlk hedef kişisel kullanım. İleride bir iki arkadaşla paylaşım ve ardından daha geniş bir kullanıcı kitlesi için ürüne dönüştürme fikri var. Çift çalarlı DJ masası öncelikli değil.</p>
+<h2>Arayüzde aldığımız kararlar</h2>
+<h3>01 · Tek ekranda çalma</h3>
+<p>Önce <a href="#eskiz">tuş, katman ve efekt eskizlerini</a> konuştuk. İlk tarayıcı taslağında 16 tuşu sola, dört katmanı sağa koyduk. Davul, Bas, Melodi ve Looplar aynı tuşları kullanıyor. Katman seçince tuşlardaki sesler ve ayarlar değişiyor. Kullanıcı böylece yeni bir enstrümana geçerken elini klavyeden kaldırmak zorunda kalmıyor.</p>
+<p>İlk iki görünüm, ortak Temalar klasöründeki TetOS 4.1 ve AVE Koyu kaynaklarından geldi. TetOS&#39;ta mor robot zemini, açık gri yüzeyler ve kırmızı vurgu var. AVE Koyu&#39;da eski Windows pencerelerinin kabartmalı kenarları ve bloklu ilerleme çubuğu var. Renkler değişse de kontroller aynı yerde kalıyor.</p>
+<p><a href="Tasarim-Arsivi/01-ilk-studyo.html">İlk stüdyo</a> · <a href="Tasarim-Arsivi/Gorunumler/01-tetos.png">TetOS görünümü</a> · <a href="Tasarim-Arsivi/Gorunumler/01-koyu.png">İlk koyu görünüm</a></p>
+<h3>Eklenti kolu · G’MIC deneyimini müziğe taşımak</h3>
+<p>AVE çizim uygulamasının Efekt Stüdyosu&#39;ndaki banka, arama, favori, son kullanılanlar ve önce/sonra düzenini inceledik. Ses için bir eklenti kataloğu hazırladık. <a href="https://www.webaudiomodules.com/community/plugins.json">WAM topluluk dizininden</a> alınan listedeki dört video aracı çıkarıldı. 38 efekt ve yardımcı araç, 5 enstrüman, 8 MIDI ve 3 modülasyon aracı için Türkçe açıklama yazıldı.</p>
+<p>Katalogda arama, kategori ve favoriler çalışıyor. Listedeki 54 adayın ses motoru entegrasyonu ve ayrı ayrı lisans kontrolü bekliyor. Stüdyoda şu an duyulan altı efekt yerleşik.</p>
+<p><a href="Tasarim-Arsivi/06-katalog-ilk.html">İlk katalog</a> · <a href="Tasarim-Arsivi/07-katalog-vurgu.html">Vurgu renkli katalog</a> · <a href="Kaynak/wam-adaylari.json">Aday verisi</a></p>
+<h3>02 · AVE Koyu&#39;ya tek renk</h3>
+<p>İlk koyu sürüm fazla karanlık ve tekdüze gelince bir vurgu rengi ekledik. Seçili tuş, ses işaretleri, değerler ve ilerleme çubuğu birlikte renkleniyor. Başlangıç rengi turkuaz. Çok koyu bir seçimde küçük işaretler okunabilirlik için açılıyor. Katalog da bu seçeneği aldı.</p>
+<p><a href="Tasarim-Arsivi/02-vurgu-rengi.html">Vurgu renkli stüdyo</a> · <a href="Tasarim-Arsivi/Gorunumler/01-koyu.png">Önce</a> · <a href="Tasarim-Arsivi/Gorunumler/02-koyu.png">Sonra</a></p>
+<h3>03 · İlk fikri kaybetmeden deneme</h3>
+<p>En kritik kullanıcı kaygısı, yeni bir şey denerken ilk çalışmayı kaybetmekti. Yeni boş bir sekme açıyor. Kopyada dene mevcut fikrin bağımsız kopyasını çıkarıyor. Sekmelerin temposu, katmanları, ses seti, ayarları ve son turu geri alma bilgisi ayrı. Kapatılan sekme Kapalılar listesinden geri açılabiliyor.</p>
+<p>Bu aşamada tarayıcıya otomatik taslak kaydı ve eski bir pencerenin daha yeni kaydın üzerine yazmasını engelleyen kontrol eklendi. Sekmeler bağımsız fikirler için. Şarkı içindeki giriş, ana bölüm ve geçişler için planlanan sahne sistemi ayrı bir ihtiyaç.</p>
+<p><a href="Tasarim-Arsivi/03-paralel-calisma.html">Paralel çalışma taslağı</a> · <a href="Tasarim-Arsivi/Gorunumler/03-koyu.png">Üç açık fikir</a></p>
+<h3>04 · Çaldığını görme</h3>
+<p>İlk pad&#39;ler yatayda genişti. Tuşları kareye yaklaştırınca sağda ritmin okunacağı yer açıldı. Izgarada dört satır ve dört gruba bölünmüş 16 adım var. Seçili ses büyük renkli işaretle, diğer sesler daha küçük işaretlerle gösteriliyor. Dalga ve Izgara aynı alanı paylaşıyor. Izgara şu anda görüntüleme amaçlı.</p>
+<p><a href="Tasarim-Arsivi/Referans-AVE-UI.png">Paylaşılan AVE UI ses paneli</a> bölmeli gösterge ve çapraz taralı sürgülere ilham verdi. Göstergeyi çalma kontrollerinin yanına aldık. Sürgüleri seçili katmanla ilişkilendirdik. Diğer AVE uygulamalarının ortak temaları değişmedi.</p>
+<p><a href="Tasarim-Arsivi/04-izgara.html">Izgaralı sürüm</a> · <a href="Tasarim-Arsivi/Gorunumler/04-koyu.png">Izgara</a> · <a href="Tasarim-Arsivi/Gorunumler/04-dalga-koyu.png">Dalga</a></p>
+<h3>05 · İlk sesli deneme</h3>
+<p>Izgaranın tuşa basış zamanını zorla değiştirmemesi gerekti. Her vuruşun tur içindeki konumu ayrıca saklanıyor. Bir kutuya iki kez basarsan iki giriş de kalıyor. Serbest özgün zamanı koruyor, Hafif çizgiye mesafeyi yarıya indiriyor, Tam en yakın çizgiye hizalıyor. Özgün zamanlama sonradan geri çağrılabiliyor.</p>
+<p>Kendi kayıtlarından bir kahkahayı veya kısa bir konuşmayı tuşa atabilmek için dosya seçme, başlangıç ve bitiş saniyesi, ön dinleme ve tuşa atama eklendi. Yerleşik efektler yankı, filtre, tekrar, bas, tiz ve radyo. Sürgüler miktarı değiştiriyor. Güç düğmeleri tek efekti, Efektsiz düğmesi tüm zinciri geçici olarak kapatıyor. Oklarla efekt sırası değişiyor.</p>
+<p><a href="Tasarim-Arsivi/05-ses-ve-efektler.html">Sesli sürümün arşiv kopyası</a> · <a href="Tasarim-Arsivi/Gorunumler/05-ses-ata-koyu.png">Ses ata</a> · <a href="Tasarim-Arsivi/Gorunumler/05-zincir-tetos.png">Efekt sırası</a></p>
+<h2>Burada durduk</h2>
+<p><strong>Ses dosyaları ve kesim seçimleri sayfa yenilendiğinde kayboluyor.</strong> Tuş girişleri, zamanlama ve efekt ayarları aynı tarayıcıda kalabiliyor. İlk geliştirme işi, bir projeyi sesleriyle birlikte kaydedip geri açmak ve kopya üzerinde çalışırken asıl projeyi korumak.</p>
+<p>Hazır ses setleri henüz sessiz. WAV dışa aktarma, mikrofon, dosyayı çoklu pad&#39;e otomatik dilimleme, detaylı vuruş düzenleme, sahneler, zaman çizelgesi ve gerçek eklenti desteği bekliyor. Son 60 saniyeyi kurtarma, MIDI cihazı ve masaüstü eklentileri ilerisi için fikirler.</p>
+<h2>Arşiv kaydı</h2>
+<p>İlk dört stüdyonun düzenlenebilir kaynakları oturumdaki değişikliklerden geri oluşturuldu. Önceki aşamalarda kaydedilen SHA-256 özetleriyle eşleştiler. Beşinci kaynak güncel kopyadan alındı. İlk katalog da önceki dosya özetiyle doğrulandı. Ekran görüntüleri arşivdeki çalışan sayfalardan iki temada yeniden alındı. Görüntüler örnek taslak durumlarını gösterir. Kullanıcının kişisel ses kayıtları ve tarayıcı projeleri arşive alınmadı.</p>
+<footer><a href="BASLA.html">← Tasarım arşivine dön</a><a href="GELISIM.md" download>Metni indir · GELISIM.md</a></footer></article>
+<article id="eskiz"><h1>İlk konuşmadaki arayüz fikirleri</h1>
+<p><a href="BASLA.html">Görsel arşiv</a> · <a href="#gelisim">Gelişim günlüğü</a></p>
+<p>İlk konuşmada aşağıdaki düzenleri metinle tarif ettik. Bu sayfa o fikirleri ve daha sonra verilen kararları saklıyor.</p>
+<h2>Klavye bir müzik cihazı gibi</h2>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>1 · Vokal</th>
+<th>2 · Efekt</th>
+<th>3 · Zil</th>
+<th>4 · Ters ses</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Q</strong> · Piyano</td>
+<td><strong>W</strong> · Synth</td>
+<td><strong>E</strong> · Kısa tel sesi</td>
+<td><strong>R</strong> · Gitar</td>
+</tr>
+<tr>
+<td><strong>A</strong> · Kapalı zil</td>
+<td><strong>S</strong> · Açık zil</td>
+<td><strong>D</strong> · Tom</td>
+<td><strong>F</strong> · Perküsyon</td>
+</tr>
+<tr>
+<td><strong>Z</strong> · Kick</td>
+<td><strong>X</strong> · Trampet</td>
+<td><strong>C</strong> · Alkış</td>
+<td><strong>V</strong> · Bas</td>
+</tr>
+</tbody></table></div>
+<p>Bu ilk eskizde farklı ses aileleri aynı yüzeydeydi. Sonraki tasarımda her ses ailesine ayrı bir tuş grubu verdik. Elin aynı yerde kalıyor. Üstte Davul, Bas, Melodi veya Looplar arasından seçim yapıyorsun.</p>
+<h2>Üst üste canlı kayıt</h2>
+<pre><code class="language-text">Davul      ▰▰▰▰ ▰▰▰▰ ▰▰▰▰     Açık
+Ziller     ▰▰▰▰ ▰▰▰▰ ▰▰▰▰     Açık
+Bas        ▰▰▰▰ ▰▰▰▰ ▰▰▰▰     Açık
+Melodi     ▰▰▰▰ ▰▰▰▰ ▰▰▰▰     Açık
+Vokal      ──────────────     Boş
+Efekt      ──────────────     Boş
+</code></pre>
+<p>İlk fikir altı katmandı. Çalışan taslakta dört katman var. Ziller davul grubunda. Kendi vokalini istediğin bir tuşa atabilirsin. Efektler seçili katmanın altında duruyor.</p>
+<h2>Vuruşların yerini görme</h2>
+<p>İlk eskizde her davul sesini ayrı bir satırda sekiz kutuyla gösterdik. Bugünkü görünüm tek bir turu 16 adıma böler. Kareler hangi adımlarda ses olduğunu gösterir. Vuruş zamanını tek tek taşıma ve değiştirme sonraki aşamadır.</p>
+<h2>Canlı efekt denemeleri</h2>
+<pre><code class="language-text">       Filtre        Yankı        Tekrar
+          ◉            ◉            ◉
+
+       Bozulma       Perde          Bas
+          ◉            ◉            ◉
+
+      ┌────────────────────────────────┐
+      │            XY alanı            │
+      │                       ✦        │
+      └────────────────────────────────┘
+      [Takılma]  [Ters]  [Fren]  [Roll]
+</code></pre>
+<p>Farenin iki yöndeki hareketiyle iki efekti aynı anda yönetme fikri burada doğdu. Bu panel prototipte bulunmuyor. İlk tercihler görünür sürgüler, efekt sıralama ve efekt öncesi / sonrası karşılaştırması oldu.</p>
+<h2>Saklanacak diğer fikirler</h2>
+<ul>
+<li>Bir kaydı kesip bölümlerini 16 tuşa dağıtmak.</li>
+<li>Bir bölümün farklı hâllerini kaydetmek ve tur sınırında aralarında geçmek.</li>
+<li>Canlı efekt hareketlerini performansla birlikte kaydetmek.</li>
+<li>Kayıt düğmesine basmadan çalınan son 60 saniyeyi isteğe bağlı olarak geri çağırmak.</li>
+<li>Klavye veya bir MIDI cihazıyla tam ekran çalabilmek.</li>
+</ul>
+<p>İlk sürümün dışında kalan öneriler arasında çift çalarlı DJ masası var. Kullanıcı üretimi kendisi yapmak istediği için otomatik beste ve ritim üretimi kapsamdan çıkarıldı.</p>
+<footer><a href="BASLA.html">← Tasarım arşivine dön</a><a href="Tasarim-Arsivi/Ilk-fikirler.md" download>Metni indir · Ilk-fikirler.md</a></footer></article>
+<article id="kilavuz"><h1>AVE Loop</h1>
+<p><strong><a href="BASLA.html">BASLA.html</a></strong> dosyasına çift tıkla. Beş stüdyo ve iki katalog sürümünü TetOS ve AVE Koyu temalarında inceleyebilirsin.</p>
+<ul>
+<li><a href="#gelisim">Gelişim günlüğü</a> her aşamada neyi neden değiştirdiğimizi anlatır.</li>
+<li><a href="#devam">Devam notları</a> ilk geliştirme işini, testleri ve yeni sohbette kullanabileceğin mesajı içerir.</li>
+<li><a href="#eskiz">İlk fikirler</a> başlangıçtaki tuş, mikser ve efekt eskizlerini gösterir.</li>
+<li><code>Tasarim-Arsivi</code> içinde önceki sürümler, kaynaklar ve 20 görüntü bulunur. <code>Dogrulama</code> klasörü geliştirici testlerini içerir.</li>
+</ul>
+<h2>Stüdyoyu dene</h2>
+<p><strong><a href="AVE-Loop.html">AVE-Loop.html</a></strong> dosyasına çift tıklayarak taslağı tarayıcıda açabilirsin. Kurulum gerekmez.</p>
+<p><strong>Kendi eklediğin sesleri çalabilirsin.</strong> Hazır davul ve enstrüman setleri şu an sessiz. Özel sesler, seçtiğin dosyalardan yerel olarak okunur.</p>
+<h2>Bir konuşmayı veya kahkahayı döngüye al</h2>
+<ol>
+<li><strong>Yeni</strong> ile boş bir çalışma aç. Bir tuşa bas, <strong>Ses ata</strong> düğmesinden bilgisayarındaki WAV veya MP3 kaydını seç. Dosya sınırı 40 MB.</li>
+<li>Başlangıç ve bitiş saniyelerini yaz. <strong>Ön dinle</strong> ile kontrol edip <strong>Tuşa ata</strong> düğmesine bas. Bir başka tuşa da konuşmadan farklı bir bölüm ata.</li>
+<li><strong>Kaydet</strong> ile bir tur çal. Tuşlara vuruşların zamanları korunur. <strong>Serbest</strong> doğal çalımı, <strong>Hafif</strong> yarım düzeltmeyi, <strong>Tam</strong> en yakın adıma hizalamayı sağlar.</li>
+<li>Bir katman seç. <strong>+ Efekt ekle</strong> ile yeni bir efekt dene. Güç düğmesi tek efekti, <strong>Efektsiz</strong> ise tüm zinciri geçici olarak devreden çıkarır. Sürgü miktarı, oklar uygulama sırasını değiştirir.</li>
+</ol>
+<p><strong>Önemli</strong> — Sekme değiştirirken kendi seslerin açık sayfada kalır. Sayfayı yenilediğinde veya kapattığında dosyaları ve başlangıç/bitiş seçimlerini yeniden ataman gerekir. Taslakların saklanması ses dosyalarını kapsamaz. Ses dışa aktarma henüz yok.</p>
+<h2>İki fikri yan yana dene</h2>
+<ol>
+<li>İlk denemem açıkken <strong>Kopyada dene</strong> düğmesine bas. Kalemden yeni bir ad ver. İstersen <strong>Yeni</strong> ile tamamen boş bir çalışma aç.</li>
+<li>Kopyada hızı veya bir katmanın yankısını değiştir. Kaydet&#39;e basıp bir tuşa vur. Izgarada o sese ait renkli adımları görebilirsin. <strong>Dalga</strong> ile aynı kaydın temsili dalga görünümüne geçebilirsin.</li>
+<li>İlk sekmeye dön. Kopyadaki değişiklikler ilk fikri etkilemez. Kapattığın sekmeleri <strong>Kapalılar</strong> listesinden geri açabilirsin.</li>
+</ol>
+<p>Çalışmaları aynı sayfadaki sekmelerde tut. Sayfayı kapatmadan önce <strong>Taslaklar saklandı</strong> yazısını kontrol et. Aynı dosyayı aynı tarayıcıda açtığında sekmeler ve ayarlar geri gelir. Kapalılar dahil en fazla 24 taslak saklanır. Tarayıcı verilerini temizlemek bu taslakları silebilir. Henüz ayrı bir proje yedeği oluşturulmaz.</p>
+<p>Üstteki çubuklar gerçek ses ölçümü yapmaz. Taslakta katmanların durumunu temsil eder.</p>
+<p><strong>AVE Koyu</strong> seçiliyken sağ üstteki renk kutusu vurgu rengini değiştirir. Yanındaki ok turkuaza döndürür. Taslak ve aday kataloğu tercihlerini tarayıcıda ayrı ayrı hatırlar.</p>
+<h2>Dosyalar</h2>
+<ul>
+<li><p><a href="Eklenti-katalogu.html">Türkçe eklenti kataloğu</a> 54 adayı aramana, kategorilere göre süzmene ve favori seçmene olanak verir. Liste tarayıcıda çevrimdışı açılır. Katalog verisi <a href="Kaynak/wam-adaylari.json">Kaynak klasöründeki JSON dosyasında</a> bulunur. Henüz bir eklenti kurulmadı.</p>
+</li>
+<li><p><a href="#plan">İlk sürüm planı</a> çalma, kayıt, efektler ve dışa aktarma için önerilen özellikleri içerir.</p>
+</li>
+<li><p><a href="Kaynak/ave-loop.html">Taslağın kaynağı</a> düzenlenebilir ekran tasarımıdır. Ana klasördeki önizleme bu kaynaktan oluşturuldu.</p>
+</li>
+<li><p><a href="#tema">AVE tasarım rehberi</a> ortak görsel kuralları içerir.</p>
+</li>
+<li><p><a href="Temalar/TetOS/tetos.html">TetOS 4.1</a> tema örneklerini gösterir. <a href="Temalar/TetOS/tetos.rs">TetOS tanımı</a> ve <a href="Temalar/AVE%20Koyu/koyu.rs">AVE Koyu tanımı</a> renkleri, yazı tiplerini ve düğme biçimlerini belirtir.</p>
+</li>
+</ul>
+<p>Tema tanımları ve görseller, Projeler içindeki ortak Temalar klasöründen alınmış referans kopyalarıdır. Hazır ses paketleri henüz seçilmedi.</p>
+<footer><a href="BASLA.html">← Tasarım arşivine dön</a><a href="README.md" download>Metni indir · README.md</a></footer></article>
+<article id="plan"><h1>AVE Loop · İlk sürüm planı</h1>
+<p><strong>AVE Loop</strong> şimdilik çalışma adı. Hedef, tarayıcıyı açtıktan sonra bir dakika içinde kendi ritmini kaydedip üstüne ikinci bir ses çalabilmen. Parçayı sen oluşturacaksın. Uygulama ritim, melodi veya düzenleme üretmeyecek.</p>
+<h2>Bugün neleri deneyebilirsin?</h2>
+<p><strong>Kendi sesini kullan.</strong> AVE-Loop.html dosyasında Yeni&#39;ye bas. Z tuşunu seçip Ses ata&#39;yı aç. Örneğin bir arkadaşının konuşmasından yalnızca gülüşünü almak için ilgili dosyayı seçip başlangıç ve bitişi saniye cinsinden gir. Ön dinle ile kontrol et, ardından Tuşa ata&#39;ya bas. Aynı dosyayı başka bir tuş için seçip başka bir bölümü kullanabilirsin. Özgün dosya değişmez.</p>
+<p><strong>İki sesi karıştır.</strong> Kaydet&#39;e basıp tuşlara vur. İlk vuruşla bir tur başlar. Bir tur bitince çaldıkların tekrarlanır. Diğer sesi farklı bir katmana atarsan ikisini ayrı işleyebilirsin. Örneğin Davul&#39;daki kahkahanın tekrarlarını artırırken Melodi&#39;deki konuşmayı temiz bırakabilirsin. Şu an yalnızca kendi atadığın sesler duyulur. Hazır setler görsel örnektir.</p>
+<p><strong>Efektleri gör ve ayarla.</strong> Katman adını seç. Sağ alttaki liste o katmanın efektlerini sırayla gösterir. + Efekt ekle ile yankı, filtre, tekrar, bas, tiz ve radyo arasından seçebilirsin. Sürgü miktarı ayarlar. Güç düğmesi tek efekti kapatır. Oklar sırayı değiştirir, çarpı efekti listeden kaldırır. Efektsiz ile bütün zinciri geçici olarak kapatıp karşılaştırabilirsin. Bunlar yerleşik deneme efektleri. Katalogdaki harici eklentiler henüz bağlı değil.</p>
+<p><strong>Izgara dışında çal.</strong> Klavye ve fare girişlerinin zamanları 16 kutudan bağımsız tutulur. Döngü duruyorsa ilk vuruş başlangıcı belirler. Çalarken Kaydet&#39;e basarsan tur başa dönmez. Kutular en yakın adımı özetler, küçük dik işaretler ise vuruşun tur içindeki konumunu gösterir. Aynı kutuya denk gelen iki vuruş ayrı ayrı saklanır.</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Zamanlama</th>
+<th>Çizginin 30 ms sonrasına bastığında</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Serbest</td>
+<td>30 ms geç kalır, doğal çalım korunur.</td>
+</tr>
+<tr>
+<td>Hafif</td>
+<td>Aradaki fark yarıya iner ve vuruş 15 ms geç çalar.</td>
+</tr>
+<tr>
+<td>Tam</td>
+<td>Vuruş en yakın çizgiye taşınır.</td>
+</tr>
+</tbody></table></div>
+<p>Her katmanın zamanlaması ayrıdır. Ortadaki çizgi en yakın adımı temsil eder. Çizginin solu erken, sağı geçtir. Serbest&#39;e dönünce orijinal zamanlama geri gelir. Canlı tuşlar bekletilmez. Düzeltme sonraki tekrara uygulanır.</p>
+<p><strong>Dosya sınırı.</strong> Bu denemede 40 MB&#39;a kadar yerel dosyalar seçilebilir. Dosyalar ve kesim seçimleri yalnızca açık sayfada kalır. Yenileyince sesleri tekrar ataman gerekir. Çalışma sekmelerini değiştirmek sesleri silmez. Henüz WAV çıktısı veya sesleri içeren proje yedeği yok.</p>
+<blockquote><strong>Buradan sonrası ürün hedeflerini anlatıyor.</strong> Hazır ses setleri, tam proje yedeği ve WAV çıktısı henüz geliştirme aşamasına gelmedi.</blockquote><h2>İlk dakika için hedef</h2>
+<ol>
+<li><strong>Tuşları dene.</strong> Uygulama hazır bir davul setiyle açılır. Kayıt alanı boştur. Z ile tok bir davul, X ile trampet, C ile alkış duyarsın. Tuşa basınca altta sesin kısa açıklaması çıkar.</li>
+<li><strong>Bir tur kaydet.</strong> Kaydet&#39;e basınca uygulama ilk vuruşunu bekler. Dört vuruşluk turu üstteki çubuktan takip edersin. Tur sona erince kayıt kendiliğinden kapanır, çaldığın ritim dönmeye devam eder.</li>
+<li><strong>Üstüne bir şey çal.</strong> Bas&#39;a geçince aynı tuşlarla bas seslerini denersin. Davulun çalmaya devam eder. Beğendiğinde yeniden Kaydet&#39;e basarsın. Yeni kayıt sıradaki turun başında başlar. Aynı katmana geri dönüp üstüne de çalabilirsin.</li>
+<li><strong>İstediğin kadar değiştir.</strong> Geri al son eklediğin turu kaldırır. Bir katmanı silmeden susturabilir, sesini kısabilir veya yalnızca ona yankı ekleyebilirsin.</li>
+<li><strong>Sakla.</strong> Projeyi yeniden düzenleyebilmek için kaydedersin. Birine dinletmek için de çaldığın performansı WAV dosyası olarak alırsın.</li>
+</ol>
+<h2>Paralel çalışma ve geri dönüş</h2>
+<p><strong>Öncelik, yeni bir fikri denerken önceki çalışmaya dönebilmek.</strong> Bir parça içindeki A ve B bölümleri aynı projeye aittir. Çalışma sekmelerine ise birbirinden bağımsız projeler koyabilirsin.</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>İşlem</th>
+<th>Ne olur?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Yeni</strong></td>
+<td>Boş bir sekme açılır. Önceki çalışma kendi adıyla açık kalır.</td>
+</tr>
+<tr>
+<td><strong>Kopyada dene</strong></td>
+<td>O anki fikrin ayrı bir kopyası açılır. Tempo, katmanlar, ses seti, efekt ayarları ve sessize alınan kanallar kopyalanır. İki çalışma daha sonra birbirini değiştirmez.</td>
+</tr>
+<tr>
+<td><strong>Kalem</strong></td>
+<td>“İlk fikir” ve “Daha hızlı deneme” gibi ayırt edici adlar verebilirsin.</td>
+</tr>
+<tr>
+<td><strong>Sekme değiştir</strong></td>
+<td>Devam eden turun o ana kadar girdiğin vuruşları korunur. Kayıt ve çalma durur. Aynı anda yalnızca seçili sekme çalışır.</td>
+</tr>
+<tr>
+<td><strong>Geri al</strong></td>
+<td>Yalnızca o sekmedeki son kayıt turunu geri alır. Yeni kopyanın geçmişi, kopyalandığı andan başlar.</td>
+</tr>
+<tr>
+<td><strong>Sekmeyi kapat</strong></td>
+<td>Çalışma Kapalılar listesine gider. Listeden seçince aynı hâliyle geri açılır.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Yerel taslakta</strong> tuş girişleri, zamanlamalar, efekt sıraları, görünüm ve ayarlar aynı tarayıcıda, aynı sayfa için saklanır. Kapalılar dahil 24 çalışma ve ayrıca toplam kayıt boyutu sınırı vardır. Sınıra gelince önceki kayıt korunur. Saklama başarısızsa uyarı görünür. Özel pencere kapanırsa veya tarayıcı verileri temizlenirse yerel taslaklar kaybolabilir. Kendi seslerinin dosyaları taslak kaydına dahil değildir.</p>
+<p><strong>Sesli sürüm için gereksinim</strong> — İlk ses kaydıyla birlikte proje başına otomatik kayıt, kurtarma geçmişi ve dosyaya yedekleme bulunmalı. Yeni kayıt doğrulanana kadar önceki sağlam sürüm korunmalı. Eski bir sürüm ayrı sekmeye açılmalı. Yedeğe kullanılan kişisel sesler, efekt sırası ve eklenti ayarları da girmeli. Bir sesin kopyada kesilmesi başka projelerin kullandığı özgün kaydı değiştirmemeli.</p>
+<p><strong>Kontrol deneyi</strong> — Davulu kaydet, kopya oluştur, yalnızca kopyanın hızını ve yankısını değiştir. Boş bir üçüncü çalışma aç. Kopyayı kapatıp sayfayı yenile. İlk çalışmanın ses ayarları aynı kalmalı ve Kapalılar listesindeki kopya kendi değişiklikleriyle açılmalı.</p>
+<h2>Sesler ve çalma özgürlüğü</h2>
+<p>İlk sürüm için dört başlangıç seti öneriyorum. Set değiştirince kick hep Z&#39;de, trampet hep X&#39;te kalır. Kaydettiğin katmanların sesi sen değiştirmedikçe korunur.</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Ses seti</th>
+<th>Deneyebileceğin sesler</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Akustik</td>
+<td>Canlı davul, bas gitar, piyano</td>
+</tr>
+<tr>
+<td>Elektronik</td>
+<td>Keskin davul, elektronik bas, parlak tuşlu sesler</td>
+</tr>
+<tr>
+<td>808</td>
+<td>Uzun bas, tok vuruşlar, kısa ziller</td>
+</tr>
+<tr>
+<td>Lo-fi</td>
+<td>Yumuşak davul, sıcak piyano, plak dokusu</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>Tek sesler ve looplar ayrı durur.</strong> Tek ses, tuşa her bastığında bir kez çalar. Loop, kısa bir kaydı tekrarlar. Hazır loopları kullanmak tamamen isteğe bağlıdır.</li>
+<li><strong>Sesleri karıştırabilirsin.</strong> Bir setten davul, diğerinden bas seçebilirsin. Kendi ses dosyanı bir tuşa sürükleyip başlangıç ve bitişini belirleyebilirsin.</li>
+<li><strong>Yardımlar kapatılabilir.</strong> Zamanlama ilk açılışta serbesttir. Hafif veya tam düzeltmeyi katman başına açarsın. Enstrümanlar eklendiğinde uyumlu nota seçimi de isteğe bağlı olacak.</li>
+<li><strong>Turu uzatabilirsin.</strong> Dört vuruş kısa gelirse sekiz veya on altı vuruşa geçebilirsin. Kısa davul kaydı uzun melodinin altında tekrar eder.</li>
+<li><strong>Kütüphane için seçim ölçütü.</strong> Hazır sesleri henüz seçmedik. Uygulamayla birlikte dağıtılabilen sesler kullanılacak. Her sesin kaynağı ve kullanım koşulları kaydedilecek.</li>
+</ul>
+<h2>Tek ekran, iki tema</h2>
+<p>TetOS 4.1 varsayılan görünüm. Mor robotlu zemin, açık gri kabartmalı tuşlar, seçili öğelerde kırmızı ve turun süresini gösteren matkap desenli çubuk kullanılır. AVE Koyu&#39;da aynı yerleşim koyu gri yüzeylere ve bloklu ilerleme çubuğuna geçer. Sağ üstteki <strong>Vurgu rengi</strong> seçili tuşların, ses dalgasının, ilerleme çubuğunun ve ayarların rengini birlikte değiştirir. İlk renk turkuazdır. Yanındaki ok varsayılan rengi geri getirir. Çok koyu renklerde küçük işaretler ve yazılar okunabilmesi için açılır.</p>
+<p>Ana ekranda çalma tuşları, kayıt, hız ve katmanlar görünür. Ses kütüphanesi, ayrıntılı düzenleme ve dışa aktarma gerektiğinde açılır. Klavye ve fare yeterlidir. Mikrofon yalnızca kendi sesini kaydetmek istediğinde gerekir.</p>
+<p><strong>Izgara ve Dalga</strong> aynı alanı paylaşır. Solda kareye yakın 16 tuş kalır. Sağda her satır bir katmanı, her dörtlü grup bir vuruşu gösterir. Dört vuruşluk turda 16 adım vardır. Seçtiğin tuşun kaydedildiği adımlar büyük renkli kutularla, diğer sesler küçük işaretlerle görünür. Aynı adımda başka bir tuş da kayıtlıysa renkli kutunun ortasında nokta vardır. Çalma sırasında konum işareti adımlar boyunca ilerler.</p>
+<p><strong>Odak</strong> — Izgara ilk aşamada yalnızca gösterim içindir. Izgaraya bakarken yanlışlıkla vuruş silemezsin. Ayrıntılı düzenleme ayrı bir işlem olacak. Dalga görünümü aynı kaydı daha toplu gösterir. Ekrana ikinci bir çizelge eklenmez.</p>
+<p><strong>Görsel dil</strong> — Üst sıradaki bölmeli gösterge ve çapraz taralı sürgüler eski masaüstü ses cihazlarından esinlenir. Üst gösterge hâlâ temsilidir. İleride gerçek çıkışı gösterecek. AVE Koyu&#39;da seçtiğin vurgu rengi göstergeye, sürgülere ve ızgaraya birlikte yansır.</p>
+<h2>Bir döngüden parçaya geçiş için öneriler</h2>
+<p>Şu anki taslakta çalışmalar arasında geçiş yapabilir, kendi seslerini çalabilir ve girdiğin vuruşları görebilirsin. İlk tam sürümde aşağıdaki üç işi yapabilmek, çok sayıda efekt eklemekten daha öncelikli olmalı.</p>
+<ol>
+<li><strong>Tek vuruşu düzelt.</strong> Davul kaydını açtığında her ses ayrı bir satırda, zaman ise 16 kutuda görünsün. Tıklayarak bir vuruş ekle veya çıkar. Bir vuruşu sürükleyerek taşı, sesini yumuşat. Diğer vuruşların zamanlaması değişmesin.</li>
+<li><strong>Bir fikrin farklı hâllerini sakla.</strong> Beğendiğin döngüyü A olarak bırakıp B&#39;ye kopyala. B&#39;de bası ekle, C&#39;de davulu değiştir. Bir bölümü seçtiğinde o anki tur bitsin, ardından yeni bölüm başlasın. Önceki bölüme her an geri dönebil.</li>
+<li><strong>Çaldığın geçişleri kaydet.</strong> Girişten ana bölüme geçerken bir katmanı sustur, filtreyi aç, sonra ritmi geri getir. Performans kaydı bu hareketleri de saklasın. Sonradan tekrar dinleyebil ve tek bir ses dosyası olarak paylaşabil.</li>
+</ol>
+<p><strong>İlk kullanım deneyi</strong> — Rehber açmadan 10 dakika içinde davul ve bas çal, bir hatayı düzelt ve iki farklı bölümden oluşan 30 saniyelik bir kayıt al. Bu bir tasarım hedefi. Sesli sürümle henüz sınanmadı.</p>
+<h2>Miks ve son ses ayarı</h2>
+<p><strong>Miks</strong>, seslerin birbirini örtmemesi için aralarındaki dengeyi kurmaktır. Örneğin bas davulu bastırıyorsa yalnızca bası kısarsın. Ana ekranda ses, yankı ve filtre elinin altında kalır. Daha fazlası için seçili katmanın Efekt Stüdyosu açılır.</p>
+<p><strong>Mastering</strong>, bitmiş parçayı dinlenmeye ve paylaşılmaya hazırlama aşamasıdır. İlk sürümde ana ses göstergesi, ani yüksek seviyeleri sınırlayan bir koruma ve dışa aktarmadan önce dinleme olacak. Ayrıntılı mastering araçlarını daha sonra değerlendiririz.</p>
+<h2>Efekt Stüdyosu ve eklentiler</h2>
+<p>AVE&#39;nin çizim uygulamasındaki G’MIC düzenini sese uyarlayacağız. Kütüphane yeni efekt ve enstrüman paketlerine açık olacak. Yeni bir paket eklendiğinde ana çalma ekranı aynı kalacak. <a href="Eklenti-katalogu.html">Türkçe eklenti adayları kataloğunu aç</a>.</p>
+<h3>Nasıl kullanacaksın?</h3>
+<ol>
+<li>Bir tuşu, davul gibi bir katmanı veya parçanın tamamını seç. Örneğin sadece trampete yankı eklemek istersen kick aynı kalsın.</li>
+<li><strong>Efekt Stüdyosu</strong> içinde sesin nasıl olmasını istediğini yaz. “Eski kaset”, “boğuk”, “uzay”, “daha geniş” gibi ifadelerle teknik adları bilmeden arayabil. Bankalar, kategoriler, yıldızlı favoriler ve son kullanılanlar ayrı erişilebilir olsun.</li>
+<li>Döngü çalarken bir efekti geçici olarak dinle. <strong>Önce / Sonra</strong> ile aynı bölümü efekt kapalı ve açık dinle. Vazgeçince eski ses geri gelsin. Yeni bir efekt denemek asıl kaydı değiştirmesin.</li>
+<li><strong>Zincire ekle</strong> ile efektleri üst üste uygula. Örneğin önce sesi biraz kirlet, sonra tekrar ekle, en sona küçük bir oda yankısı koy. Sırayı değiştir, tek bir efekti kapat veya etkisini azalt. Beğendiğin düzeni adlandırıp başka bir projede kullan.</li>
+<li><strong>Enstrümanlar</strong> bölümündeki eklentiler tuşlarla çalınan ses kaynağı olur. MIDI araçları nota komutlarıyla çalışır. Bunlar ses efektlerinden ayrı listelenir.</li>
+</ol>
+<h3>İlk ses bankaları</h3>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>İstediğin sonuç</th>
+<th>Denenecek araçlar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Küçük oda, salon, uzay</td>
+<td>Oda ve salon yankısı, uzun parlak yankı</td>
+</tr>
+<tr>
+<td>Ritmik tekrar</td>
+<td>Gecikme, sağdan sola tekrar, kısa takılma</td>
+</tr>
+<tr>
+<td>Boğuk, parlak, tok</td>
+<td>Filtreler, bas ve tiz ayarı, ekolayzır</td>
+</tr>
+<tr>
+<td>Kirli, sert, eski kaset</td>
+<td>Doygunluk, distorsiyon, bit derinliği düşürme, bant dalgalanması</td>
+</tr>
+<tr>
+<td>Dalgalı, geniş, hareketli</td>
+<td>Chorus, flanger, phaser, tremolo, stereo genişliği</td>
+</tr>
+<tr>
+<td>İnce, kalın, ters</td>
+<td>Perde değiştirme, oktav, ters çalma</td>
+</tr>
+<tr>
+<td>Dengeli ve temiz</td>
+<td>Kompresör, gürültü kapısı, çıkış sınırlayıcı, seviye göstergesi</td>
+</tr>
+<tr>
+<td>Tuşlardan yeni sesler</td>
+<td>Davul örnekleyici, bas ve melodi sentezleyicileri, SoundFont çalıcı</td>
+</tr>
+</tbody></table></div>
+<h3>Hangi eklentiler çalışabilir?</h3>
+<ul>
+<li><strong>Yerleşik banka.</strong> Temel efektler ilk açılışta hazır olacak. Tarayıcıdaki ses işleme için <a href="https://developer.mozilla.org/en-US/docs/Web/API/AudioWorklet">Web Audio ve AudioWorklet</a> değerlendirilecek. Efektin adı, ayarları, varsayılan değerleri ve sürümü bir katalog kaydıyla tanımlanacak.</li>
+<li><strong>Web eklentileri.</strong> Öncelik <a href="https://www.webaudiomodules.com/docs/intro/">Web Audio Modules 2</a> uyumlu efekt ve enstrümanlar. <a href="https://www.webaudiomodules.com/community/plugins.json">WAM topluluk dizinindeki</a> 58 kayıttan dört video aracını çıkardık. Türkçe listede 38 efekt ve yardımcı araç, 5 enstrüman, 8 MIDI aracı ve 3 modülasyon aracı var. Bunlar yalnızca aday. Kurulum, lisans ve uyumluluk henüz doğrulanmadı. Sayılar uygulamanın destekleyeceği toplamı sınırlamaz.</li>
+<li><strong>Yeni efekt paketleri.</strong> <a href="https://faustlibraries.grame.fr/libs/">Faust kütüphanelerindeki</a> uygun ses işleme bileşenleri, gerekirse <a href="https://www.webaudiomodules.com/docs/usage/generate-with-faustide/">web eklentisi olarak hazırlanabilir</a>. Her paket için kullanım ve dağıtım koşulları ayrı incelenecek.</li>
+<li><strong>Bilgisayara kurulan eklentiler.</strong> Windows için <a href="https://steinbergmedia.github.io/vst3_dev_portal/pages/Technical%2BDocumentation/VST%2BModule%2BArchitecture/Index.html">VST3 modülleri</a> yerel bir yükleyici uygulama gerektirir. Web sürümünde doğrudan açılmaz. Daha sonra isteğe bağlı bir masaüstü bileşeni değerlendirilecek. Temel çalma işlevleri buna bağlı olmayacak.</li>
+</ul>
+<h3>Bir eklentiyi hazır saymadan önce</h3>
+<ul>
+<li>Katalogda kimlik, sürüm, kaynak, lisans, Türkçe açıklama ve kullanılabileceği yerler kayıtlı olsun. İsimleri benzer olsa bile farklı eklentilerin ayarları karışmasın.</li>
+<li>Başlangıçta yalnızca katalog ve temel sesler yüklensin. Ek paketleri kullanıcı seçsin. Projeden gelen bilinmeyen bir eklenti kendiliğinden indirilip çalıştırılmasın.</li>
+<li>Kendi döngünle açma, kapama, sıralama, gecikme, ayarları kaydedip yeniden açma ve WAV çıktısında aynı sonucu alma denensin. Yalnızca doğrulanan işlevler kullanılabilir olarak gösterilsin.</li>
+<li>Arkadaşında eklenti eksikse proje yine açılsın. Eksik eklentinin yeri ve ayarları korunsun. İstenirse efektli katmanın ses kopyası projeye eklensin. Böylece eklenti dosyasını paylaşmadan sonucu dinletebilirsin.</li>
+</ul>
+<h2>Geliştirme sırası</h2>
+<ol>
+<li><strong>Çalma hissi ve kayıt güvenliği.</strong> Tuş tepkisini, ritmin tekrarda kaymamasını ve aynı anda birkaç ses çalmayı dene. Yeni sekme, bağımsız kopya, otomatik kayıt, kurtarma ve proje yedeğini ilk aşamada gerçek sesle doğrula.</li>
+<li><strong>Efekt altyapısı.</strong> İlk yerleşik efektleri de eklentilerle aynı zincir üzerinden çalıştır. Bir harici web efekti ve bir web enstrümanıyla baştan sona deneme yap. Sonuçları doğrulamadan kütüphaneyi büyütme.</li>
+<li><strong>Kendi parçanı kurma.</strong> Bas, melodi, hazır looplar, kendi sesini ekleme, katman ayarları, efekt bankaları ve kapatılabilir ritim yardımlarını ekle.</li>
+<li><strong>Paylaşma.</strong> WAV çıktısını tamamla. Taşınabilir yedeği ikinci bir bilgisayarda açarak eklediğin seslerin ve efekt ayarlarının korunduğunu dene.</li>
+</ol>
+<p>Sonraki sürümlerde mikrofon kaydı, bir sesi dilimleyip tuşlara dağıtma, giriş ve nakarat arasında canlı geçiş, son çaldıklarını geri getirme ve MIDI cihazı desteği değerlendirilebilir. Çift parçalı DJ masası ilk sürümün dışında.</p>
+<footer><a href="BASLA.html">← Tasarım arşivine dön</a><a href="AVE-Loop-plan.md" download>Metni indir · AVE-Loop-plan.md</a></footer></article>
+<article id="devam"><h1>AVE Loop&#39;a yeniden başlarken</h1>
+<p><a href="BASLA.html">Arşive dön</a> · <a href="#kilavuz">Kullanım kılavuzu</a> · <a href="#gelisim">Tasarımın gelişimi</a> · <a href="#plan">Ürün planı</a></p>
+<h2>İlk beş dakika</h2>
+<ol>
+<li><strong>BASLA.html</strong> dosyasını aç. Solda ilk tasarımdan bugüne kadar beş stüdyo, ayrıca iki katalog var. Sağda aynı ekranı iki temada incele. Görselin üzerine tıklayınca tam boy açılır.</li>
+<li><strong>Stüdyoyu aç</strong> ile güncel denemeye geç. Bu dosyayı her seferinde aynı tarayıcıda, aynı konumdan aç. Arşivdeki sürümlerin kendi taslak alanları var.</li>
+<li><strong>Yeni</strong> ile boş bir fikir aç. Z&#39;ye kısa bir ses ata. Kayda girip Z&#39;ye iki kez bas. Tur dönünce <strong>Kopyada dene</strong> ile ikinci bir sürüm aç. Yalnızca kopyaya yankı ekle ve ilk sekmeye dön. İlk fikrin aynı kalması bu projenin en önemli ölçütü.</li>
+</ol>
+<p><strong>Bugünkü sınır</strong> — Özel sesler ve kesim noktaları yalnızca sayfa açıkken korunuyor. Kaynak seslerini sakla. Sekmeler ve ayarlar tarayıcıda tutuluyor. Proje klasörünü kopyalamak veya arşivi açmak kişisel oturumunu taşımaz. Hazır setler sessiz. Dışa aktarma henüz yok.</p>
+<h2>Yeni bir sohbete yapıştırabileceğin mesaj</h2>
+<blockquote>
+<p>Masaüstü/Projeler/AVE-Loop klasöründeki README.md, GELISIM.md, DEVAM.md ve AVE-Loop-plan.md dosyalarını oku. BASLA.html üzerinden tasarım geçmişini incele. Mevcut arşivi ve kullanıcı taslaklarını koru. İlk iş olarak bir projeyi kendi seslerim, kesim noktalarım ve efektlerimle kaydedip yeniden açabilmemi sağla. Kopyada yaptığım değişiklikler ilk fikrimi etkilemesin. Bunu iki sekmeyle ve bir yedeği geri yükleyerek doğrula. Web ile devam edelim. Müzik üretimini ben yapacağım. TetOS ve tek vurgu renkli AVE Koyu görünümlerini koru.</p>
+</blockquote>
+<h2>İlk geliştirme işi</h2>
+<p>Kullanıcının bir kahkahanın iki ayrı bölümünü iki tuşa atıp ertesi gün aynı kaydı dinleyebilmesi hedefleniyor.</p>
+<ul>
+<li><strong>Otomatik kayıt.</strong> Önce yerel proje deposu için küçük bir deneme yap. Önerilen başlangıç IndexedDB. Ses dosyasını bir kez, her tuşun başlangıç ve bitişini ayrı tut. Proje ve sürüm kimlikleri kullan. Kopya, ses dosyasını paylaşsa bile kendi kesimlerini ve ayarlarını taşısın.</li>
+<li><strong>Güvenli geri dönüş.</strong> Yeni sürüm bütünüyle yazılmadan son sağlam kaydı kaldırma. Alan dolarsa kullanıcıya hangi değişikliğin saklanamadığını söyle. Eski bir pencere güncel kaydın üzerine yazmasın. Eski taslaklar için geçiş yolu tasarla.</li>
+<li><strong>Taşınabilir yedek.</strong> Bir proje dosyasında kullanılan sesler, kesim noktaları, vuruşların özgün zamanları, tempo, katmanlar ve efekt zinciri bulunsun. Yedeği geri yüklemek ayrı bir sekme açsın. WAV, parçayı dinletmek içindir. Proje yedeği düzenlemeye devam etmek içindir.</li>
+</ul>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Kontrol</th>
+<th>Başarılı sonuç</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A&#39;da Z ve X&#39;e aynı kaydın ayrı kısımlarını ata. B&#39;yi A&#39;dan kopyala.</td>
+<td>İkisi de aynı vuruşlarla çalar.</td>
+</tr>
+<tr>
+<td>B&#39;de yalnızca Z&#39;nin başlangıcını, hızı ve efekti değiştir.</td>
+<td>A&#39;nın kesimi ve ayarları değişmez.</td>
+</tr>
+<tr>
+<td>B&#39;yi kapat, sayfayı yenile, Kapalılar&#39;dan B&#39;yi aç.</td>
+<td>A ve B kendilerine ait seslerle çalar.</td>
+</tr>
+<tr>
+<td>B&#39;nin yedeğini boş bir tarayıcı profiline al.</td>
+<td>Kaynak dosyayı tekrar seçmeden çalar.</td>
+</tr>
+<tr>
+<td>Bozuk yedek veya dolu depoyu dene.</td>
+<td>Anlaşılır uyarı çıkar ve son sağlam proje geri açılır.</td>
+</tr>
+</tbody></table></div>
+<p>Ardından hazır davul seslerini, bir harici web efektini ve WAV çıkışını sırayla dene. Hazır seslerin kaynağını ve uygulamayla dağıtım iznini kaydet. Katalogdaki 54 araç aday aşamasında. Ana ekranda önce çalma, sonra ayrıntılı düzenleme var.</p>
+<h2>Teknik harita</h2>
+<ul>
+<li><a href="Kaynak/ave-loop.html">Kaynak/ave-loop.html</a> düzenlenebilir HTML, CSS ve JavaScript parçası. <a href="AVE-Loop.html">AVE-Loop.html</a> ise bu parçayı kendi içinde taşıyan bağımsız tarayıcı önizlemesi. Kaynağı değiştirmek önizlemeyi otomatik güncellemez. Ana dosyayı ve yolunu koruyup yeni geliştirmeyi ayrı bir kopyada başlat.</li>
+<li><strong>Kayıt ve zamanlama.</strong> Her tur dört vuruş ve 16 adım. Her katmanda <code>data</code> ızgara özetini, <code>events</code> tek tek basışları tutar. Her adımın 4096 alt konumu var. <code>encodeHit</code> zaman ile tuşu tek sayıda saklar. <code>placed</code> özgün değeri değiştirmeden seçili düzeltmeyi uygular. <code>pulse</code> yaklaşık 38 ms ileriye bakarak sesi planlar.</li>
+<li><strong>Ses ve efekt.</strong> Web Audio ile çözülen dosya, <code>sourceMap</code> içinde çalışma ve tuşla ilişkili bir <code>AudioBuffer</code> olarak tutuluyor. <code>start</code> ve <code>end</code> saniye cinsinden. <code>audition</code> seçili bölümü çalar. <code>rebuild</code> katmanın efekt sırasını kurar. Yeni kayıt sistemi bu verileri de kapsamalı.</li>
+<li><strong>Mevcut saklama.</strong> <code>remember</code>, <code>save</code> ve <code>restore</code> taslakları yönetir. Bağımsız önizleme <code>setWidgetState</code> çağrılarını tarayıcının yerel deposuna yönlendirir. Anahtar dosya yolunu ve sorgu dizesini içerir. En fazla 24 çalışma ve toplam 16 KiB sınırı bu önizlemeye ait. Sesler bu veriye girmez. İkinci pencerenin daha yeni kaydın üzerine yazmasını engelleyen kontrol dış HTML&#39;de bulunur.</li>
+<li><strong>Arşiv.</strong> <code>Tasarim-Arsivi</code> içindeki 01–05 dosyaları açılabilir stüdyo kopyalarıdır. Aynı klasörün <code>Kaynak</code> altındaki karşılıkları düzenlenebilir parçalardır. 06 ve 07 kendi başlarına çalışan kataloglardır. <code>Gorunumler</code> içinde iki temada 20 PNG bulunur. Örnek oturumlarla alınan bu görseller tasarım karşılaştırması içindir.</li>
+</ul>
+<h2>Geliştirici kontrolleri</h2>
+<p>Normal kullanım için kurulum yok. Otomatik testler için Node.js, Playwright ve Windows&#39;ta Brave gerekir. Bu bilgisayarda Playwright, Codex&#39;in Node modülleri arasında bulunuyor. Proje klasöründeki PowerShell&#39;de şu komutlar çalıştırılabilir.</p>
+<pre><code class="language-powershell">$env:NODE_PATH = Join-Path $env:USERPROFILE &#39;.cache\codex-runtimes\codex-primary-runtime\dependencies\node\node_modules&#39;
+$env:SKIPIMG = &#39;1&#39;
+node .\Dogrulama\test-parallel.cjs .
+node .\Dogrulama\test-grid.cjs .
+node .\Dogrulama\tone-test.cjs . .\Kaynak\ave-loop.html
+node .\Dogrulama\sound-test.cjs .
+node .\Dogrulama\checkGallery.cjs .
+</code></pre>
+<p>Testler geçici tarayıcı profillerinde çalışır. Ses testi kendi kısa test verisini oluşturur. Bugün sayfa yenilenince özel sesin geri gelmemesini doğrular. Kalıcı ses kaydı eklendiğinde bu beklentiyi yeni kabul ölçütlerine göre değiştir.</p>
+<p><strong>Notları güncellemek için</strong> önce ilgili Markdown dosyasını düzenle. Yukarıdaki Node ortamında <code>node .\Dogrulama\build-notes.cjs .</code> komutu altı belgeyi <code>marked</code> ile birleştirip tarayıcıda okunan <code>Notlar.html</code> dosyasını yeniler. Ardından <code>checkGallery.cjs</code> ile bağlantıları ve iki temadaki görüntüleri kontrol et.</p>
+<footer><a href="BASLA.html">← Tasarım arşivine dön</a><a href="DEVAM.md" download>Metni indir · DEVAM.md</a></footer></article>
+<article id="tema"><h1>AVE tasarım rehberi</h1>
+<p>24 Aralık 2026 araştırmasından çıkan kurallar. Yeni tema çizerken ve bir temayı uygulamaya eklerken bu listeye bakılır.
+&quot;Kural&quot; diye yazılanlar kaynaklıdır; &quot;AVE kararı&quot; diye yazılanlar bu projeler için bizim seçimimizdir.</p>
+<h2>1. Renk ve okunaklılık</h2>
+<ul>
+<li><strong>Kural:</strong> Normal yazı ile zemini arasındaki karşıtlık en az 4,5:1, büyük yazıda 3:1 olmalı. <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">W3C yazı karşıtlığı</a></li>
+<li><strong>Kural:</strong> Düğme ve kutu kenarı, işaret ve ilerleme çubuğu gibi tanınması gereken parçalar yanındaki renkle en az 3:1 ister. <a href="https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html">W3C yazı dışı karşıtlık</a></li>
+<li><strong>Kural:</strong> Durum yalnızca renkle anlatılmaz. Erkeklerin yaklaşık %8&#39;i kırmızı ile yeşili ayırmakta zorlanır. Yanına yazı ya da farklı bir şekil konur. <a href="https://learn.microsoft.com/en-us/windows/apps/design/signature-experiences/color">Microsoft renk</a></li>
+<li><strong>Kural:</strong> Vurgu rengi az kullanılır, tıklanabilir ya da seçili olanı gösterir. Sade ekranda en çok iki ana, iki yardımcı renk. <a href="https://www.nngroup.com/articles/visual-hierarchy-ux-definition/">NN/g görsel sıra</a></li>
+<li><strong>Kural:</strong> Görselleri eşitlerken Oklab renk uzayı kullanılır; parlaklığı bozmadan ton değiştirmekte eski yöntemlerden daha isabetlidir. <a href="https://bottosson.github.io/posts/oklab/">Oklab</a></li>
+<li><strong>AVE kararı:</strong> Hata rengi temanın vurgu renginden ayrı durur ve hep yazıyla gelir.</li>
+</ul>
+<h2>2. Açık ve koyu sürüm</h2>
+<ul>
+<li><strong>Kural:</strong> Küçük yazı çoğu insanda açık zeminde daha rahat okunur. Fark yazı küçüldükçe büyür ve insanlar bunu kendileri fark etmez. <a href="https://www.nngroup.com/articles/dark-mode/">NN/g koyu görünüm</a></li>
+<li><strong>Kural:</strong> Seçim kullanıcıya bırakılır. Bazı göz rahatsızlıklarında koyu zemin daha iyidir.</li>
+<li><strong>AVE kararı:</strong> Her temanın açık ve koyu sürümü olur. Koyu sürüm, renkleri ters çevirerek değil ayrıca ölçülerek yapılır.</li>
+</ul>
+<h2>3. Yazı</h2>
+<ul>
+<li><strong>Kural:</strong> Windows&#39;ta en küçük yazı 12 px normal ya da 14 px yarı kalın. Gövde 14, alt başlık 20, başlık 28 px. <a href="https://learn.microsoft.com/en-us/windows/apps/design/signature-experiences/typography">Microsoft yazı</a></li>
+<li><strong>Kural:</strong> Bir ekranda en çok üç yazı boyu, aynı anda en çok iki büyük öğe.</li>
+<li><strong>Kural:</strong> Satır 50-75 karakteri geçmez. <a href="https://baymard.com/blog/line-length-readability">Baymard satır uzunluğu</a> Microsoft Windows için 50-60 önerir.</li>
+<li><strong>AVE kararı:</strong> Karakterli yazı tipi yalnızca başlık ve sayılarda. Dosya adı, ayar ve hata düz yazı tipinde.</li>
+</ul>
+<h2>4. Fotoğraf ve desen</h2>
+<ul>
+<li><strong>Kural:</strong> Fotoğraf üstüne yazı gelecekse en kötü görselle sınanır. %30 siyah perde yetmeyebilir. <a href="https://www.nngroup.com/articles/text-over-images/">NN/g görsel üstü yazı</a></li>
+<li><strong>AVE kararı:</strong> Uygulama içinde yazı düz ve opak panelde durur. Desen ve fotoğraf yalnızca zeminde kalır.</li>
+<li><strong>Kural:</strong> Fotoğraf değerlendirirken çevresi nötr gri olur, çünkü çevredeki renk algıyı değiştirir. <a href="https://www.xritephoto.com/documents/literature/en/StandardViewingNTK_EN.pdf">X-Rite, ISO 3664 açıklaması</a> AVE Media&#39;da bu her temada geçerlidir.</li>
+</ul>
+<h2>5. Yerleşim ve düğmeler</h2>
+<ul>
+<li><strong>Kural:</strong> Tıklanan alan en az 24x24 px. <a href="https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/">W3C yenilikleri</a> <strong>AVE kararı:</strong> Ana düğmeler en az 38 px.</li>
+<li><strong>Kural:</strong> Tıklanabilir şey tıklanabilir görünür. Belirsiz düğmelerde insanlar sayfaya %22 daha uzun baktı. <a href="https://www.nngroup.com/articles/flat-ui-less-attention-cause-uncertainty/">NN/g düz tasarım</a></li>
+<li><strong>Kural:</strong> Önce boşlukla grupla, kutuyu az kullan. Düğmeler arası 8, bölümler arası 12, kenar ile yazı arası 16 px. <a href="https://learn.microsoft.com/en-us/windows/apps/design/basics/content-basics">Microsoft yerleşim</a></li>
+<li><strong>Kural:</strong> Sade ve tanıdık düzen ilk bakışta daha çok beğenilir. <a href="https://research.google/blog/users-love-simple-and-familiar-designs-why-websites-need-to-make-a-great-first-impression/">Google araştırması</a></li>
+<li><strong>AVE kararı:</strong> Tema düzeni değiştirmez. Karakter; renk, doku, çizim ve ilerleme çubuğundan gelir.</li>
+</ul>
+<h2>6. Hareket</h2>
+<ul>
+<li><strong>Kural:</strong> Küçük tepki yaklaşık 100 ms, pencere 200-300 ms, 500 ms üstü ağır gelir. Çıkış girişten kısa olur. <a href="https://www.nngroup.com/articles/animation-duration/">NN/g süre</a></li>
+<li><strong>Kural:</strong> Kendiliğinden başlayıp 5 saniyeden uzun süren hareket durdurulabilmeli. Saniyede üçten fazla parlama olmaz. <a href="https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html">W3C durdurma</a></li>
+<li><strong>Kural:</strong> Windows&#39;ta animasyonlar kapalıysa tema da durur. <a href="https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html">W3C hareket</a> Yiğit&#39;in bilgisayarında kapalı.</li>
+<li><strong>Kural:</strong> Hareket yalnızca konum ve saydamlıkla yapılırsa daha hafif çalışır. <a href="https://web.dev/articles/animations-overview">web.dev</a></li>
+<li><strong>AVE kararı:</strong> Boşta dönen süs yok. İlerleme çizimi yalnızca iş sürerken oynar.</li>
+</ul>
+<h2>7. Bekleme, hata ve onay</h2>
+<ul>
+<li><strong>Kural:</strong> 2-9 saniyelik işte dönen gösterge, 10 saniye ve üstünde yüzde gösterilir. <a href="https://www.nngroup.com/articles/progress-indicators/">NN/g ilerleme</a></li>
+<li><strong>Kural:</strong> Hata; ne olduğunu düz dille söyler ve ne yapılacağını önerir. <a href="https://www.nngroup.com/articles/ten-usability-heuristics/">NN/g on ilke</a></li>
+<li><strong>Kural:</strong> Onay penceresi yalnızca geri dönüşü zor işlerde çıkar, düğmesi işi söyler: &quot;Tamam&quot; değil &quot;Dosyayı sil&quot;. <a href="https://www.nngroup.com/articles/confirmation-dialog/">NN/g onay</a></li>
+</ul>
+<h2>8. Windows&#39;a özel</h2>
+<ul>
+<li><strong>Yazı netliği:</strong> Yazı opak zeminde durmazsa Windows&#39;un yazı keskinleştirmesi kapanabilir. <a href="https://web.dev/articles/antialiasing-101">web.dev yazı kenarları</a> AVE UI denemesinde opak öğeye verilen dış gölge de aynı sonucu verdi. AVE kararı: panelde dış gölge yok, derinlik kenar ve içe dönük gölgeyle verilir.</li>
+<li><strong>Yüksek karşıtlık:</strong> Windows bu kipte gölge ve geçişleri siler. Önemli bilgi yalnızca bunlarla verilmez. <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors">MDN</a></li>
+<li><strong>Ayarlar penceresi:</strong> Tek sütun, en çok 1000-1100 px, başlıklarla gruplu. Değişiklik onay düğmesi beklemeden uygulanır. <a href="https://learn.microsoft.com/en-us/windows/apps/design/app-settings/guidelines-for-app-settings">Microsoft ayarlar</a></li>
+</ul>
+<h2>9. Hava yaratmak</h2>
+<ul>
+<li><strong>Kural:</strong> Güzel görünen arayüzün küçük kusurları hoş görülür, büyükleri görülmez. &quot;Güzel olmuş&quot; sözü rahat kullanıldığını kanıtlamaz. <a href="https://www.nngroup.com/articles/aesthetic-usability-effect/">NN/g güzellik etkisi</a></li>
+<li><strong>Kural:</strong> Tanıdık bir mekândaki yapısal sapma tekinsizlik verir; insan bulunması çarpıtılmış kamusal iç mekânları daha az tekinsiz yapar. <a href="https://orca.cardiff.ac.uk/id/eprint/151790">Diel ve Lewis, 2022</a></li>
+<li><strong>AVE kararı:</strong> Backrooms havası boşluktan, bayat sarıdan ve durgun sudan gelir. Yazıyı bozarak ya da ekranı titreterek verilmez.</li>
+<li><strong>AVE kararı:</strong> Her temanın tek bir imzası olur: TetOS&#39;ta matkap, Ilık Havuz&#39;da su ve ördek.</li>
+</ul>
+<h2>Teslimden önce bakılacaklar</h2>
+<ol>
+<li>Yazı çiftleri 4,5:1, kenar ve çubuklar 3:1 ölçüldü mü, iki sürümde de?</li>
+<li>Gri tonda bakınca bitti, hata ve çalışıyor hâlâ ayrılıyor mu?</li>
+<li>En açık ve en koyu görselle yazılar okunuyor mu?</li>
+<li>Animasyon kapalıyken her şey anlaşılıyor mu?</li>
+<li>Dar pencerede taşma var mı, uzun dosya adı düzeni bozuyor mu?</li>
+<li>Klavyeyle gezerken seçili öğe görünüyor mu?</li>
+<li>Yazı keskin mi, opak panelde dış gölge var mı?</li>
+<li>Tema başka temaya sızıyor mu, uygulamanın kendi testleri geçiyor mu?</li>
+</ol>
+<h2>Bu araştırmanın sınırları</h2>
+<ul>
+<li>Hareketsiz ekranda animasyonun ne kadar güç harcadığına dair sağlam ölçüm bulunamadı; gerekirse kendimiz ölçmeliyiz.</li>
+<li>Boş ekran tasarımı için iyi bir kaynak çıkmadı.</li>
+<li>Yazı keskinliği kaynakları eski. Asıl dayanak AVE UI&#39;da yapılan deneme.</li>
+</ul>
+<footer><a href="BASLA.html">← Tasarım arşivine dön</a><a href="Temalar/Tasar%C4%B1m%20rehberi.md" download>Metni indir · Tasarım rehberi.md</a></footer></article></main>
+<script>
+function show(){
+ const page=[...document.querySelectorAll('article')].find(p=>'#'+p.id===location.hash)||document.querySelector('article')
+ for(const p of document.querySelectorAll('article'))p.hidden=p!==page
+ for(const a of document.querySelectorAll('nav a')){if(a.hash==='#'+page.id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+ document.title='AVE Loop · '+page.querySelector('h1').textContent
+ window.scrollTo(0,0)
+}
+addEventListener('hashchange',show);show();addEventListener('load',()=>window.scrollTo(0,0))
+</script></body></html>

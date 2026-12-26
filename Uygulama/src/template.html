@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>AVE Loop V1 · Canlı Döngü Stüdyosu</title>
+<style>
+/*__AVE_STYLES__*/
+</style>
+</head>
+<body>
+<div id="ave-loop-desk" lang="tr" data-look="tetos" aria-label="AVE Loop V1 canlı döngü stüdyosu">
+<svg class="a-wall" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <g id="ave-rbt" fill="none" stroke-width="1.3" stroke-linejoin="round">
+   <path d="M-18-11h36v22h-36zM0-11v-5M-18-3l-8 6.5 8 3M18-6l8-.5-8 7"/>
+   <circle cy="-18.5" r="2.5"/><circle cx="-28.5" cy="4" r="2.5"/><circle cx="28.5" cy="-7" r="2.5"/><circle cx="-8.5" cy="-3.5" r="4.5"/><circle cx="8.5" cy="-3.5" r="4.5"/>
+   <path d="M-13-3.5h9M4-3.5h9M-8.5-8v9M8.5-8v9M-7.5 11V5h15v6M-2.5 5v6M2.5 5v6"/>
+  </g>
+  <pattern id="ave-repeat" width="72" height="66" patternUnits="userSpaceOnUse">
+   <use href="#ave-rbt" stroke="#525289" transform="translate(36.8 35.8) rotate(-15)"/>
+   <use href="#ave-rbt" stroke="#7777b4" transform="translate(36 35) rotate(-15)"/>
+  </pattern>
+ </defs>
+ <rect width="100%" height="100%" fill="url(#ave-repeat)"/>
+</svg>
+
+<header class="a-menu">
+ <svg class="a-face" viewBox="0 0 64 64" aria-hidden="true"><path fill="#ba3b52" d="M4 9h56v46H4z"/><path fill="#d28198" d="M37 9C30.5 17.5 27 27 27 36h10.5c-2.5 6.5-2.5 13-.6 19H60V9z"/><path fill="#560916" d="M16 18h5v9h-5z"/><path d="M43 18h5v9h-5z"/><path fill="none" stroke="#111" stroke-width="4" d="M12 41.5c9.5 6.5 30.5 6.5 40 0M41.5 2.5C31.5 13 27 25 27 36h10.5c-3.5 9-3 17.5 2 25.5"/></svg>
+ <svg class="a-darklogo" viewBox="0 0 28 28" stroke="currentColor" stroke-width="3" fill="none" aria-hidden="true"><path d="M2 10v8m6-13v18m6-21v24m6-19v14m6-11v8"/></svg>
+ <b>AVE Loop</b><span class="a-micro">V1 <span class="a-draft-long">Stüdyo</span></span>
+ <span class="a-spacer"></span>
+ <button type="button" id="ave-toggle-guide" class="a-menubtn" aria-pressed="false"><svg class="a-symbol" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 14v-4M10 7h.01"/></svg><span>Rehber</span></button>
+ <button type="button" id="ave-toggle-xy" class="a-menubtn" aria-pressed="false"><svg class="a-symbol" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14"/><circle cx="12" cy="8" r="2" fill="currentColor"/></svg><span>XY Canlı</span></button>
+ <button type="button" id="ave-open-fx" class="a-menubtn"><svg class="a-symbol" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14M7 3v4M13 8v4M8 13v4"/></svg><span>Efekt Stüdyosu</span></button>
+ <button type="button" id="ave-open-export" class="a-menubtn"><svg class="a-symbol" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11M6 9l4 4 4-4M3 14v4h14v-4"/></svg><span>Yedek / WAV</span></button>
+ <div class="a-color">
+  <label for="ave-tone">Vurgu rengi</label>
+  <input id="ave-tone" type="color" aria-label="AVE Koyu vurgu rengi" value="#63dfca">
+  <button type="button" id="ave-default-tone" aria-label="Varsayılan turkuaz rengine dön"><svg class="a-symbol" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8a7 7 0 1 1 1 7M3 3v5h5"/></svg></button>
+ </div>
+ <label for="ave-look" class="a-theme-label">Tema</label>
+ <select id="ave-look" aria-label="Tema"><option value="tetos" selected>TetOS 4.1</option><option value="dark">AVE Koyu</option></select>
+</header>
+
+<main class="a-back">
+ <div class="a-window">
+  <div class="a-caption">Çalışmalarım</div>
+  <div class="a-content">
+   <div class="a-workbar">
+    <div class="a-tabs" role="group" aria-label="Açık çalışmalar"></div>
+    <div class="a-branches">
+     <button type="button" id="ave-new"><svg class="a-symbol" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>Yeni</button>
+     <button type="button" id="ave-copy"><svg class="a-symbol" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 6h11v12H6zM3 14H2V2h11v1"/></svg>Kopyada dene</button>
+     <select id="ave-closed" aria-label="Kapalı çalışmayı geri aç" hidden></select>
+    </div>
+    <div class="a-editor" hidden>
+     <label for="ave-title">Çalışmanın adı</label><input id="ave-title" class="a-in" type="text" maxlength="24" autocomplete="off">
+     <button id="ave-rename" type="button">Adı değiştir</button><button id="ave-cancel" type="button">Vazgeç</button>
+    </div>
+   </div>
+
+   <div class="a-warning" role="alert" hidden></div>
+
+   <div class="a-in a-guide" id="ave-guide" hidden>
+    <div class="a-row a-guide-head">
+     <b>İlk Parça Rehberi (müzik bilmeyenler için)</b>
+     <span class="a-micro">İpucu: BPM = tempo (hız), Kick = tok davul (Z), Akor = uyumlu 3 nota, Bölüm = şarkı parçası.</span>
+     <span class="a-spacer"></span>
+     <button type="button" id="ave-guide-close" class="a-mini-btn">Gizle</button>
+    </div>
+    <ol class="a-guide-steps" id="ave-guide-steps">
+     <li data-g="pad"><b>1.</b> Alttaki <b>Z</b> veya <b>X</b> tuşuna basıp bir ses duy.</li>
+     <li data-g="play"><b>2.</b> <b>Çal</b> ile hazır ritmi dinle; istersen <b>Ritim vur</b> ile hız ayarla.</li>
+     <li data-g="rec"><b>3.</b> <b>Kaydet</b>’e basıp bir tur vuruş ekle (veya <b>Son çaldığımı al</b>’a tıkla).</li>
+     <li data-g="chord"><b>4.</b> <b>Melodi</b> katmanına geç, <b>Akor kipi</b>ni açıp tek tuşla uyumlu akor çal.</li>
+     <li data-g="scene"><b>5.</b> Bölümü <b>+ Kopyala</b> ile B’ye çoğalt, <b>Parça Sırası</b>na ekleyip WAV indir.</li>
+    </ol>
+    <div class="a-shortcuts-box">
+     <b>Klavye Kısayolları:</b>
+     <code>Space</code> Çal/Dur · <code>Enter/K</code> Kaydet · <code>Backspace/Ctrl+Z</code> Geri al · <code>Esc</code> Sesi kes ·
+     <code>5-8</code> Katman · <code>M</code> Sustur · <code>T</code> Metronom · <code>G</code> Geri sayım · <code>P</code> Ritim vur ·
+     <code>B</code> Son çaldığımı al · <code>H</code> Akor · <code>,</code> Uzun tut · <code>L</code> Loop Tut · <code>[ ]</code> Ses seti · <code>9 0</code> Dizi ·
+     <code>- +</code> / <code>BPM Scroll</code> Hız (<code>Shift</code> ±5) · <code>Y</code> Efektsiz · <code>U</code> Izgara/Dalga ·
+     <code>I</code> XY · <code>O</code> Efekt Stüdyosu · <code>N</code> Adımlar · <code>J</code> Perf · <code>Ctrl+S</code> Yedek/WAV ·
+     <code>Alt+1..6</code> Bölüm · <code>? / F1</code> Rehber
+    </div>
+   </div>
+
+   <div class="a-top">
+    <div class="a-row a-actions">
+     <button type="button" id="ave-play" aria-pressed="false"><svg class="a-symbol" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M5 3l11 7-11 7z"/></svg>Çal</button>
+     <button type="button" class="a-lit" id="ave-rec" aria-pressed="false"><svg class="a-symbol" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="currentColor"/></svg><span>Kaydet</span></button>
+     <button type="button" id="ave-undo"><svg class="a-symbol" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3L2 9l6 5M3 9h8q6 0 6 7"/></svg>Geri al</button>
+     <button type="button" id="ave-cut" hidden>Sesi kes</button>
+    </div>
+    <div class="a-meterwrap">
+     <div class="a-in a-meter" id="ave-meter" role="img" aria-label="Canlı çıkış ses göstergesi"></div>
+     <span class="a-clipind" id="ave-clipind" aria-live="off" title="Tepe sınırlayıcı koruması">●</span>
+    </div>
+    <div class="a-controls-right">
+     <div class="a-kit"><label for="ave-kit">Ses seti</label><select id="ave-kit" aria-label="Ses seti"><option value="0">Akustik</option><option value="1">Elektronik</option><option value="2">808</option><option value="3">Lo-fi</option><option value="4">Synthwave</option><option value="5">Orkestra</option><option value="6">8-Bit</option><option value="7">Anadolu</option></select></div>
+     <div class="a-beats"><label for="ave-beats">Tur</label><select id="ave-beats" aria-label="Tur uzunluğu"><option value="4">4 vuruş</option><option value="8">8 vuruş</option><option value="16">16 vuruş</option></select></div>
+     <div class="a-speed" title="Fare tekerleği (scroll) ile hızı değiştir · Shift+tekerlek ±5 · Çift tıkla 96 BPM"><label for="ave-bpm">Hız</label><button type="button" id="ave-dec" aria-label="Yavaşlat">−</button><output id="ave-bpm">96 BPM</output><button type="button" id="ave-inc" aria-label="Hızlandır">+</button></div>
+    </div>
+   </div>
+
+   <div class="a-helperbar">
+    <button type="button" id="ave-metronome" class="a-mini-btn" aria-pressed="false" title="Çalarken tempo tıklaması duy (WAV çıktısına girmez)">Metronom</button>
+    <button type="button" id="ave-countin" class="a-mini-btn" aria-pressed="false" title="Kayda başlamadan 4 vuruş geri say">Geri sayım</button>
+    <button type="button" id="ave-tap" class="a-mini-btn" title="İstediğin hızda art arda tıklayarak tempo (BPM) belirle">Ritim vur</button>
+    <button type="button" id="ave-capture-recent" class="a-mini-btn" title="Kaydet kapalıyken son 60 sn içinde çaldığın tuşları katmana aktar">Son çaldığımı al</button>
+    <span class="a-micro" id="ave-countin-msg" aria-live="polite"></span>
+   </div>
+
+   <div class="a-scenebar">
+    <span class="a-micro a-scene-label"><b>Bölümler</b></span>
+    <div class="a-scenes" id="ave-scenes" role="group" aria-label="Bölüm seçimi"></div>
+    <button type="button" id="ave-scene-copy" class="a-mini-btn" title="Aktif bölümü yeni bölüme kopyala">+ Kopyala</button>
+    <span class="a-micro" id="ave-scene-status" aria-live="polite"></span>
+    <span class="a-spacer"></span>
+    <div class="a-perf" role="group" aria-label="Canlı performans kaydı">
+     <button type="button" id="ave-perf-rec" class="a-mini-btn" aria-pressed="false"><svg class="a-symbol" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="5" fill="currentColor"/></svg><span>Perf. Kaydet</span></button>
+     <button type="button" id="ave-perf-play" class="a-mini-btn" aria-pressed="false" disabled><svg class="a-symbol" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M6 4l10 6-10 6z"/></svg><span>Perf. Dinle</span></button>
+     <span class="a-micro" id="ave-perf-info"></span>
+    </div>
+   </div>
+
+   <div class="a-arrbar" id="ave-arr-bar">
+    <span class="a-micro"><b>Parça sırası</b></span>
+    <div class="a-arr-list" id="ave-arr-list" role="group" aria-label="Parça bölüm sırası"></div>
+    <button type="button" id="ave-arr-add" class="a-mini-btn" title="Aktif bölümü sıranın sonuna ekle">+ Sıraya ekle</button>
+    <button type="button" id="ave-arr-play" class="a-mini-btn" aria-pressed="false">Parçayı çal</button>
+    <button type="button" id="ave-arr-clear" class="a-mini-btn">Temizle</button>
+   </div>
+
+   <div class="a-in a-xypanel" id="ave-xy-panel" hidden>
+    <div class="a-xy-grid">
+     <canvas id="ave-xy-canvas" width="320" height="118" tabindex="0" aria-label="Canlı XY efekt alanı: yatay boğuk-parlak, dikey kuru-uzay"></canvas>
+     <div class="a-xy-side">
+      <div class="a-row">
+       <b>Canlı Efektler</b>
+       <span class="a-micro">Basılı tutunca uygulanır</span>
+      </div>
+      <div class="a-xy-btns">
+       <button type="button" id="ave-fx-muffle" aria-pressed="false">Boğuk</button>
+       <button type="button" id="ave-fx-stutter" aria-pressed="false">Takılma</button>
+       <button type="button" id="ave-fx-brake" aria-pressed="false">Fren</button>
+       <button type="button" id="ave-fx-roll" aria-pressed="false">Roll</button>
+      </div>
+      <div class="a-row">
+       <button type="button" id="ave-xy-lock" class="a-mini-btn" aria-pressed="false">XY Kilitle</button>
+       <button type="button" id="ave-xy-reset" class="a-mini-btn">Sıfırla</button>
+      </div>
+     </div>
+    </div>
+   </div>
+
+   <div class="a-cols">
+    <div class="a-left" aria-label="Çalma alanı">
+     <div class="a-row a-bankrow">
+      <div class="a-banks" role="group" aria-label="Ses grubu"></div>
+      <button id="ave-import" type="button" aria-expanded="false" aria-controls="ave-clip"><svg class="a-symbol" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V2M6 6l4-4 4 4M3 12v5h14v-5"/></svg>Ses ata</button>
+     </div>
+     <div class="a-row a-scalerow">
+      <label class="a-scale-label" for="ave-scale">Ton / Hava</label>
+      <select id="ave-scale" aria-label="Ton veya hava dizisi">
+       <option value="0">Duygusal (Minör Pent.)</option>
+       <option value="1">Neşeli (Majör Pent.)</option>
+       <option value="2">Gece / Gizemli (Minör)</option>
+       <option value="3">Lo-fi / Sıcak (Dorian)</option>
+       <option value="4">Hicaz / Doğu</option>
+       <option value="5">Serbest (Tüm notalar)</option>
+      </select>
+      <button type="button" id="ave-chord" class="a-mini-btn" aria-pressed="false" title="Melodi ve Bas katmanlarında tek tuşla uyumlu 3 sesli akor çal (H)">Akor kipi</button>
+      <button type="button" id="ave-sustain" class="a-mini-btn" aria-pressed="false" title="Açıkken tuşa basılı tuttuğun sürece ses uzar (,) · Kapalıyken doğal sürede söner">Uzun tut</button>
+      <button type="button" id="ave-loop-latch" class="a-mini-btn" aria-pressed="false" title="Looplar bankasında bir tuşa basınca kesintisiz döndür, tekrar basınca durdur (L)">Loop Tut</button>
+     </div>
+     <div class="a-in a-clip" id="ave-clip" hidden>
+      <div class="a-row"><b id="ave-cliptitle">Tuşa ses ata</b><button id="ave-clipclose" type="button">Kapat</button></div>
+      <div class="a-about">Ses bu cihazın yerel deposuna kaydedilir. Sayfayı yenilediğinde kesim noktalarınla geri gelir.</div>
+      <div class="a-row">
+       <input type="file" id="ave-file" aria-label="Bilgisayardan bir ses seç" accept="audio/*,.wav,.mp3,.ogg,.m4a,.webm,.flac">
+       <button id="ave-mic-rec" type="button" aria-pressed="false">Mikrofonla kaydet</button>
+      </div>
+      <canvas id="ave-wave-canvas" width="380" height="68" aria-label="Görsel ses dalgası ve kesim seçimi"></canvas>
+      <div class="a-row">
+       <label>Başlangıç (sn)<input id="ave-in" type="number" min="0" step="0.01" value="0" disabled></label>
+       <label>Bitiş (sn)<input id="ave-out" type="number" min="0" step="0.01" value="0" disabled></label>
+      </div>
+      <div class="a-row">
+       <button id="ave-listen" type="button" disabled>Ön dinle</button>
+       <button id="ave-take" type="button" disabled>Tuşa ata</button>
+       <button id="ave-unlink" type="button" hidden>Atamayı kaldır</button>
+      </div>
+      <div class="a-row a-slice-row">
+       <span class="a-micro">Dilimle:</span>
+       <button id="ave-slice-4" type="button" disabled>4 tuşa</button>
+       <button id="ave-slice-8" type="button" disabled>8 tuşa</button>
+       <button id="ave-slice-16" type="button" disabled>16 tuşa</button>
+      </div>
+      <div id="ave-filemsg" role="status"></div>
+     </div>
+     <div class="a-pads" role="group" aria-label="Çalma tuşları"></div>
+     <div class="a-in a-slip">
+      <div class="a-timing"><b>Zamanlama</b><div class="a-modes" role="group" aria-label="Izgaraya hizalama">
+       <button type="button" aria-pressed="true">Serbest</button>
+       <button type="button" aria-pressed="false">Hafif</button>
+       <button type="button" aria-pressed="false">Tam</button>
+      </div></div>
+      <div class="a-delta"><div class="a-scale" aria-hidden="true"><i id="ave-raw"></i><i id="ave-adjusted"></i></div><output id="ave-ms"></output></div>
+     </div>
+    </div>
+
+    <div class="a-side">
+     <div class="a-row a-title a-viewbar">
+      <svg class="a-symbol" viewBox="0 0 20 20" aria-hidden="true"><path d="M1 6l9-4 9 4-9 4zM1 10l9 4 9-4M1 14l9 4 9-4"/></svg>
+      <span>Katmanlar</span>
+      <span class="a-spacer"></span>
+      <button type="button" id="ave-open-steps" class="a-mini-btn"><svg class="a-symbol" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 13l9-9 4 4-9 9H3zM10 6l4 4"/></svg>Adımları düzenle</button>
+      <div class="a-views" role="group" aria-label="Katman görünümü">
+       <button type="button" id="ave-grid" aria-pressed="true"><svg class="a-symbol" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2h16v16H2zM2 10h16M10 2v16"/></svg>Izgara</button>
+       <button type="button" id="ave-wave" aria-pressed="false"><svg class="a-symbol" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 8v4m4-8v12m4-14v16m4-12v8m4-6v4"/></svg>Dalga</button>
+      </div>
+     </div>
+     <div class="a-progress a-in" aria-hidden="true" hidden><div style="width:0%"></div></div>
+     <div class="a-ruler" aria-hidden="true"><span>Vuruş</span><div class="a-quarters" id="ave-quarters"><b>1</b><b>2</b><b>3</b><b>4</b></div></div>
+     <div class="a-loop"></div>
+     <div class="a-gridkey">
+      <span id="ave-keyname">Z · Kick</span>
+      <span id="ave-other">Diğer sesler</span>
+      <em class="a-end" id="ave-phase">4 vuruş</em>
+     </div>
+     <div class="a-in a-panel">
+      <div class="a-fxhdr">
+       <b id="ave-target">Davul efektleri</b>
+       <button type="button" id="ave-bypass" aria-pressed="false">Efektsiz</button>
+       <select id="ave-add" aria-label="Efekt ekle"><option value="">+ Efekt ekle</option></select>
+       <button type="button" id="ave-fx-more" title="Efekt Stüdyosu'nu aç">Stüdyo…</button>
+      </div>
+      <div class="a-row a-panel-top">
+       <label class="a-vol">Katman sesi<input id="ave-vol-slider" type="range" min="0" max="100" value="76" aria-label="Katman sesi"><output>76%</output></label>
+       <label class="a-layer-kit"><span>Set</span><select id="ave-layer-kit" aria-label="Seçili katman ses seti"><option value="">Proje seti</option><option value="0">Akustik</option><option value="1">Elektronik</option><option value="2">808</option><option value="3">Lo-fi</option><option value="4">Synthwave</option><option value="5">Orkestra</option><option value="6">8-Bit</option><option value="7">Anadolu</option></select></label>
+       <label class="a-layer-beats"><span>Tur</span><select id="ave-layer-beats" aria-label="Seçili katman tur uzunluğu"><option value="4">4 vuruş</option><option value="8">8 vuruş</option><option value="16">16 vuruş</option></select></label>
+      </div>
+      <div id="ave-chain"></div>
+      <div class="a-fxhint" id="ave-hint">Açma düğmesi tek efekti kapatır. Oklarla sırayı değiştir. Efektsiz ile özgün sesi karşılaştır.</div>
+     </div>
+    </div>
+   </div>
+
+   <div class="a-in a-foot" aria-live="polite">
+    <b id="ave-foot-k">Z · Kick</b>
+    <span id="ave-foot-v">4 hazır ses seti ve kalıcı yerel kayıt hazır. Tuşlara basarak çalabilir veya Ses ata ile kendi kaydını ekleyebilirsin.</span>
+    <div class="a-status" id="ave-status" data-state="pending">Yükleniyor…</div>
+   </div>
+  </div>
+ </div>
+</main>
+
+<!-- Native Dialog: Efekt Stüdyosu -->
+<dialog id="dlg-fx-studio" closedby="any" aria-labelledby="dlg-fx-title">
+ <div class="dlg-head">
+  <h1 id="dlg-fx-title">Efekt Stüdyosu</h1>
+  <label class="dlg-inline">Hedef
+   <select id="fx-target-select" aria-label="Efekt hedefi">
+    <option value="0">Davul katmanı</option>
+    <option value="1">Bas katmanı</option>
+    <option value="2">Melodi katmanı</option>
+    <option value="3">Looplar katmanı</option>
+    <option value="master">Ana çıkış (Mastering)</option>
+   </select>
+  </label>
+  <button type="button" id="fx-close" class="dlg-close" aria-label="Efekt Stüdyosu'nu kapat">Kapat</button>
+ </div>
+ <div class="dlg-body fx-studio-body">
+  <div class="fx-toolbar">
+   <input id="fx-search" class="a-in" type="search" placeholder="Ara: eski kaset, boğuk, uzay, geniş, sert, oda…" autocomplete="off" autofocus aria-label="Efekt ara">
+   <div class="fx-tabs" role="group" aria-label="Efekt bankaları">
+    <button type="button" data-fxtab="builtin" aria-pressed="true">Yerleşik (12)</button>
+    <button type="button" data-fxtab="favorites" aria-pressed="false">Favoriler</button>
+    <button type="button" data-fxtab="recents" aria-pressed="false">Son kullanılanlar</button>
+    <button type="button" data-fxtab="presets" aria-pressed="false">Önayarlar</button>
+    <button type="button" data-fxtab="wam" aria-pressed="false">WAM Adayları (54)</button>
+   </div>
+  </div>
+  <div id="fx-preview-bar" class="a-in fx-preview-bar" hidden>
+   <span id="fx-preview-label">Geçici deneme açık</span>
+   <button type="button" id="fx-ab-toggle" aria-pressed="true">Önce / Sonra</button>
+   <button type="button" id="fx-preview-commit" class="a-lit" aria-pressed="true">Zincire ekle</button>
+   <button type="button" id="fx-preview-cancel">Vazgeç</button>
+  </div>
+  <div id="fx-list" class="fx-list"></div>
+  <div id="fx-presets-panel" class="fx-presets-panel" hidden>
+   <div class="a-row">
+    <input id="fx-preset-name" class="a-in" type="text" maxlength="28" placeholder="Yeni önayar adı (ör. Lo-fi davul)" aria-label="Önayar adı">
+    <button type="button" id="fx-preset-save">Aktif zinciri kaydet</button>
+   </div>
+   <div id="fx-preset-list" class="fx-list"></div>
+  </div>
+  <div class="a-in fx-master-box">
+   <div class="a-row">
+    <b>Ana çıkış (Mastering) zinciri</b>
+    <button type="button" id="fx-master-bypass" aria-pressed="false">Efektsiz</button>
+    <span class="a-micro">Çıkışta otomatik tepe sınırlayıcı (-2 dB) aktiftir.</span>
+   </div>
+   <div id="fx-master-chain" class="fx-master-chain"></div>
+  </div>
+ </div>
+</dialog>
+
+<!-- Native Dialog: Adım Düzenleyici -->
+<dialog id="dlg-step-editor" closedby="any" aria-labelledby="dlg-steps-title">
+ <div class="dlg-head">
+  <h1 id="dlg-steps-title">Adım Düzenleyici</h1>
+  <span id="step-editor-meta" class="a-micro"></span>
+  <span class="a-spacer"></span>
+  <button type="button" id="step-editor-close" class="dlg-close">Kapat</button>
+ </div>
+ <div class="dlg-body">
+  <div class="a-row step-toolbar">
+   <label>Katman
+    <select id="step-bank-select" aria-label="Düzenlenecek katman">
+     <option value="0">Davul</option>
+     <option value="1">Bas</option>
+     <option value="2">Melodi</option>
+     <option value="3">Looplar</option>
+    </select>
+   </label>
+   <button type="button" id="step-show-all" aria-pressed="false">Tüm 16 tuşu göster</button>
+   <button type="button" id="step-clear-layer">Katmanı temizle</button>
+   <span class="a-micro">Kutucuğa tıkla: vuruş ekle / çıkar.</span>
+  </div>
+  <div class="step-scroll a-in" id="step-grid-container"></div>
+  <div class="a-in step-inspector" id="step-inspector">
+   <b id="step-sel-title">Vuruş seçilmedi</b>
+   <label>Zaman kaydırma (ms)
+    <input id="step-offset-ms" type="range" min="-40" max="40" value="0" disabled aria-label="Zaman kaydırma milisaniye">
+    <output id="step-offset-out">0 ms</output>
+   </label>
+   <label>Şiddet (%)
+    <input id="step-velocity" type="range" min="10" max="100" value="100" disabled aria-label="Vuruş şiddeti">
+    <output id="step-velocity-out">%100</output>
+   </label>
+   <label>Süre (adım)
+    <input id="step-duration" type="range" min="0.25" max="8" step="0.25" value="1" disabled aria-label="Vuruş süresi">
+    <output id="step-duration-out">1.00 adım</output>
+   </label>
+   <button type="button" id="step-audition" disabled>Dinle</button>
+   <button type="button" id="step-delete" disabled>Sil</button>
+  </div>
+ </div>
+</dialog>
+
+<!-- Native Dialog: Yedek / WAV / Kurtarma -->
+<dialog id="dlg-export" closedby="any" aria-labelledby="dlg-export-title">
+ <div class="dlg-head">
+  <h1 id="dlg-export-title">Yedek, WAV ve Kurtarma</h1>
+  <span class="a-spacer"></span>
+  <button type="button" id="export-close" class="dlg-close">Kapat</button>
+ </div>
+ <div class="dlg-body export-body">
+  <section class="a-in export-sec">
+   <h2>1. WAV ses dosyası oluştur</h2>
+   <p class="a-micro">Çaldığın döngüyü veya performans kaydını efektleriyle birlikte stereo 16-bit PCM WAV olarak indir.</p>
+   <div class="a-row">
+    <label>Kaynak
+     <select id="wav-mode" aria-label="WAV kaynağı">
+      <option value="loop">Aktif bölüm döngüsü</option>
+      <option value="arr">Tüm parça sırası (A → B → …)</option>
+      <option value="perf">Kaydedilen canlı performans</option>
+     </select>
+    </label>
+    <label>Tekrar
+     <select id="wav-cycles" aria-label="Döngü tekrarı">
+      <option value="1">1 tur</option>
+      <option value="2" selected>2 tur</option>
+      <option value="4">4 tur</option>
+     </select>
+    </label>
+    <label>Kalite
+     <select id="wav-rate" aria-label="Örnekleme hızı">
+      <option value="44100" selected>44.1 kHz</option>
+      <option value="48000">48 kHz</option>
+     </select>
+    </label>
+   </div>
+   <div class="a-row">
+    <button type="button" id="wav-render" class="a-lit" aria-pressed="true">WAV oluştur</button>
+    <button type="button" id="wav-preview" disabled>Önce dinle</button>
+    <a id="wav-download" class="a-btn-link" hidden download>WAV indir</a>
+    <button type="button" id="wav-save-as" disabled>Klasör seçerek kaydet…</button>
+   </div>
+   <div id="export-loc-hint" class="a-micro">Standart indirme tarayıcının <b>İndirilenler</b> klasörüne gider (Brave: Ctrl + J).</div>
+   <div id="wav-status" class="a-micro" role="status"></div>
+  </section>
+
+  <section class="a-in export-sec">
+   <h2>2. Taşınabilir proje yedeği (.aveloop)</h2>
+   <p class="a-micro">Özel ses dosyaların, kesim noktaların, bölümlerin ve efekt zincirlerin tek bir dosyada saklanır. Başka bilgisayarda geri açabilirsin.</p>
+   <div class="a-row">
+    <button type="button" id="backup-export">Projeyi yedekle (.aveloop)</button>
+    <button type="button" id="backup-save-as">Klasör seçerek yedekle…</button>
+    <label class="a-file-btn" for="backup-import-file">Yedeği geri yükle</label>
+    <input type="file" id="backup-import-file" accept=".aveloop,.json,application/json" hidden>
+   </div>
+   <div id="backup-status" class="a-micro" role="status"></div>
+  </section>
+
+  <section class="a-in export-sec">
+   <h2>3. Otomatik kurtarma geçmişi</h2>
+   <p class="a-micro">Son sağlam sürümler ayrı sekmede açılır; mevcut çalışmanın üzerine yazılmaz.</p>
+   <div id="recovery-list" class="recovery-list"></div>
+  </section>
+
+  <section class="a-in export-sec">
+   <h2>4. Yerel ses deposu</h2>
+   <div id="storage-info" class="a-micro"></div>
+  </section>
+ </div>
+</dialog>
+
+</div>
+<script>
+/*__AVE_SCRIPT__*/
+</script>
+</body>
+</html>

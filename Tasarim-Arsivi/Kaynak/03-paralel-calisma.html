@@ -1,0 +1,449 @@
+<div id="ave-loop-desk" lang="tr" data-look="dark" aria-label="AVE Loop sessiz ekran taslağı">
+<style>
+#ave-loop-desk{container-type:inline-size;--desk:#60609e;--panel:#dbdbdb;--raised:#e4e4e4;--edge:#27292a;--glint:#fff;--low:#8f8f96;--base:#27292a;--well:#c9c9cd;--field:#fdfdfd;--ink:#111113;--sub:#505057;--mark:#ba3b52;--textmark:#8a1c34;--tint:#f3d9df;--over:#cdcde2;--shadow:#560916;--shine:#d28198;--ff:Verdana,Geneva,sans-serif;position:relative;color-scheme:light;font:14px/1.3 var(--ff);background:var(--desk);color:var(--ink);isolation:isolate}
+#ave-loop-desk[data-look="dark"]{--desk:#1c1c1c;--panel:#2f2f2f;--raised:#343434;--edge:#6a6a6a;--glint:#454545;--low:#1f1f1f;--base:#0c0c0c;--well:#262626;--field:#1c1c1c;--ink:#ececec;--sub:#c4c4c4;--mark:var(--custom,#63dfca);--textmark:var(--bright,#63dfca);--tint:#242424;--over:#484848;--shadow:color-mix(in srgb,var(--mark) 45%,#111);--shine:color-mix(in srgb,var(--textmark) 60%,#fff);--ff:Tahoma,Verdana,sans-serif;color-scheme:dark}
+#ave-loop-desk *{box-sizing:border-box}
+#ave-loop-desk [hidden]{display:none!important}
+#ave-loop-desk :is(button,select,.a-window,.a-menu){border:1px solid var(--edge);border-bottom-color:var(--base);border-right-color:var(--base);background:var(--raised);color:inherit;box-shadow:inset 1px 1px var(--glint),inset -1px -1px var(--low);border-radius:0;font:inherit}
+#ave-loop-desk :is(button,select){min-height:38px;padding:5px 10px}
+#ave-loop-desk button{display:inline-flex;gap:7px;align-items:center;justify-content:center;touch-action:manipulation;user-select:none}
+#ave-loop-desk button:not(:disabled):hover{background:var(--over)}
+#ave-loop-desk button:disabled{color:var(--sub);background:var(--panel)}
+#ave-loop-desk :is(.a-in,button:active,button[aria-pressed=true]){border:1px solid var(--low);border-right-color:var(--glint);border-bottom-color:var(--glint);box-shadow:inset 1px 1px var(--base),inset -1px -1px var(--edge);background:var(--well)}
+#ave-loop-desk button[aria-pressed=true]{font-weight:bold;background:var(--tint);color:var(--textmark)}
+#ave-loop-desk button.a-lit[aria-pressed=true]{background:var(--mark);color:#fff;box-shadow:inset 1px 1px var(--shadow),inset -1px -1px var(--shine)}
+#ave-loop-desk .a-wall{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#ave-loop-desk[data-look=dark] :is(.a-wall,.a-face),#ave-loop-desk:not([data-look=dark]) .a-darklogo{display:none}
+#ave-loop-desk .a-menu,#ave-loop-desk .a-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#ave-loop-desk .a-menu{padding:4px 12px;background:var(--panel);gap:10px}
+#ave-loop-desk .a-face,#ave-loop-desk .a-darklogo{width:27px;height:27px}
+#ave-loop-desk .a-spacer{flex:1}
+#ave-loop-desk .a-micro{font-size:12px;color:var(--sub)}
+#ave-loop-desk .a-back{padding:clamp(10px,2.6cqw,27px) clamp(8px,3.2cqw,34px)}
+#ave-loop-desk .a-window{background:var(--panel);padding:4px}
+#ave-loop-desk .a-caption{display:flex;gap:10px;align-items:center;padding:3px 5px;margin-bottom:3px;font-weight:bold}
+#ave-loop-desk .a-caption::before,#ave-loop-desk .a-caption::after{content:"";height:15px;flex:1;background:repeating-linear-gradient(to bottom,#fff 0 1px,#9a9aa1 1px 2px,transparent 2px 4px)}
+#ave-loop-desk[data-look=dark] .a-caption{background:linear-gradient(to right,#141414 0%,color-mix(in srgb,var(--textmark) 38%,#212121));padding:5px 10px;color:white}
+#ave-loop-desk[data-look=dark] .a-caption::before,#ave-loop-desk[data-look=dark] .a-caption::after{display:none}
+#ave-loop-desk .a-content{padding:8px 10px 10px}
+#ave-loop-desk .a-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--low)}
+#ave-loop-desk .a-speed{display:flex;align-items:center;gap:4px}
+#ave-loop-desk .a-speed button{width:38px;font-weight:bold}
+#ave-loop-desk .a-speed output{display:grid;min-width:84px;height:38px;place-items:center;font-variant-numeric:tabular-nums;background:var(--field);font-weight:bold}
+#ave-loop-desk .a-symbol{width:17px;height:17px;flex:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#ave-loop-desk .a-cols{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;margin-top:14px}
+#ave-loop-desk .a-left{display:flex;flex-direction:column;gap:10px;min-width:0}
+#ave-loop-desk .a-banks,#ave-loop-desk .a-pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#ave-loop-desk .a-banks button{padding:5px 1px}
+#ave-loop-desk .a-pads{flex:1;grid-auto-rows:1fr}
+#ave-loop-desk .a-pad{position:relative;flex-direction:column;gap:5px;min-height:var(--ph,82px);font-weight:bold;padding:7px 2px;box-shadow:inset 2px 2px var(--glint),inset -2px -3px var(--low)}
+#ave-loop-desk .a-pad .a-art{height:32px;width:40px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#ave-loop-desk .a-key{position:absolute;top:6px;left:7px;font:700 12px/1.2 var(--ff);color:var(--sub)}
+#ave-loop-desk .a-pad[aria-pressed=true] .a-key{color:inherit}
+#ave-loop-desk .a-side{min-width:0;display:flex;flex-direction:column;gap:10px}
+#ave-loop-desk .a-title{font-weight:bold;gap:6px}
+#ave-loop-desk .a-progress{height:14px;padding:1px}
+#ave-loop-desk .a-progress div{height:100%;background:repeating-linear-gradient(105deg,#ba3b52 0 9px,#d28198 9px 15px,#27292a 15px 17px);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%)}
+#ave-loop-desk[data-look=dark] .a-progress div{background:repeating-linear-gradient(to right,var(--textmark) 0 8px,transparent 8px 10px);clip-path:none}
+#ave-loop-desk .a-loop{display:flex;flex-direction:column;justify-content:space-evenly;gap:5px;flex:1}
+#ave-loop-desk .a-track{display:grid;grid-template-columns:76px 1fr 38px;gap:6px;align-items:center}
+#ave-loop-desk .a-track button{padding:2px}
+#ave-loop-desk .a-track .a-name{justify-content:start;text-align:left;padding-left:6px;font-size:12px}
+#ave-loop-desk .a-lane{display:flex;height:38px;padding:5px;align-items:center;justify-content:center;gap:2px;background:var(--field);font-size:12px;color:var(--sub)}
+#ave-loop-desk .a-lane i{flex:1;background:var(--sub);height:2px}
+#ave-loop-desk .a-track[data-picked=true] .a-lane i{background:var(--mark)}
+#ave-loop-desk[data-look=dark] .a-track[data-picked=true] .a-lane i{background:var(--textmark)}
+#ave-loop-desk .a-track[data-muted=true] .a-lane{color:var(--ink);font-style:italic;background:var(--well)}
+#ave-loop-desk .a-panel{padding:10px 12px;display:grid;gap:6px}
+#ave-loop-desk .a-panel label{display:grid;align-items:center;grid-template-columns:64px minmax(50px,1fr) 46px;gap:6px;font-size:12px}
+#ave-loop-desk .a-panel output{text-align:right;font-variant-numeric:tabular-nums}
+#ave-loop-desk input[type=range]{appearance:none;-webkit-appearance:none;background:transparent;width:100%;margin:0;height:29px;min-width:0;accent-color:var(--mark)}
+#ave-loop-desk input[type=range]::-webkit-slider-runnable-track{height:7px;background:var(--field);border:1px inset var(--low)}
+#ave-loop-desk input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:22px;margin-top:-9px;background:linear-gradient(to right,var(--raised) 43%,var(--sub) 43% 56%,var(--raised) 56%);box-shadow:inset 1px 1px var(--glint),inset -1px -1px var(--low);border:1px solid var(--edge)}
+#ave-loop-desk .a-foot{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:12px;padding:8px 10px;min-height:40px}
+#ave-loop-desk .a-foot b{white-space:nowrap;color:var(--textmark);padding-right:10px;border-right:1px solid var(--low)}
+#ave-loop-desk .a-menu select{min-height:32px;padding:4px 6px}
+@container(max-width:820px){#ave-loop-desk .a-cols{gap:12px;grid-template-columns:1.32fr 1fr}#ave-loop-desk .a-track{grid-template-columns:68px 1fr 38px;gap:4px}#ave-loop-desk .a-lane{gap:1px}#ave-loop-desk .a-pad{font-size:12px}#ave-loop-desk .a-pad .a-art{width:32px;height:29px}#ave-loop-desk .a-key{top:4px;left:5px}}
+@container(max-width:675px){#ave-loop-desk .a-cols{grid-template-columns:1fr}#ave-loop-desk .a-top{justify-content:center}#ave-loop-desk .a-menu{gap:6px;padding:4px 6px}#ave-loop-desk .a-content{padding:6px}#ave-loop-desk .a-pads,#ave-loop-desk .a-banks{gap:5px}#ave-loop-desk .a-pad{min-height:72px}#ave-loop-desk .a-foot{align-items:start;flex-direction:column;gap:3px}#ave-loop-desk .a-foot b{border:0}#ave-loop-desk .a-actions{flex:1;flex-wrap:nowrap;gap:5px}#ave-loop-desk .a-actions button{flex:1;white-space:nowrap;padding:3px 5px;gap:4px;font-size:12px}}
+@container(max-width:440px){#ave-loop-desk .a-menu{font-size:12px}#ave-loop-desk .a-menu .a-theme-label,#ave-loop-desk .a-menu .a-draft-long{display:none}#ave-loop-desk .a-banks{font-size:12px}#ave-loop-desk .a-pad .a-art{margin-top:8px;height:25px}#ave-loop-desk .a-pad{gap:3px}#ave-loop-desk .a-key{font-size:11px}#ave-loop-desk .a-caption{font-size:12px}#ave-loop-desk .a-panel{padding:8px}}
+@media(pointer:coarse){#ave-loop-desk button,#ave-loop-desk .a-menu select{min-height:44px}#ave-loop-desk .a-pad{min-height:76px}#ave-loop-desk .a-track{grid-template-columns:70px 1fr 44px}#ave-loop-desk input[type=range]{height:44px}}
+#ave-loop-desk .a-in.a-lane,#ave-loop-desk .a-in.a-speed{background:var(--field)}
+#ave-loop-desk .a-kit{display:flex;align-items:center;gap:6px}
+#ave-loop-desk .a-kit select{padding:4px 5px}
+#ave-loop-desk[data-hidekeys=true] .a-key{display:none}
+@container(max-width:770px){#ave-loop-desk .a-kit label{display:none}#ave-loop-desk .a-top{gap:6px}#ave-loop-desk .a-actions button{padding:5px 6px;gap:4px}#ave-loop-desk .a-actions{gap:5px}}
+@container(max-width:675px){#ave-loop-desk .a-top{justify-content:space-between}#ave-loop-desk .a-actions{flex-basis:100%}#ave-loop-desk .a-kit label{display:block}}
+@container(max-width:420px){#ave-loop-desk .a-kit label,#ave-loop-desk .a-speed label{display:none}#ave-loop-desk .a-speed output{min-width:65px;font-size:12px}#ave-loop-desk .a-kit select{font-size:12px;max-width:105px}}
+@media(pointer:coarse){#ave-loop-desk .a-kit select{min-height:44px}}
+#ave-loop-desk .a-color{display:flex;gap:5px;align-items:center;font-size:12px}
+#ave-loop-desk:not([data-look=dark]) .a-color{display:none}
+#ave-loop-desk #ave-tone{appearance:none;width:42px;height:32px;min-height:32px;padding:4px;border-radius:0;background:var(--raised);border:1px solid var(--edge);border-right-color:var(--base);border-bottom-color:var(--base);box-shadow:inset 1px 1px var(--glint),inset -1px -1px var(--low)}
+#ave-loop-desk #ave-tone::-webkit-color-swatch-wrapper{padding:0}
+#ave-loop-desk #ave-tone::-webkit-color-swatch{border:1px solid var(--base);border-radius:0}
+#ave-loop-desk #ave-default-tone{padding:0;width:32px;min-height:32px}
+#ave-loop-desk[data-look=dark] button.a-lit[aria-pressed=true]{color:var(--on-custom,#111);border-color:var(--textmark);background:var(--mark)}
+#ave-loop-desk[data-look=dark] .a-darklogo,#ave-loop-desk[data-look=dark] .a-panel output,#ave-loop-desk[data-look=dark] .a-speed output{color:var(--textmark)}
+#ave-loop-desk[data-look=dark] button[aria-pressed=true]:not(.a-lit){background:var(--tint);color:var(--textmark);border-left:3px solid var(--textmark)}
+#ave-loop-desk[data-look=dark] input[type=range]::-webkit-slider-thumb{background:linear-gradient(to right,var(--raised) 38%,var(--textmark) 38% 62%,var(--raised) 62%);border-color:var(--textmark)}
+@container(max-width:550px){#ave-loop-desk[data-look=dark] .a-theme-label,#ave-loop-desk[data-look=dark] .a-draft-long{display:none}}
+@container(max-width:420px){#ave-loop-desk .a-color label,#ave-loop-desk .a-darklogo{display:none}#ave-loop-desk .a-menu{gap:4px}#ave-loop-desk #ave-tone{width:34px}}
+@container(max-width:355px){#ave-loop-desk[data-look=dark] .a-menu .a-micro{display:none}}
+@media(pointer:coarse){#ave-loop-desk #ave-tone,#ave-loop-desk #ave-default-tone{width:44px;min-height:44px}}
+#ave-loop-desk .a-workbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--low)}
+#ave-loop-desk .a-tabs{flex:1 1 210px;display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+#ave-loop-desk .a-page{display:flex;align-items:stretch;max-width:100%;min-width:0}
+#ave-loop-desk .a-page button{font-size:12px;line-height:1.3;overflow-wrap:anywhere;text-align:left}
+#ave-loop-desk .a-page button:first-child{min-width:0;flex:1 1 auto;gap:6px}
+#ave-loop-desk .a-page .a-mini{flex:none;width:34px;padding:3px}
+#ave-loop-desk .a-page .a-mini svg{width:15px;height:15px}
+#ave-loop-desk .a-branches{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#ave-loop-desk .a-branches :is(button,select){font-size:12px;padding:5px 8px}
+#ave-loop-desk #ave-closed{max-width:146px}
+#ave-loop-desk .a-editor{display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;font-size:12px}
+#ave-loop-desk .a-editor input{min-width:100px;max-width:260px;flex:auto;background:var(--field);color:var(--ink);font:inherit;min-height:38px;padding:6px}
+#ave-loop-desk .a-status{font-size:12px;display:flex;align-items:center;gap:4px;color:var(--sub);margin-inline-start:auto;flex-shrink:0}
+#ave-loop-desk .a-status[data-state=ok]::before{content:'✓';font-weight:bold;color:var(--textmark)}
+#ave-loop-desk .a-warning{font-size:12px;font-weight:bold;margin:0 0 10px;padding:8px;background:var(--field);color:var(--ink);border:1px solid var(--sub)}
+#ave-loop-desk .a-foot b{overflow-wrap:anywhere;white-space:normal;max-width:32%}
+#ave-loop-desk .a-foot span{flex:1;min-width:0}
+@container(max-width:675px){
+ #ave-loop-desk .a-tabs{flex-basis:100%}
+ #ave-loop-desk .a-foot b{max-width:100%}
+ #ave-loop-desk .a-status{margin-inline-start:0}
+ #ave-loop-desk .a-branches{width:100%}
+ #ave-loop-desk .a-branches button{flex-grow:1}
+ #ave-loop-desk #ave-closed{max-width:100%;flex:auto;min-width:100px}
+}
+@media(pointer:coarse){#ave-loop-desk .a-page .a-mini{width:44px}#ave-loop-desk #ave-closed{min-height:44px}}
+</style>
+<svg class="a-wall" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <g id="ave-rbt" fill="none" stroke-width="1.3" stroke-linejoin="round">
+   <path d="M-18-11h36v22h-36zM0-11v-5M-18-3l-8 6.5 8 3M18-6l8-.5-8 7"/>
+   <circle cy="-18.5" r="2.5"/><circle cx="-28.5" cy="4" r="2.5"/><circle cx="28.5" cy="-7" r="2.5"/><circle cx="-8.5" cy="-3.5" r="4.5"/><circle cx="8.5" cy="-3.5" r="4.5"/>
+   <path d="M-13-3.5h9M4-3.5h9M-8.5-8v9M8.5-8v9M-7.5 11V5h15v6M-2.5 5v6M2.5 5v6"/>
+  </g>
+  <pattern id="ave-repeat" width="72" height="66" patternUnits="userSpaceOnUse"><use href="#ave-rbt" stroke="#525289" transform="translate(36.8 35.8) rotate(-15)"/><use href="#ave-rbt" stroke="#7777b4" transform="translate(36 35) rotate(-15)"/></pattern>
+ </defs>
+ <rect width="100%" height="100%" fill="url(#ave-repeat)"/>
+</svg>
+<div class="a-menu">
+ <svg class="a-face" viewBox="0 0 64 64" aria-hidden="true"><path fill="#ba3b52" d="M4 9h56v46H4z"/><path fill="#d28198" d="M37 9C30.5 17.5 27 27 27 36h10.5c-2.5 6.5-2.5 13-.6 19H60V9z"/><path fill="#560916" d="M16 18h5v9h-5z"/><path d="M43 18h5v9h-5z"/><path fill="none" stroke="#111" stroke-width="4" d="M12 41.5c9.5 6.5 30.5 6.5 40 0M41.5 2.5C31.5 13 27 25 27 36h10.5c-3.5 9-3 17.5 2 25.5"/></svg>
+ <svg class="a-darklogo" viewBox="0 0 28 28" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M2 10v8m6-13v18m6-21v24m6-19v14m6-11v8"/></svg>
+ <b>AVE Loop</b><span class="a-micro">Sessiz<span class="a-draft-long"> taslak</span></span><span class="a-spacer"></span>
+ <div class="a-color">
+  <label for="ave-tone">Vurgu rengi</label>
+  <input id="ave-tone" type="color" aria-label="AVE Koyu vurgu rengi" value="#63dfca">
+  <button type="button" id="ave-default-tone" aria-label="Varsayılan turkuaz rengine dön"><svg class="a-symbol" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8a7 7 0 1 1 1 7M3 3v5h5"/></svg></button>
+ </div>
+ <label for="ave-look" class="a-theme-label">Tema</label>
+ <select id="ave-look" aria-label="Tema"><option value="tetos">TetOS 4.1</option><option value="dark" selected>AVE Koyu</option></select>
+</div>
+<div class="a-back">
+ <div class="a-window">
+  <div class="a-caption">Çalışmalarım</div>
+  <div class="a-content">
+   <div class="a-workbar">
+    <div class="a-tabs" role="group" aria-label="Açık çalışmalar"></div>
+    <div class="a-branches">
+     <button type="button" id="ave-new"><svg class="a-symbol" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>Yeni</button>
+     <button type="button" id="ave-copy"><svg class="a-symbol" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 6h11v12H6zM3 14H2V2h11v1"/></svg>Kopyada dene</button>
+     <select id="ave-closed" aria-label="Kapalı çalışmayı geri aç" hidden></select>
+    </div>
+    <div class="a-editor" hidden>
+     <label for="ave-title">Çalışmanın adı</label><input id="ave-title" class="a-in" type="text" maxlength="24" autocomplete="off">
+     <button id="ave-rename" type="button">Adı değiştir</button><button id="ave-cancel" type="button">Vazgeç</button>
+    </div>
+   </div>
+   <div class="a-warning" role="alert" hidden></div>
+   <div class="a-top">
+    <div class="a-row a-actions">
+     <button type="button" id="ave-play" aria-pressed="false"><svg class="a-symbol" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M5 3l11 7-11 7z"/></svg>Çal</button>
+     <button type="button" class="a-lit" id="ave-rec" aria-pressed="false"><svg class="a-symbol" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="currentColor"/></svg><span>Kaydet</span></button>
+     <button type="button" id="ave-undo"><svg class="a-symbol" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3L2 9l6 5M3 9h8q6 0 6 7"/></svg>Geri al</button>
+    </div>
+    <div class="a-kit"><label for="ave-kit">Ses seti</label><select id="ave-kit" aria-label="Ses seti"><option>Akustik</option><option>Elektronik</option><option>808</option><option>Lo-fi</option></select></div>
+    <div class="a-speed"><label for="ave-bpm">Hız &nbsp;</label><button type="button" id="ave-dec" aria-label="Yavaşlat">−</button><output id="ave-bpm">96 BPM</output><button id="ave-inc" type="button" aria-label="Hızlandır">+</button></div>
+   </div>
+   <div class="a-cols">
+    <div class="a-left" aria-label="Çalma alanı">
+     <div class="a-banks" role="group" aria-label="Ses grubu"></div>
+     <div class="a-pads" role="group" aria-label="Çalma tuşları"></div>
+    </div>
+    <div class="a-side">
+     <div class="a-row a-title"><svg class="a-symbol" viewBox="0 0 20 20" aria-hidden="true"><path d="M1 6l9-4 9 4-9 4zM1 10l9 4 9-4M1 14l9 4 9-4"/></svg>Katmanlar<span class="a-spacer"></span><span class="a-micro" id="ave-phase">4 vuruş</span></div>
+     <div class="a-progress a-in" aria-hidden="true"><div style="width:61%"></div></div>
+     <div class="a-loop"></div>
+     <div class="a-in a-panel">
+      <div class="a-row a-title"><svg class="a-symbol" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h3m4 0h7M3 10h8m4 0h2M3 16h2m4 0h8"/><circle cx="8" cy="4" r="2"/><circle cx="13" cy="10" r="2"/><circle cx="7" cy="16" r="2"/></svg><span id="ave-target">Davul ayarları</span></div>
+      <label>Ses<input type="range" min="0" max="100" value="76" aria-label="Katman sesi"><output>%76</output></label>
+      <label>Yankı<input type="range" min="0" max="100" value="15" aria-label="Yankı"><output>%15</output></label>
+      <label>Filtre<input type="range" min="0" max="100" value="0" aria-label="Filtre"><output>%0</output></label>
+     </div>
+    </div>
+   </div>
+   <div class="a-in a-foot" aria-live="polite"><b>Z · Kick</b><span>Davulun en kalın, tok vuruşu. Ritmin temelini verir.</span><div class="a-status">Sessiz taslak</div></div>
+  </div>
+ </div>
+</div>
+</div>
+<script>
+(()=>{
+ const root=document.getElementById('ave-loop-desk'),one=s=>root.querySelector(s),many=s=>[...root.querySelectorAll(s)]
+ const banks=['Davul','Bas','Melodi','Looplar'],keys=[...'1234QWERASDFZXCV']
+ const drums=['Çan','Marakas','Tef','Gong','İnce tom','Orta tom','Pes tom','Bongo','Kapalı zil','Açık zil','Büyük zil','Baget','Kick','Trampet','Alkış','Djembe']
+ const details=['Kısa, metalik bir vurgu.','Kum taneleri gibi hışırdar.','Küçük ziller birlikte çınlar.','Geniş ve uzun bir çınlama.','Geçişler için ince bir davul.','Daha dolgun, orta perdeli bir davul.','Derin ve yuvarlak bir davul.','Elle çalınan küçük bir davul.','Kısa bir “tıs” sesiyle araları doldurur.','Uzun bir “tısss” sesi verir.','Bir bölüme girerken güçlü bir vurgu yapar.','İki çubuğun birbirine vurma sesi.','Davulun en kalın, tok vuruşu. Ritmin temelini verir.','Keskin bir “tak” sesi verir.','Birkaç kişinin aynı anda el çırpması gibi duyulur.','Avuç içiyle vurulan yumuşak davul sesi.']
+ const loops=['Yağmur','Dalga','Plak','Sokak','Koro','Nefes','Islık','Uğultu','Gitar','Piyano','Yaylı','Org','Davul','Ziller','Bas','Tef']
+ const notes=['Mi','Sol','La','Do','Sol','La','Do','Re','La','Do','Re','Mi','Do','Re','Mi','Sol']
+ const pics=[
+ 'M8 23q4-4 4-10a8 8 0 0 1 16 0q0 6 4 10zM18 5v-2h4v2M17 26q3 5 6 0M15 14q0-4 3-5',
+ 'M8 6c7-9 23 7 15 14S1 14 8 6zM8 15l9-9M12 19l9-9M19 22l10 8 3-4-8-8M29 7l4-3M31 12h5',
+ 'M6 15a14 10 0 1 0 28 0a14 10 0 1 0-28 0M10 15a10 6 0 1 0 20 0a10 6 0 1 0-20 0M6 15v5q2 9 14 9t14-9v-5M14 25v3m12-3v3M16 5v4m8-4v4',
+ 'M5 29V3h30v26M9 16a11 11 0 1 0 22 0a11 11 0 1 0-22 0M16 16a4 4 0 1 0 8 0a4 4 0 1 0-8 0M2 29h6m24 0h6',
+ ...[9,12,15].map(r=>'M'+(20-r)+' 9a'+r+' 5 0 1 0 '+(2*r)+' 0a'+r+' 5 0 1 0 -'+(2*r)+' 0v13q0 5 '+r+' 5t'+r+'-5V9M16 15v9m8-9v9'),
+ 'M2 9a9 4 0 1 0 18 0a9 4 0 1 0-18 0l3 15q6 4 12 0l3-15M20 13a9 4 0 1 0 18 0a9 4 0 1 0-18 0l3 13q6 4 12 0l3-13M8 14l1 8m17-4 1 6',
+ 'M20 3v5M4 13q10-1 16-5 6 4 16 5zM4 16h32M20 16v13m-7 0h14',
+ 'M20 2v3M4 10q10-1 16-5 6 4 16 5zM4 18h32l-16 3zM20 21v8m-7 0h14M7 3l3 3m23-3-3 3',
+ 'M4 20l12-8 4-4 5 1 11-2zM20 15v13m-7 0h14M8 11L4 8m9 0-2-4m19 11 5 2m-9 1 2 4',
+ 'M6 4l25 25 3-3L8 2zM21 13L32 2l2 2-11 11M17 18 6 26l3 3 11-10',
+ 'M7 15a13 13 0 1 0 26 0a13 13 0 1 0-26 0M10 15a10 10 0 1 0 20 0a10 10 0 1 0-20 0M9 23l-4 6m26-6 4 6M19 22v-6h2v6M17 29v-5h6v5z',
+ 'M4 13c0-7 32-7 32 0s-32 7-32 0v10c0 7 32 7 32 0V13M8 17l6 10 6-9 6 9 6-10M5 2l14 10m16-10-14 10',
+ 'M11 25l-5-9q0-4 3-2l5 5-3-10q0-3 3-1l4 8-2-11q1-3 3 0l3 10 1-9q1-2 3 0v12l4-4q3-1 2 2l-5 11-11 2zM5 6 2 3m27 5 4-5m-2 8 5-1',
+ 'M5 8a15 5 0 1 0 30 0a15 5 0 1 0-30 0q-1 9-11 13l5 8H11l5-8Q6 17 5 8M16 21h8M12 13l6 8m8-8-5 8'
+ ]
+ const theme=one('#ave-look'),play=one('#ave-play'),rec=one('#ave-rec'),undo=one('#ave-undo'),speed=one('#ave-bpm'),fx=many('.a-panel input'),progress=one('.a-progress div')
+ const mk=(cls,html,fn)=>{let el=document.createElement('button');el.type='button';el.className=cls;el.innerHTML=html;el.onclick=fn;return el}
+ const mark=(node,on)=>node.setAttribute('aria-pressed',String(on))
+ const say=(k,v)=>{one('.a-foot b').textContent=k;one('.a-foot span').textContent=v}
+ let active=0,selected=12,bpm=96,step=10,clock=null,armed=false,remaining=0,last=null
+ let data=[[24,7,4,5,18,6,13,4,24,8,9,3,19,6,12,3],[18,16,10,5,0,0,10,8,20,18,14,8,0,0,0,0],[],[]],settings=[[76,15,0],[68,0,12],[62,28,8],[60,10,0]],muted=[false,false,false,false]
+ const speaker='<svg class="a-symbol" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7h3l5-4v14l-5-4H2z"/>'
+ const tracks=banks.map((v,i)=>{
+  one('.a-banks').append(mk('a-lit',v,()=>choose(i)))
+  const t=document.createElement('div');t.className='a-track'
+  const name=mk('a-name',v,()=>choose(i)),lane=document.createElement('div'),mute=mk('a-mute','',()=>{muted[i]=!muted[i];draw();say(v,muted[i]?'Katmanı susturdun. Diğerlerine dokunmadan tekrar açabilirsin.':'Katmanın sesi açık.');save()})
+  lane.className='a-lane a-in';t.append(name,lane,mute);one('.a-loop').append(t);return {t,name,lane,mute}
+ })
+ const pads=keys.map((key,i)=>{const p=mk('a-pad a-lit','',()=>hit(i));one('.a-pads').append(p);return p})
+ const names=()=>[drums,notes,notes,loops][active]
+ function draw(){
+  tracks.forEach(({t,name,lane,mute},i)=>{
+   t.dataset.picked=String(i===active);t.dataset.muted=String(muted[i]);mark(name,i===active);mark(mute,muted[i])
+   mute.innerHTML=speaker+(muted[i]?'<path d="M13 7l5 6m0-6-5 6"/>':'<path d="M13 7q3 3 0 6m3-9q5 6 0 12"/>')+'</svg>'
+   mute.setAttribute('aria-label',banks[i]+(muted[i]?' sesini aç':' sesini kapat'))
+   lane.innerHTML=muted[i]?'Sessiz':data[i].length?data[i].map(h=>'<i style="height:'+Math.max(h,2)+'px"></i><i style="height:'+Math.max(Math.round(h*0.6),2)+'px"></i>').join(''):'Boş'
+   lane.setAttribute('aria-label',banks[i]+(data[i].length?' kaydı':' boş'))
+  })
+  undo.disabled=last===null
+ }
+ function updateBank(){
+  many('.a-banks button').forEach((b,i)=>mark(b,i===active))
+  pads.forEach((p,i)=>{
+   const path=active===0?pics[i]:active===3?'M6 13q2-9 14-9t14 10l-5-4m5 4 3-6M34 19q-2 9-14 9T6 18l-3 6m3-6 5 4':'M15 23V7l16-4v17M15 12l16-4M15 23a5 4 0 1 1-10 0a5 4 0 0 1 10 0m16-3a5 4 0 1 1-10 0a5 4 0 0 1 10 0'
+   p.innerHTML='<span class="a-key">'+keys[i]+'</span><svg class="a-art" viewBox="0 0 40 32" aria-hidden="true"><path d="'+path+'"/></svg><span>'+names()[i]+'</span>'
+   mark(p,i===selected)
+  })
+  one('#ave-target').textContent=banks[active]+' ayarları'
+  fx.forEach((el,i)=>{el.value=settings[active][i];el.nextElementSibling.textContent='%'+el.value})
+  draw()
+ }
+ function choose(i){
+  if(armed)disarm()
+  active=i;selected=-1;updateBank();say(banks[i],['Tuşlara vurarak kendi ritmini çal.','Kalın seslerle ritmine eşlik et.','Aynı tuşlarla ince ve kalın notaları dene.','Bir tuşla kısa bir ses döngüsü seç.'][i]);save()
+ }
+ function hit(i){
+  selected=i;pads.forEach((p,j)=>mark(p,i===j))
+  if(armed){
+   if(!remaining){last={i:active,old:data[active].slice(),mute:muted[active]};step=0;remaining=16;start()}
+   if(!data[active].length)data[active]=Array(16).fill(0)
+   data[active][step]=22-i%4*2;muted[active]=false;draw();save()
+  }
+  say(keys[i]+' · '+names()[i],[details[i],'Bas, davul ve melodiyi birbirine bağlayan kalın sestir.','Tek tuşla bir nota çalarsın. Burada notalar birbirine uyumlu.','Seçtiğin ses, sen kapatana kadar başa dönerek tekrar eder.'][active])
+ }
+ function disarm(){armed=false;remaining=0;mark(rec,false);rec.lastElementChild.textContent='Kaydet'}
+ function tick(){
+  progress.style.width=(step+1)*6.25+'%';one('#ave-phase').textContent=(Math.floor(step/4)+1)+' / 4 vuruş'
+ }
+ function start(){
+  clearInterval(clock);mark(play,true);play.innerHTML='<svg class="a-symbol" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="4" width="12" height="12" fill="currentColor"/></svg>Dur';tick()
+  clock=setInterval(()=>{step=(step+1)%16;tick();if(remaining&&!--remaining){disarm();say(banks[active],'Tur tamamlandı. Yeni bir katman seçebilir veya son turu geri alabilirsin.')}},15000/bpm)
+ }
+ const idlePlay=play.innerHTML
+ play.onclick=()=>{if(clock){clearInterval(clock);clock=null;disarm();mark(play,false);play.innerHTML=idlePlay;say('Durdu','Tuşları denemeye devam edebilirsin.')}else{start();say('Döngü','Bu sessiz taslakta çubuğu takip ederek bir turun süresini görebilirsin.')}}
+ rec.onclick=()=>{if(armed){disarm();say('Kayıt kapalı','Tuşları serbestçe dene.')}else{armed=true;mark(rec,true);rec.lastElementChild.textContent='Bitir';say('Kayıt hazır','İlk tuşla dört vuruşluk örnek tur başlar. Bu taslakta ses kaydedilmez.')}}
+ undo.onclick=()=>{if(!last)return;disarm();data[last.i]=last.old;muted[last.i]=last.mute;say(banks[last.i],'Son turu geri aldın.');last=null;draw();save()}
+ fx.forEach((el,i)=>{el.oninput=()=>{settings[active][i]=+el.value;el.nextElementSibling.textContent='%'+el.value;say(banks[active],['Bu katmanın ses yüksekliğini değiştirir.','Sesin bir odada çınaması gibi bir etki verir.','İnce sesleri kısarak tonu yumuşatır.'][i]);saveSoon()};el.onchange=save})
+ function tempo(n){bpm=Math.max(50,Math.min(200,bpm+n));speed.textContent=bpm+' BPM';if(clock)start();say('Hız','BPM, bir dakikadaki vuruş sayısıdır. Sayı arttıkça müzik hızlanır.');save()}
+ one('#ave-dec').onclick=()=>tempo(-1);one('#ave-inc').onclick=()=>tempo(1)
+ root.addEventListener('keydown',e=>{if(e.repeat||e.altKey||e.metaKey||e.ctrlKey||['INPUT','SELECT'].includes(e.target.tagName))return;const i=keys.indexOf(e.key.toUpperCase());if(i!==-1){e.preventDefault();hit(i)}})
+ const kit=one('#ave-kit')
+ kit.onchange=()=>{say(kit.value,['Canlı davul, bas gitar ve piyano sesleri.','Keskin davul vuruşları, elektronik bas ve parlak tuşlu sesler.','Tok davullar, uzun bas sesleri ve kısa zil vuruşları.','Yumuşak davul, sıcak tuşlu sesler ve plak dokusu.'][kit.selectedIndex]);save()}
+ const tone=one('#ave-tone'),normalTone=tone.defaultValue
+ function paintTone(){
+  const rgb=tone.value.slice(1).match(/../g).map(x=>parseInt(x,16))
+  const luminance=channels=>channels.reduce((sum,x,i)=>{const n=x/255;return sum+[.2126,.7152,.0722][i]*(n<=.04045?n/12.92:((n+.055)/1.055)**2.4)},0)
+  let bright=rgb
+  while(luminance(bright)<.35)bright=bright.map(x=>Math.ceil(x+(255-x)*.075))
+  root.style.setProperty('--custom',tone.value)
+  root.style.setProperty('--bright','rgb('+bright.join(',')+')')
+  root.style.setProperty('--on-custom',luminance(rgb)>.179?'#000':'#fff')
+ }
+ tone.oninput=paintTone
+ tone.onchange=()=>{paintTone();save()}
+ one('#ave-default-tone').onclick=()=>{tone.value=normalTone;paintTone();save()}
+ if(document.documentElement.hasAttribute('data-visualize-standalone'))theme.value='tetos'
+ root.dataset.look=theme.value
+ paintTone()
+ const tabs=one('.a-tabs'),bin=one('#ave-closed'),editor=one('.a-editor'),titleInput=one('#ave-title')
+ const note=one('.a-status'),warning=one('.a-warning'),fresh=one('#ave-new'),duplicate=one('#ave-copy')
+ const clone=x=>JSON.parse(JSON.stringify(x))
+ const empty=(name)=>({name,closed:false,data:[[],[],[],[]],settings:[[76,15,0],[68,0,12],[62,28,8],[60,10,0]],muted:[false,false,false,false],bpm:96,step:0,active:0,selected:-1,kit:0,last:null})
+ const demoLimit=24
+ let docs=[empty('İlk denemem')],current=0,timer=0,revision=0,blocked=false
+ const ownID=Date.now().toString(36)+Math.random().toString(36).slice(2,8)
+ function remember(){
+  Object.assign(docs[current],{data,settings,muted,bpm,step,active,selected,kit:kit.selectedIndex,last})
+ }
+ function status(mode,text){note.dataset.state=mode;note.textContent=text}
+ function warn(text){warning.textContent=text;warning.hidden=!text}
+ function warnSave(){
+  status('error','Kaydedilemedi')
+  warn('Değişiklikler yalnızca bu oturumda. Tarayıcı kaydı onaylamadı. Eski bir sekme açık olabilir veya depolama alanı kapalı olabilir. Bu sayfayı kapatma.')
+ }
+ function saveSoon(){
+  clearTimeout(timer);status('pending','Saklanıyor…')
+  timer=setTimeout(save,110)
+ }
+ function save(){
+  clearTimeout(timer);timer=0
+  if(blocked)return
+  remember()
+  const seq=++revision
+  if(!window.openai?.setWidgetState){status('local','Bu oturumda');return}
+  const payload={modelContent:null,privateContent:{version:2,owner:ownID,revision:seq,theme:theme.value,tone:tone.value,current,docs:clone(docs)}}
+  status('pending','Saklanıyor…')
+  try{
+   Promise.resolve(window.openai.setWidgetState(payload)).then(()=>{
+    if(revision===seq&&!timer){status('ok','Taslaklar saklandı');warn('')}
+   },()=>{if(revision===seq)warnSave()})
+  }catch{warnSave()}
+ }
+ function detach(){
+  clearInterval(clock);clock=null;disarm();mark(play,false);play.innerHTML=idlePlay
+  editor.hidden=true
+ }
+ function loadDoc(j){
+  detach()
+  current=j
+  const doc=docs[j]
+  doc.closed=false
+  ;({data,settings,muted,bpm,step,active,selected,last}=doc)
+  speed.textContent=bpm+' BPM';kit.selectedIndex=doc.kit
+  tick();one('#ave-phase').textContent='4 vuruş'
+  if(!data.some(row=>row.length))progress.style.width='0'
+  updateBank();showTabs()
+ }
+ function switchDoc(j,message){
+  if(j===current)return
+  remember()
+  loadDoc(j);say(docs[j].name,message||'Bu çalışmanın katmanları ve ayarları açık.');save()
+  tabs.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+ }
+ function unique(base,exclude=-1){
+  const exists=s=>docs.some((d,j)=>j!==exclude&&d.name.toLocaleLowerCase('tr')===s.toLocaleLowerCase('tr'))
+  const fit=(s,n)=>s.slice(0,n).replace(/[\uD800-\uDBFF]$/,'').trim()
+  let candidate=fit(base,24),i=2
+  while(exists(candidate)){const suffix=' '+i++;candidate=fit(base,24-suffix.length)+suffix}
+  return candidate
+ }
+ function create(copy){
+  if(docs.length>=demoLimit){say('Taslak sınırı','Bu önizleme kapalılarla birlikte 24 çalışmayı tutabilir. Mevcut çalışmaların korundu.');return}
+  remember()
+  const source=docs[current],doc=copy?clone(source):empty(unique('Yeni çalışma'))
+  if(copy){
+   const base=source.name.replace(/ · Kopya( [0-9]+)?$/,'').slice(0,16).replace(/[\uD800-\uDBFF]$/,'').trim()
+   doc.name=unique(base+' · Kopya');doc.last=null
+  }
+  docs.push(doc)
+  switchDoc(docs.length-1,copy?'Değişikliklerin yalnızca bu kopyaya uygulanır.':'Boş çalışma açıldı. Önceki çalışman kendi sekmesinde.')
+ }
+ function closeCurrent(){
+  const open=docs.map((d,i)=>d.closed?-1:i).filter(i=>i>=0&&i!==current)
+  if(!open.length)return
+  const name=docs[current].name
+  docs[current].closed=true
+  switchDoc(open.filter(i=>i<current).pop()??open[0],name+' kapandı. Kapalılar listesinden geri açabilirsin.')
+ }
+ function showTabs(){
+  tabs.replaceChildren()
+  const count=docs.filter(d=>d.closed).length
+  bin.hidden=!count;bin.replaceChildren(new Option('Kapalılar ('+count+')',''))
+  docs.forEach((doc,i)=>{
+   if(doc.closed){bin.add(new Option(doc.name,String(i)));return}
+   const group=document.createElement('div');group.className='a-page'
+   const tab=mk('a-doc','',()=>switchDoc(i));tab.textContent=doc.name
+   mark(tab,i===current);group.append(tab)
+   if(i===current){
+    const pen=mk('a-mini','<svg class="a-symbol" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 12L14 2l4 4L8 16l-6 2zM12 4l4 4"/></svg>',()=>{
+     editor.hidden=false;titleInput.value=docs[current].name;titleInput.focus();titleInput.select()
+    })
+    pen.setAttribute('aria-label','Çalışmayı yeniden adlandır');group.append(pen)
+    if(docs.length-count>1){
+     const close=mk('a-mini','<svg class="a-symbol" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg>',closeCurrent)
+     close.setAttribute('aria-label','Sekmeyi kapat ve Kapalılar listesinde tut');group.append(close)
+    }
+   }
+   tabs.append(group)
+  })
+ }
+ function rename(){
+  if(!titleInput.value.trim()){titleInput.focus();say('Ad gerekli','Çalışma için bir ad yaz.');return}
+  docs[current].name=unique(titleInput.value.trim(),current);editor.hidden=true;showTabs()
+  say(docs[current].name,'Çalışmanın adı değişti.');save()
+  tabs.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+ }
+ function cancel(){editor.hidden=true;tabs.querySelector('[aria-pressed=true]').focus({preventScroll:true})}
+ titleInput.onkeydown=e=>{if(e.key==='Enter')rename();if(e.key==='Escape')cancel()}
+ one('#ave-rename').onclick=rename;one('#ave-cancel').onclick=cancel
+ fresh.onclick=()=>create(false);duplicate.onclick=()=>create(true)
+ bin.onchange=()=>{if(bin.value!=='')switchDoc(Number(bin.value),'Kapalı çalışma geri açıldı.')}
+ const valid=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max
+ const laneOK=r=>Array.isArray(r)&&(r.length===0||r.length===16)&&r.every(h=>valid(h,0,24))
+ function validDoc(d){
+  return d&&typeof d.name==='string'&&d.name.trim()&&d.name.length<=24&&typeof d.closed==='boolean'&&
+   Array.isArray(d.data)&&d.data.length===4&&d.data.every(laneOK)&&
+   Array.isArray(d.settings)&&d.settings.length===4&&d.settings.every(r=>Array.isArray(r)&&r.length===3&&r.every(x=>valid(x,0,100)))&&
+   Array.isArray(d.muted)&&d.muted.length===4&&d.muted.every(m=>typeof m==='boolean')&&
+   valid(d.bpm,50,200)&&valid(d.step,0,15)&&valid(d.active,0,3)&&valid(d.selected,-1,15)&&valid(d.kit,0,3)&&
+   (d.last===null||(d.last&&valid(d.last.i,0,3)&&laneOK(d.last.old)&&typeof d.last.mute==='boolean'))
+ }
+ function restore(state){
+  const v=state?.privateContent
+  if(!v||v.owner===ownID)return
+  if(v.docs!==undefined){
+   if(v.version!==2||!Array.isArray(v.docs)||v.docs.length>demoLimit||!v.docs.every(validDoc)||!valid(v.current,0,v.docs.length-1)||v.docs[v.current].closed){
+    blocked=true;status('error','Kayıt korundu');warn('Önceki taslaklar okunamadı. Üzerlerine yazmamak için otomatik kayıt durduruldu.');return
+   }
+   if(revision>0){blocked=true;status('error','Kayıt durdu');warn('Başka bir oturum değişiklik yaptı. İki çalışmayı karıştırmamak için bu sekmenin kaydı durdu.');return}
+   docs=clone(v.docs);loadDoc(v.current)
+   say(docs[current].name,'Çalışmaların geri açıldı. Kaldığın yerden devam edebilirsin.');status('ok','Taslaklar saklandı')
+  }else if(!revision){
+   if(valid(v.kit,0,3))kit.selectedIndex=v.kit
+   if(valid(v.bank,0,3)&&active!==v.bank){active=v.bank;selected=-1;updateBank();say(banks[active],'Bir tuş seçerek sesin açıklamasını görebilirsin.')}
+   remember()
+  }else return
+  if(/^#[\da-f]{6}$/i.test(v.tone)){tone.value=v.tone;paintTone()}
+  theme.value=v.theme==='dark'?'dark':'tetos';root.dataset.look=theme.value
+ }
+ theme.onchange=()=>{root.dataset.look=theme.value;save()}
+ updateBank();remember();showTabs();restore(window.openai?.widgetState)
+ window.addEventListener('openai:set_globals',e=>restore(e.detail?.globals?.widgetState))
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer)save()})
+ if(globalThis.Tweak){
+  const layout={height:82,hints:true}
+  const tweak=new Tweak({container:one('.a-left'),onChange:()=>{root.style.setProperty('--ph',layout.height+'px');root.dataset.hidekeys=String(!layout.hints)}})
+  tweak.addSlider(layout,'height',{label:'Tuş yüksekliği',min:78,max:105,unit:'px'})
+  tweak.addToggle(layout,'hints',{label:'Klavye harfleri'})
+ }
+})()
+</script>

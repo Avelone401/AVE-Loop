@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AVE Loop · Eklenti adayları</title>
+<style>
+*{box-sizing:border-box}
+body{--bg:#60609e;--panel:#dbdbdb;--raised:#e4e4e4;--light:white;--edge:#27292a;--shade:#8f8f96;--text:#111113;--dim:#505057;--field:#fdfdfd;--hover:#cdcde2;--on:#ba3b52;--ink:#8a1c34;--stripe:#9a9aa1;--family:Verdana,sans-serif;margin:0;background:var(--bg);color:var(--text);font:14px/1.48 var(--family)}
+body.dark{color-scheme:dark;--bg:#1c1c1c;--panel:#2f2f2f;--raised:#343434;--light:#6a6a6a;--edge:#0c0c0c;--shade:#1f1f1f;--text:#ececec;--dim:#c4c4c4;--field:#1c1c1c;--hover:#454545;--on:#626262;--ink:#ececec;--stripe:#6e6e6e;--family:Tahoma,Verdana,sans-serif}
+.wall{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+body.dark .wall{display:none}
+header,main,button,select{background:var(--panel);border:1px solid var(--edge);box-shadow:inset 1px 1px var(--light),inset -1px -1px var(--shade)}
+header,footer,.bar,.controls,.count,.tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{padding:5px max(12px,calc((100% - 1140px)/2));gap:12px}
+header svg{width:26px;height:26px}
+.dark header svg{filter:grayscale(1) brightness(2)}
+header label{margin-left:auto}
+main{max-width:1140px;width:calc(100% - clamp(16px,6vw,72px));margin:clamp(10px,3vw,32px) auto;padding:8px clamp(8px,1.7vw,20px) 14px}
+.bar{font-size:14px;margin:0 -8px 10px;font-weight:bold;padding:2px 8px}
+.bar:after,.bar:before{content:"";flex:1;height:14px;background:repeating-linear-gradient(var(--light) 0 1px,var(--stripe) 1px 2px,transparent 2px 4px)}
+.dark .bar{background:linear-gradient(90deg,#141414,#6e6e6e);color:white;padding:5px 10px}
+.dark .bar:before,.dark .bar:after{display:none}
+p{margin:4px 0 14px}strong,a{color:var(--ink)}
+button,select,input{font:inherit;color:inherit;min-height:38px;min-width:0;padding:5px 10px;border-radius:0}
+button,select{cursor:pointer;background:var(--raised)}
+button:hover{background:var(--hover)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button[aria-pressed=true]{color:white;background:var(--on);box-shadow:inset 1px 1px var(--edge)}
+.controls label{display:flex;gap:8px;align-items:center}
+.find{flex:1;min-width:min(270px,100%)}input{flex:1;width:100%;background:var(--field);border:1px solid var(--shade);box-shadow:inset 1px 1px var(--edge)}
+input::placeholder{color:var(--dim)}
+.tabs{margin:10px 0 4px}#stars{margin-left:auto}.count{justify-content:space-between;color:var(--dim);font-size:12px;margin:10px 0 6px}
+.list{background:var(--field);border:1px solid var(--edge)}
+.line{display:grid;grid-template-columns:36px minmax(175px,1fr) minmax(125px,0.7fr) 2.5fr;gap:12px;align-items:center;padding:9px 12px;border-top:1px solid color-mix(in srgb,var(--dim) 32%,transparent)}
+.line:first-child{border:0}.line.top{font-weight:bold;background:var(--panel);font-size:12px}
+.line:hover:not(.top){background:var(--hover)}
+.line .name{font-weight:bold;overflow-wrap:anywhere}
+small{display:block;color:var(--dim);font-size:12px;font-weight:normal;margin-top:2px}
+.line button{padding:0;width:34px;min-height:34px;font:22px/1 'Segoe UI Symbol',sans-serif}
+.line .group{font-size:12px;color:var(--ink);font-weight:bold}
+.empty{padding:24px 12px;text-align:center}
+footer{font-size:12px;margin-top:12px;justify-content:space-between}
+@media(max-width:770px){.line{grid-template-columns:36px 1fr auto;gap:5px 10px;padding:10px 8px}.line.top{display:none}.line .about{grid-column:2/-1}.line .group{max-width:112px}.line button{align-self:start}.tabs{gap:5px}.tabs button{font-size:12px;padding:6px}#stars{margin-left:0}.find{flex-basis:100%}.controls label{flex-basis:100%}.controls select{flex:1}header label,.min{display:none}header select{margin-left:auto}.bar{margin-inline:0}}
+@media(max-width:475px){.line{grid-template-columns:38px 1fr}.line .group{grid-column:2;max-width:none}.line .about{grid-column:1/-1}header{gap:6px}header select{font-size:12px}.line button{width:36px;min-height:36px}}
+</style>
+<body>
+<svg class="wall" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <g id="ave-rbt" fill="none" stroke-width="1.3" stroke-linejoin="round">
+   <path d="M-18-11h36v22h-36zM0-11v-5M-18-3l-8 6.5 8 3M18-6l8-.5-8 7"/>
+   <circle cy="-18.5" r="2.5"/><circle cx="-28.5" cy="4" r="2.5"/><circle cx="28.5" cy="-7" r="2.5"/><circle cx="-8.5" cy="-3.5" r="4.5"/><circle cx="8.5" cy="-3.5" r="4.5"/>
+   <path d="M-13-3.5h9M4-3.5h9M-8.5-8v9M8.5-8v9M-7.5 11V5h15v6M-2.5 5v6M2.5 5v6"/>
+  </g>
+  <pattern id="ave-repeat" width="72" height="66" patternUnits="userSpaceOnUse"><use href="#ave-rbt" stroke="#525289" transform="translate(36.8 35.8) rotate(-15)"/><use href="#ave-rbt" stroke="#7777b4" transform="translate(36 35) rotate(-15)"/></pattern>
+ </defs>
+ <rect width="100%" height="100%" fill="url(#ave-repeat)"/>
+</svg>
+<header><svg class="a-face" viewBox="0 0 64 64" aria-hidden="true"><path fill="#ba3b52" d="M4 9h56v46H4z"/><path fill="#d28198" d="M37 9C30.5 17.5 27 27 27 36h10.5c-2.5 6.5-2.5 13-.6 19H60V9z"/><path fill="#560916" d="M16 18h5v9h-5z"/><path d="M43 18h5v9h-5z"/><path fill="none" stroke="#111" stroke-width="4" d="M12 41.5c9.5 6.5 30.5 6.5 40 0M41.5 2.5C31.5 13 27 25 27 36h10.5c-3.5 9-3 17.5 2 25.5"/></svg><b>AVE Loop</b><span class="min">Efekt Stüdyosu</span><label for="look">Tema</label><select id="look" aria-label="Tema"><option>TetOS 4.1</option><option>AVE Koyu</option></select></header>
+<main>
+ <h1 class="bar">Eklenti adayları</h1>
+ <p><strong>54 aday</strong> · Beğendiklerini yıldızla işaretle. Bu liste seçim yapman için hazırlandı. Eklentiler henüz kurulmadı veya sesle denenmedi.</p>
+ <div class="controls">
+  <label class="find">Ara <input id="q" type="search" placeholder="Yankı, bas, genişlik, distortion…" autocomplete="off"></label>
+  <label>Kategori <select id="cats"><option value="">Tüm kategoriler</option></select></label>
+  <button id="clear" type="button">Temizle</button>
+ </div>
+ <div class="tabs" id="filters" role="group" aria-label="Eklenti türü"></div>
+ <div class="count"><span id="info" aria-live="polite"></span><span id="persist">Favoriler bu tarayıcıda saklanır.</span></div>
+ <div class="list"><div class="line top" aria-hidden="true"><span>★</span><span>Eklenti</span><span>Kategori</span><span>Ne işe yarar?</span></div><div id="rows"></div></div>
+ <footer><span>Kaynak · <a href="https://www.webaudiomodules.com/community/plugins.json" target="_blank" rel="noopener noreferrer">WAM topluluk kataloğu</a> · 4 video aracı listeye alınmadı.</span><a href="#look">Başa dön ↑</a></footer>
+</main>
+<script>
+const data=[{"identifier":"com.sequencerParty.microverb","name":"Microverb","category":["Effect","Reverb"],"vendor":"Sequencer Party","group":"Yankı","tr":"Kısa bir vuruşa bile bir odada çalınmış hissi verebilir."},{"identifier":"com.wimmics.pingpongdelay","name":"PingPongDelay","category":["Effect","Delay"],"vendor":"Wimmics","group":"Tekrar","tr":"Tekrarlar bir sol, bir sağ hoparlörden gelir."},{"identifier":"com.sequencerParty.drumComputer","name":"DRM-16 DrumComputer","category":["Instrument","Sampler"],"vendor":"Sequencer Party","group":"Enstrüman","tr":"Davul seslerini 16 tuşa dağıtıp tek tek çalmanı sağlar."},{"identifier":"com.sequencerParty.simpleEQ","name":"Simple EQ","category":["Effect","Equalizer & Filter"],"vendor":"Sequencer Party","group":"Ton","tr":"Bas, orta ve ince sesleri ayrı ayrı kısıp açarsın. Boğuk gelen bir kaydı daha parlak duyurabilirsin."},{"identifier":"com.wimmics.owlshimmer","name":"OWLShimmer","category":["Effect","Reverb"],"vendor":"Wimmics","group":"Yankı","tr":"Yankının üstüne parlak, ince ve uzun bir ses katar."},{"identifier":"com.sequencerParty.synth101","name":"Synth-101","category":["Instrument","Synthesizer"],"vendor":"Sequencer Party","group":"Enstrüman","tr":"Bir seferde tek nota çalan elektronik bir ses kaynağı. Özellikle bas ve tek sesli melodilere uygun."},{"identifier":"com.wimmics.quadrafuzz","name":"QuadraFuzz","category":["Effect","Distortion"],"vendor":"Wimmics","group":"Sertleştirme","tr":"Kalın ve ince bölgeleri farklı miktarlarda sertleştirir."},{"identifier":"com.wimmics.greyhole","name":"Grey Hole","category":["Effect","Reverb"],"vendor":"Wimmics","group":"Yankı","tr":"Bir notayı uzay boşluğunda asılı kalıyormuş gibi uzatan geniş bir yankı verir."},{"identifier":"com.sequencerParty.simpleDelay","name":"Simple Delay","category":["Effect","Delay"],"vendor":"Sequencer Party","group":"Tekrar","tr":"Sesin ardından daha hafif tekrarlar duyulur. Aralarını ve tonunu ayarlarsın."},{"identifier":"com.sequencerParty.soundfont","name":"Soundfont Player","category":["Instrument","Sampler"],"vendor":"Sequencer Party","group":"Enstrüman","tr":"Web biçimine dönüştürülmüş SoundFont seslerini klavye tuşlarından çalmaya yarar."},{"identifier":"com.wimmics.stereoenhancer","name":"Stereo Enhancer","category":["Effect","Modulation"],"vendor":"Wimmics","group":"Stereo","tr":"Sağ ve sol arasında duyulan genişliği değiştirir. En iyi kulaklıkla değerlendirilir."},{"identifier":"com.wimmics.kbverb","name":"KBVerb","category":["Effect","Reverb"],"vendor":"Wimmics","group":"Yankı","tr":"Sesin arkasında yavaşça sönen bir mekân hissi oluşturur."},{"identifier":"com.wimmics.csoundpitchshifter","name":"Csound Pitch Shifter","category":["Effect","Pitch"],"vendor":"Wimmics","group":"Perde","tr":"Kaydın sesini kalınlaştırmak veya inceltmek için kullanılır."},{"identifier":"com.sequencerParty.audioInput","name":"Audio Input","category":["Effect","Utility"],"vendor":"Sequencer Party","group":"Ses girişi","tr":"Mikrofon ya da ses kartından gelen sesi bir kanala alır."},{"identifier":"com.sequencerParty.simpleDistortion","name":"Simple Distortion","category":["Effect","Distortion"],"vendor":"Sequencer Party","group":"Sertleştirme","tr":"Sesi hafifçe pürüzlendirir veya belirgin biçimde sertleştirir."},{"identifier":"com.wimmics.bigmuff","name":"Big Muff","category":["Effect","Distortion"],"vendor":"Wimmics","group":"Sertleştirme","tr":"Gitar veya bası daha kalın ve tırtıklı duyuran bir pedal etkisi verir."},{"identifier":"com.wimmics.blipper","name":"Blipper","category":["Effect","Equalizer & Filter"],"vendor":"Wimmics","group":"Ton","tr":"Sesin şiddetini takip ederek perdesi değişen elektronik bir ton ekler."},{"identifier":"com.wimmics.deathgate","name":"DeathGate","category":["Effect","Utility"],"vendor":"Wimmics","group":"Temizleme","tr":"Vuruş aralarındaki zayıf gürültüleri frekans bölgelerine göre kısar."},{"identifier":"com.wimmics.distomachine","name":"DistoMachine","category":["Effect","Amp Simulator"],"vendor":"Wimmics","group":"Amfi","tr":"Gitarı güçlü bir lambalı amplifikatörden geçirilmiş gibi duyurur."},{"identifier":"com.wimmics.dualpitchshifter","name":"DualPitchShifter","category":["Effect","Pitch"],"vendor":"Wimmics","group":"Perde","tr":"İki kanalda farklı miktarlarda inceltme veya kalınlaştırma yapar."},{"identifier":"com.wimmics.graphicequalizer","name":"GraphicEqualizer","category":["Effect","Equalizer & Filter"],"vendor":"Wimmics","group":"Ton","tr":"Sesin belirli bölgelerini bir eğri üzerinde yükseltip kısarsın."},{"identifier":"com.wimmics.guitarampsim60s","name":"Vox Amp 30","category":["Effect","Amp Simulator"],"vendor":"Wimmics","group":"Amfi","tr":"Gitara eski tip bir amplifikatörün parlaklığını ve hafif kırılmasını verir."},{"identifier":"com.wimmics.kppfuzz","name":"KppFuzz","category":["Effect","Distortion"],"vendor":"Wimmics","group":"Sertleştirme","tr":"Kirli, yoğun ve eski tip gitar pedalı tınısı verir."},{"identifier":"com.wimmics.kppdistorder","name":"KppDistorder","category":["Effect","Distortion"],"vendor":"Wimmics","group":"Sertleştirme","tr":"Sesi sertleştirirken kalın ve ince bölgelerin dengesini de değiştirebilirsin."},{"identifier":"com.wimmics.livegain","name":"LiveGain","category":["Effect","Visualization"],"vendor":"Wimmics","group":"Ses seviyesi","tr":"Ses düzeyini canlı olarak takip edip ayarlamaya yarar."},{"identifier":"com.wimmics.oscilloscope","name":"Oscilloscope","category":["Effect","Visualization"],"vendor":"Wimmics","group":"Ölçüm","tr":"Ses dalgasının şeklini gösterir. Sert bir vuruşla yumuşak bir notayı görerek kıyaslayabilirsin."},{"identifier":"com.wimmics.spectrogram","name":"Spectrogram","category":["Effect","Visualization"],"vendor":"Wimmics","group":"Ölçüm","tr":"Bas ve tizlerin zaman içinde nerede yoğunlaştığını renklerle gösterir."},{"identifier":"com.wimmics.spectroscope","name":"Spectroscope","category":["Effect","Visualization"],"vendor":"Wimmics","group":"Ölçüm","tr":"O anda sesin hangi frekanslarda güçlü olduğunu gösterir."},{"identifier":"com.wimmics.osctube","name":"OSCTube","category":["Effect","Distortion"],"vendor":"Wimmics","group":"Sertleştirme","tr":"Lambalı devreye benzer bir renk ve pürüz ekler."},{"identifier":"com.wimmics.overdriverix","name":"Overdriverix","category":["Effect","Distortion"],"vendor":"Wimmics","group":"Sertleştirme","tr":"Tonu daha sıcak ve hafif kırılmış duyurmak için kullanılır."},{"identifier":"com.wimmics.owldirty","name":"OwlDirty","category":["Effect","Reverb"],"vendor":"Wimmics","group":"Yankı","tr":"Asıl sesin arkasından gelen yankıyı pürüzlendirir."},{"identifier":"com.wimmics.reactpedalboard","name":"React Pedalboard","category":["Effect","Pedalboard"],"vendor":"Wimmics","group":"Efekt zinciri","tr":"Birden fazla efekti birbirine bağlayan bir pedal düzeni örneği. Arayüz için referans."},{"identifier":"com.wimmics.pedalboardwac2022","name":"Pedalboard WAC2022","category":["Effect","Pedalboard"],"vendor":"Wimmics","group":"Efekt zinciri","tr":"Eklentileri farklı sıralarla bağlamayı gösteren bir düzen örneği."},{"identifier":"com.wimmics.smoothdelay","name":"SmoothDelay","category":["Effect","Delay"],"vendor":"Wimmics","group":"Tekrar","tr":"Tekrarlar arasındaki süreyi çalarken daha yumuşak değiştirir."},{"identifier":"com.wimmics.stereofreqshifter","name":"StereoFreqShifter","category":["Effect","Pitch"],"vendor":"Wimmics","group":"Perde","tr":"Kanallardaki frekansları kaydırarak sıra dışı, metalik bir tını verir."},{"identifier":"com.wimmics.stonephaser","name":"StonePhaser","category":["Effect","Modulation"],"vendor":"Wimmics","group":"Hareket","tr":"Sesin içinde yavaşça dolaşan, dalgalı bir süzülme duyarsın."},{"identifier":"com.wimmics.sweetwah","name":"SweetWah","category":["Effect","Equalizer & Filter"],"vendor":"Wimmics","group":"Ton","tr":"Filtreyi hareket ettirerek sese konuşur gibi bir “va-va” etkisi katar."},{"identifier":"com.wimmics.temper","name":"Temper","category":["Effect","Distortion"],"vendor":"Wimmics","group":"Sertleştirme","tr":"Elektronik davul veya bas sesine değişken, sert bir doku ekler."},{"identifier":"com.wimmics.thruzeroflanger","name":"ThruZeroFlanger","category":["Effect","Modulation"],"vendor":"Wimmics","group":"Hareket","tr":"İki yakın ses kopyasını kaydırarak uçak geçişine benzeyen bir dalga oluşturur."},{"identifier":"com.wimmics.ts9overdrive","name":"TS9 Overdrive","category":["Effect","Distortion"],"vendor":"Wimmics","group":"Sertleştirme","tr":"Gitarın orta seslerini öne çıkaran bir pedal tınısı verir."},{"identifier":"com.wimmics.weirdphaser","name":"WeirdPhaser","category":["Effect","Modulation"],"vendor":"Wimmics","group":"Hareket","tr":"Sağ ve sol kanallarda hareketli, alışılmadık bir dalgalanma oluşturur."},{"identifier":"com.sequencerParty.audioTrack","name":"Audio Track","category":["Instrument","Audio Player"],"vendor":"Sequencer Party","group":"Ses kaydı","tr":"Kendi kaydını dinlemek ve bir bölümü döngüye almak için kullanılır."},{"identifier":"com.sequencerParty.modal","name":"Spectrum: Modal","category":["Instrument","Synthesizer"],"vendor":"Sequencer Party","group":"Enstrüman","tr":"Çan, tel veya metal gibi titreşerek uzayan tınılar verir."},{"identifier":"com.sequencerParty.envmod","name":"Envelope Follower","category":["Modulation","Modulator"],"vendor":"Sequencer Party","group":"Hareket","tr":"Ses yükselip alçaldıkça başka bir ayarı değiştirir. Örneğin vuruş güçlendikçe filtre açılabilir."},{"identifier":"com.sequencerParty.functionSeq","name":"Function Sequencer","category":["MIDI","Sequencer"],"vendor":"Sequencer Party","group":"MIDI","tr":"Kodla canlı ritim ve nota düzenlemek isteyenler için ileri seviye araç."},{"identifier":"com.sequencerParty.midiOut","name":"MIDI Output","category":["MIDI","Utility"],"vendor":"Sequencer Party","group":"MIDI","tr":"Çaldığın notaları uyumlu bir dış cihaza gönderir."},{"identifier":"com.sequencerParty.randomizer","name":"Randomizer","category":["Modulation","Modulator"],"vendor":"Sequencer Party","group":"Hareket","tr":"Sen tetiklediğinde bağlantılı ayarlara rastgele değer verir. İsteğe bağlı bir deney aracıdır."},{"identifier":"com.sequencerParty.midiDebug","name":"MIDI Debugger","category":["MIDI","Utility"],"vendor":"Sequencer Party","group":"MIDI","tr":"Bağlı klavyenin gönderdiği komutları gösterir. Tuşlar çalışmadığında teşhise yardımcı olur."},{"identifier":"com.sequencerParty.stepmod","name":"Step Sequencer","category":["Modulation","Sequencer"],"vendor":"Sequencer Party","group":"Hareket","tr":"Bir ayarın ritim boyunca hangi adımlarda yükselip azalacağını sen belirlersin."},{"identifier":"com.sequencerParty.MIDIIn","name":"MIDI Input","category":["MIDI","Utility"],"vendor":"Sequencer Party","group":"MIDI","tr":"Harici bir klavyeden gelen nota komutlarını alır."},{"identifier":"com.sequencerParty.pianoRoll","name":"Piano Roll","category":["MIDI","Sequencer"],"vendor":"Sequencer Party","group":"MIDI","tr":"Notaları kutucuklarla çizmek, kaydırmak ve sürelerini değiştirmek için kullanılır."},{"identifier":"com.sequencerParty.microkorg","name":"Microkorg Editor","category":["MIDI","External Device"],"vendor":"Sequencer Party","group":"Donanım","tr":"Harici microKORG cihazının ayarlarını düzenler. Cihazın kendisi gerekir."},{"identifier":"com.sequencerParty.jx3p","name":"Roland JX-3p Editor","category":["MIDI","External Device"],"vendor":"Sequencer Party","group":"Donanım","tr":"Roland JX-3P klavyenin ayarlarını kontrol eder. Harici cihaz gerekir."},{"identifier":"com.sequencerParty.ob6","name":"DSI OB-6 Editor","category":["MIDI","External Device"],"vendor":"Sequencer Party","group":"Donanım","tr":"DSI OB-6 üzerindeki ses ayarlarını düzenler. Harici cihaz gerekir."}];
+const el=id=>document.getElementById(id),q=el('q'),cats=el('cats'),list=el('rows'),look=el('look');
+const tr={Effect:'Efekt',Instrument:'Enstrüman',MIDI:'MIDI',Modulation:'Modülasyon'};
+const norm=a=>a.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i');
+const labels=['Tümü',...Object.values(tr),'Favoriler'];
+const key='ave-loop-wam-aday-1';
+let active='Tümü',fav=new Set();
+function noSave(){el('persist').textContent='Favoriler bu sekme açıkken korunur.'}
+try{const s=JSON.parse(localStorage.getItem(key)||'{}');fav=new Set(data.filter(x=>s.ids?.includes(x.identifier)).map(x=>x.identifier));look.selectedIndex=s.dark?1:0}catch{noSave()}
+function paint(){document.body.classList.toggle('dark',!!look.selectedIndex)}
+function save(){try{localStorage.setItem(key,JSON.stringify({ids:[...fav],dark:!!look.selectedIndex}))}catch{noSave()}}
+look.onchange=()=>{paint();save()};paint();
+function tag(t,c,v){const n=document.createElement(t);n.className=c;n.textContent=v;return n}
+const buttons=labels.map((v,i)=>{let b=tag('button','',v);if(i===5)b.id='stars';b.onclick=()=>{active=v;updateCats();render()};el('filters').append(b);return b});
+const inGroup=(x,g)=>g==='Tümü'||(g==='Favoriler'?fav.has(x.identifier):tr[x.category[0]]===g);
+function updateCats(){
+ const old=cats.value,all=[...new Set(data.filter(x=>inGroup(x,active)).map(x=>x.group))].sort((a,b)=>a.localeCompare(b,'tr'));
+ cats.replaceChildren(new Option('Tüm kategoriler',''),...all.map(c=>new Option(c,c)));if(all.includes(old))cats.value=old;
+}
+function render(){
+ buttons.forEach((b,i)=>{b.setAttribute('aria-pressed',String(active===labels[i]));b.textContent=(i===5?'★ ':'')+labels[i]+' ('+data.filter(x=>inGroup(x,labels[i])).length+')'});
+ const terms=norm(q.value.trim()).split(/\s+/);
+ const results=data.filter(x=>inGroup(x,active)&&(!cats.value||x.group===cats.value)&&terms.every(w=>norm([x.name,x.vendor,...x.category,x.group,x.tr,tr[x.category[0]]].join(' ')).includes(w)));
+ el('info').textContent=results.length+' / '+data.length+' aday';list.replaceChildren();
+ if(!results.length)list.append(tag('div','empty',active==='Favoriler'&&!fav.size?'Tümü bölümünde yıldızla işaretlediğin adaylar burada görünür.':'Sonuç bulunamadı. Temizle ile tüm adaylara dönebilirsin.'));
+ for(const x of results){
+  const line=tag('div','line',''),star=tag('button','',fav.has(x.identifier)?'★':'☆'),name=tag('div','name',x.name);
+  name.append(tag('small','',x.vendor+' · '+tr[x.category[0]]));star.dataset.id=x.identifier;
+  star.setAttribute('aria-label',x.name+' favori');star.setAttribute('aria-pressed',String(fav.has(x.identifier)));
+  star.onclick=()=>{if(fav.has(x.identifier))fav.delete(x.identifier);else fav.add(x.identifier);save();updateCats();render();const next=[...list.querySelectorAll('button')].find(b=>b.dataset.id===x.identifier);(next||buttons[5]).focus({preventScroll:true})};
+  line.append(star,name,tag('div','group',x.group),tag('div','about',x.tr));list.append(line);
+ }
+}
+q.oninput=render;cats.onchange=render;el('clear').onclick=()=>{q.value='';active='Tümü';cats.value='';updateCats();render();q.focus()};
+updateCats();render();
+</script>
+</body></html>
+
